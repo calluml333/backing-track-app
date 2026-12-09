@@ -62,7 +62,7 @@ Rules:
   - Add one placeholder Kotlin file per module, so each module compiles.
   *Done when:* `./gradlew projects` lists all 7 modules, and `./gradlew assembleDebug` succeeds in Docker. *(AC-8, AC-10)*
 
-- [ ] **T7: App shell.**
+- [x] **T7: App shell.**
   - `BackingTracksApp` with `@HiltAndroidApp`.
   - `MainActivity` showing the Compose placeholder screen.
   - `BackingTracksTheme`: always dark, Material 3, with no dynamic colour.
@@ -73,6 +73,7 @@ Rules:
 
   Add the `build` service to `docker-compose.yml`.
   *Done when:* `docker compose run --rm build` produces `app/build/outputs/apk/debug/app-debug.apk`, and `aapt2 dump badging` (run in the container) shows the package `com.onbeat.backingtracks.debug`, `minSdkVersion 26`, and the expected target SDK. *(AC-1, AC-11, AC-14 partial)*
+  *Result (2026-12-09):* passed. The APK is 13 MB and owned by the host user. `aapt2` shows package `com.onbeat.backingtracks.debug`, version 0.0.1, minSdk 26, targetSdk 37, compileSdk 37, the label "Backing Tracks (debug)" and the adaptive icon. The only permission is AndroidX's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. There is no INTERNET permission.
 
 ## Phase 3: Guard rails
 

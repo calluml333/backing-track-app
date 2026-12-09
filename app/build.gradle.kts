@@ -11,9 +11,16 @@ android {
         versionCode = 1
         versionName = "0.0.1"
     }
+
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+
     implementation(projects.core.domain)
     implementation(projects.core.data)
     implementation(projects.core.playback)
