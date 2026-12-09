@@ -51,7 +51,7 @@ Rules:
   - Add `.gitignore` and `.editorconfig`.
   *Done when:* `docker compose run --rm shell -c './gradlew help'` succeeds. *(AC-5, AC-17)*
 
-- [ ] **T5: Convention plugins.**
+- [x] **T5: Convention plugins.**
   Create `build-logic/convention`, containing `onbeat.android.application`, `onbeat.android.library`, `onbeat.android.feature`, `onbeat.jvm.library` and `onbeat.hilt`. Each one reads its SDK levels and versions from the catalog. `onbeat.quality` is a stub for now and gets filled in at T9.
   *Done when:* `./gradlew help` still succeeds in Docker, and the plugins compile. *(AC-10, AC-11)*
 
