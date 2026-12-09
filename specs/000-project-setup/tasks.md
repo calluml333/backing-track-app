@@ -43,7 +43,7 @@ Rules:
 
 ## Phase 2: Build skeleton
 
-- [ ] **T4: Gradle root and wrapper.**
+- [x] **T4: Gradle root and wrapper.**
   - Add the Gradle wrapper at the T1 version, with `distributionSha256Sum` set, and commit the wrapper jar.
   - Write `settings.gradle.kts`, with repositories and `includeBuild("build-logic")`.
   - Write `gradle.properties` (JVM args, configuration cache, build cache, `android.useAndroidX`).
