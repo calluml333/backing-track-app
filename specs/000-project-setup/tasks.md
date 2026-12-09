@@ -1,6 +1,6 @@
 # 000 – Tasks: Project Setup
 
-Status: Complete (2026-12-09). All tasks done; M0 sign-off pending.
+Status: Complete. M0 signed off by you on 2026-12-09.
 Plan: [plan.md](plan.md) (approved 2026-12-09)
 
 Rules:
@@ -174,7 +174,7 @@ Rules:
 - [x] **T17: M0 sign-off.**
   From a fresh clone in the scratchpad, run `scripts/verify-m0.sh`. Tick off all 17 acceptance criteria in a short checklist at the end of this file, and set the spec status to Implemented.
   *Done when:* every acceptance criterion is ticked, and you sign off M0. *(AC-1, all)*
-  *Result (2026-12-09):* a fresh clone of `feature/000-project-setup` at `af402d8`, starting with **zero** Docker volumes, passed `scripts/verify-m0.sh` (`ALL PASSED`, 11 of 11) in 9 min 45 s. That includes the image build and a cold `build` of 4 min 54 s. See the checklist below. *Waiting on:* your sign-off of M0.
+  *Result (2026-12-09):* a fresh clone of `feature/000-project-setup` at `af402d8`, starting with **zero** Docker volumes, passed `scripts/verify-m0.sh` (`ALL PASSED`, 11 of 11) in 9 min 45 s. That includes the image build and a cold `build` of 4 min 54 s. See the checklist below. **M0 signed off by you on 2026-12-09.**
 
 ---
 
