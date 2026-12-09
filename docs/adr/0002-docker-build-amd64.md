@@ -44,6 +44,14 @@ A throwaway single-module app was built with the full pinned toolchain (ADR-0003
 - Compose 1.13.1 needs **compileSdk 37.1 or later**. Android API levels now have minor versions, so plain `compileSdk = 37` resolves to 37.0 and fails `checkDebugAarMetadata`. Fixed with `compileSdk { version = release(37) { minorApiLevel = 2 } }`, recorded in ADR-0003.
 - Gradle's file watcher fails under Rosetta. Fixed by turning it off in the image, as in point 5 above.
 
+**Measured timings (T12, 2026-12-09).** These replace the rough spike numbers above.
+
+| Run | Time |
+|---|---|
+| Cold `docker compose run --rm build` (empty volumes) | 5 min 18 s |
+| Warm, after `clean` | 33 s |
+| No change | 19 s |
+
 ## Consequences
 - Each container run pays about 20 s of fixed overhead for JVM start-up and Gradle configuration under emulation. That's fine for green checks. For quick edit-and-run loops, build in Android Studio on the host, and run Docker before committing.
 - Rosetta must stay turned on in Docker Desktop. QEMU emulation is slower and has been known to crash `aapt2`.

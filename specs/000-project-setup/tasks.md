@@ -120,9 +120,18 @@ Rules:
   *Done when:* the script exits 0, and `git status` is clean afterwards. *(AC-4, AC-9, AC-12)*
   *Result (2026-12-09):* `ALL PASSED`, 11 of 11 checks, in 2 min 48 s. The working tree was restored. The script reads the domain module's JUnit XML report rather than the console output, because Gradle prints no `PASSED` lines when tests are up to date. Each negative case must fail *for its own reason*, which is matched by a pattern in the output.
 
-- [ ] **T12: Cache timing.**
+- [x] **T12: Cache timing.**
   Run `docker compose down -v`, time a cold `build`, then time a warm `build`. Write both timings in the README notes (T14).
   *Done when:* the warm build is clearly faster, and the numbers are recorded. *(AC-6)*
+  *Result (2026-12-09), on Apple Silicon with Rosetta and 8 GB for Docker:*
+
+  | Build | Time | What it includes |
+  |---|---|---|
+  | Cold `build` | 5 min 18 s | Empty volumes and no `build/` folders. Includes downloading the SDK, Gradle and every dependency. |
+  | Warm `build` after `clean` | 33 s | Gradle build cache: 93 tasks from cache. |
+  | No-change `build` | 19 s | Mostly JVM start-up under emulation. |
+
+  The warm build is about **10× faster** than the cold one. These timings also go in the README (T14).
 
 ## Phase 4: Docs & device
 
