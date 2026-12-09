@@ -26,7 +26,7 @@ services:
 
   lint:
     <<: *android
-    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintDebug", "--console=plain"]
+    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintDebug", "verifyArchitecture", "--console=plain"]
 
   shell:
     <<: *android

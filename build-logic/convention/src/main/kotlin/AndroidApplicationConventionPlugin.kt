@@ -16,6 +16,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 buildTypes.getByName("debug").applicationIdSuffix = ".debug"
                 configureAndroidLint(this)
             }
+            registerVerifyNoInternetPermission()
         }
     }
 }

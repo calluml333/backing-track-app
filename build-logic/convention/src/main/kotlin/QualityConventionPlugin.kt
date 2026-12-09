@@ -16,6 +16,11 @@ class QualityConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jlleitschuh.gradle.ktlint")
             pluginManager.apply("dev.detekt")
 
+            tasks.register(VERIFY_ARCHITECTURE) {
+                group = "verification"
+                description = "Runs this module's architecture checks (spec 000, AC-9 and AC-12)."
+            }
+
             extensions.configure<KtlintExtension> {
                 version.set(libs.versionOf("ktlint"))
                 // Generated sources (Hilt, BuildConfig, Compose resources) are not ours to format.

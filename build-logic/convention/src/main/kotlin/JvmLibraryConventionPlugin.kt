@@ -21,6 +21,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             }
             configureKotlinJvmTarget()
             configureJUnit5()
+            registerVerifyPureKotlin()
         }
     }
 }

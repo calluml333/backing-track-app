@@ -95,11 +95,16 @@ Rules:
 
   Android Lint disables only the "newer version available" checks (`GradleDependency`, `AndroidGradlePluginVersion`, `NewerVersionAvailable`), because versions are pinned on purpose (ADR-0003).
 
-- [ ] **T10: Architecture checks.**
+- [x] **T10: Architecture checks.**
   - Add `verifyPureKotlin` to `onbeat.jvm.library`. It checks the classpath for `androidx.`, `com.android.` and `com.google.android.` groups, and the error names the dependency and the path that pulled it in.
   - Add `verifyNoInternetPermission` to `onbeat.android.application`, using the Variant API on the merged manifest.
   - Add the root `verifyArchitecture` aggregate task, and add it to the `lint` service command and to `check`.
   *Done when:* green, and checking by hand that each check fails when its rule is broken (T11 automates this). *(AC-9, AC-12)*
+  *Result (2026-12-09):* green. Checked by hand:
+  - Adding `androidx.annotation:1.11.0` to `:core:domain` fails `verifyPureKotlin`, and the error prints the dependency path.
+  - Adding INTERNET to the `:app` manifest fails `verifyDebugNoInternetPermission`, and the error points to the manifest-merger report.
+
+  Both the debug and release variants are checked. Each module has a `verifyArchitecture` lifecycle task, which the lint service runs.
 
 - [ ] **T11: Verification script.**
   Write `scripts/verify-m0.sh`. It runs on the host and:
