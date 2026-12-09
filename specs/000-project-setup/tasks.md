@@ -13,7 +13,7 @@ Rules:
 
 ## Phase 1: Docker spike (risk first)
 
-- [ ] **T1: Choose and record versions.**
+- [x] **T1: Choose and record versions.**
   Find the latest stable versions of: JDK (LTS), Gradle, AGP, Kotlin, KSP, Compose BOM, Hilt, JUnit 5, Kotest, the ktlint Gradle plugin and ktlint, detekt, the Android command-line tools, compileSdk/targetSdk and build-tools. Check that AGP, Kotlin, KSP, Hilt, Gradle and the JDK are compatible, using each project's release notes or compatibility tables.
   *Output:* `docs/adr/0003-version-pinning.md`, with the policy from plan.md and a table of the chosen versions and their sources.
   *Done when:* every version in the table is an exact stable release, and the compatibility of each pairing is cited. *(AC-5)*

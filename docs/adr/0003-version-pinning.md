@@ -1,0 +1,71 @@
+# ADR-0003: Version pinning policy and initial versions
+
+- Status: Proposed
+- Date: 2026-12-09
+- Spec: [000 – Project Setup](../../specs/000-project-setup/spec.md) (AC-5)
+
+## Context
+A live-performance app needs builds that can be reproduced. Every build tool and library version must be exact, defined once, and chosen on purpose. The Android, Kotlin and Gradle ecosystems move fast, and their newest versions do not always officially support each other.
+
+## Decision
+
+### Policy
+1. **Exact versions only.** No `+`, `latest`, ranges, or SNAPSHOT, alpha, beta or RC versions. The one exception is listed under "Exceptions" below.
+2. **Defined once:**
+
+   | What | Where |
+   |---|---|
+   | Libraries, plugins, SDK levels, build-tools | `gradle/libs.versions.toml` |
+   | Gradle | `gradle/wrapper/gradle-wrapper.properties`, with `distributionSha256Sum` |
+   | JDK base image, Android command-line tools | `docker/Dockerfile` `ARG`s (image pinned by digest, zip pinned by checksum) |
+3. **How a version is chosen:** take the newest stable release. If a published compatibility table, or a known constraint, says it doesn't work with the rest of the toolchain, take the **newest version inside the tables** instead. Being officially supported matters more than being newest.
+4. **Upgrades** happen deliberately, on their own `feature/` branch. The upgrade updates this ADR, or adds a new ADR that replaces it, and must pass the full green bar.
+
+### Chosen versions (checked 2026-12-09)
+
+| Tool | Version | Newest stable seen | Why this one |
+|---|---|---|---|
+| JDK (Temurin) | **21** LTS | 25 LTS | Every tool in the chain supports and tests on 21. detekt is built on JDK 21, and AGP needs at least 17. JDK 25 brings us nothing yet. |
+| Gradle | **9.7.1** | 9.9.3 | KGP 2.4.21 is tested up to Gradle 9.7.0 (9.7.1 is a patch release of that). AGP 9.3 needs at least 9.5.0. |
+| Android Gradle Plugin | **9.3.3** | 9.5.3 | The newest AGP inside KGP 2.4.21's tested range (≤ 9.3.1, and 9.3.3 is a patch release). Supports API 37. Compose needs at least 9.2.0. |
+| Kotlin (KGP) | **2.4.21** | 2.5.0 | 2.5.0 came out on 2026-12-02. Neither KSP nor Hilt has said it supports it yet, and Hilt's Kotlin-metadata reader is a known breaking point when Kotlin moves ahead. Revisit in about January 2027. |
+| KSP | **2.3.15** | 2.3.15 | Latest. Needs KGP 2.2.10 or later and Gradle 8.13 or later, both met. 2.3.13 has a known defect, which 2.3.14 fixed. |
+| Hilt (Dagger) | **2.61** | 2.61 | Latest. The Hilt Gradle plugin needs AGP 9 or later, which is met. The new strict validations only affect new code. |
+| Compose BOM | **2026.12.00** | 2026.12.00 | Compose UI 1.13.1 and Material 3 1.5.0. Needs AGP 9.2.0 or later and compileSdk 37, both met. |
+| androidx.activity:activity-compose | **1.13.0** | 1.13.0 | Latest |
+| androidx.core:core-ktx | **1.19.1** | 1.19.1 | Latest |
+| compileSdk / targetSdk | **37** | 37 (37.2 minor) | Latest stable platform. It is also AGP 9.3's maximum supported API level. |
+| minSdk | **26** | — | NFR-4 |
+| Build-tools | **37.0.0** | 37.0.0 | Latest stable. AGP 9.3 needs at least 36.0.0. |
+| Android command-line tools | **24.0** (build 17093898) | 24.0 | Latest. The Linux zip is pinned by SHA-256, which is computed in T2. |
+| JUnit (BOM) | **6.1.3** | 6.1.3 | Latest. JUnit 6 needs Java 17 or later, which is met. |
+| Kotest (assertions) | **6.2.7** | 6.2.7 | Latest |
+| ktlint Gradle plugin | **14.2.0** | 15.0.0 | 15.0.0 is a new major version released on 2026-12-07 and aimed at ktlint 2.0, which isn't final. 14.2.0 supports AGP 9's built-in Kotlin (added in 14.1.0). |
+| ktlint engine | **1.8.0** | 1.8.0 | Latest stable |
+| detekt | **2.0.0-alpha.7** ⚠ | 1.23.8 (stable) | **Exception.** See below. |
+
+### Exceptions
+**detekt 2.0.0-alpha.7.** The only stable detekt, 1.23.8, was built against Kotlin 2.0.21, AGP 8.8.1 and Gradle 8.12.1. Its Gradle plugin's Android integration predates AGP 9, which removed the old variant API, and its built-in Kotlin parser is four minor versions behind ours. The 2.0 alpha line is built and tested against Gradle 9.9.3, Kotlin 2.4.21 and AGP 9.5.3, which is our toolchain.
+
+detekt is a check that only runs during development. It never ships in the APK, so an alpha version here cannot affect the app on stage.
+
+*Fallback if alpha.7 misbehaves:* run the detekt 1.23.8 command-line tool through a `JavaExec` task, which avoids the plugin's AGP integration. If that fails too, drop detekt and rely on ktlint and Android Lint until detekt 2.0 is stable. Either fallback needs your approval.
+
+*Exit:* move to detekt 2.0.0 stable when it is released.
+
+## Consequences
+- We are about one minor version behind the newest releases of Gradle, AGP and Kotlin. In return, every pairing is inside a published compatibility table.
+- The T3 spike tests this exact set before anything else is built on it. If it fails, this ADR is revised before T4.
+- Expect to revisit this around January 2027 for Kotlin 2.5 and AGP 9.4/9.5, once KSP, Hilt and KGP publish support.
+
+## Sources
+- AGP 9.3 compatibility (Gradle 9.5.0 or later, JDK 17, build-tools 36.0.0 or later, API 37 maximum): https://developer.android.com/build/releases/agp-9-3-0-release-notes
+- AGP 9.5 compatibility: https://developer.android.com/build/releases/agp-9-5-0-release-notes
+- KGP compatibility table (2.4.21: Gradle 7.6.3–9.7.0, AGP 8.5.2–9.3.1; 2.5.0: Gradle 8.14–9.8.1, AGP 8.8.2–9.4.1): https://kotlinlang.org/docs/gradle-configure-project.html
+- Kotlin 2.5.0 release (2026-12-02): https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/
+- KSP releases (2.3.15 minimum KGP and Gradle; 2.3.13 defect): https://github.com/google/ksp/releases
+- Dagger/Hilt releases (2.59 needs AGP 9; 2.61 notes): https://github.com/google/dagger/releases
+- Compose UI release notes (compileSdk 37 needs AGP 9.2.0 or later): https://developer.android.com/jetpack/androidx/releases/compose-ui
+- detekt compatibility table: https://detekt.dev/docs/introduction/compatibility
+- ktlint-gradle releases: https://github.com/JLLeitschuh/ktlint-gradle/releases
+- Version lists: Google Maven (`dl.google.com/dl/android/maven2`), Maven Central, the Gradle Plugin Portal, `services.gradle.org/versions`, and the Android SDK repository (`dl.google.com/android/repository/repository2-3.xml`), all queried on 2026-12-09.
