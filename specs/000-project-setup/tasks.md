@@ -139,7 +139,7 @@ Rules:
   Write `CLAUDE.md` with the contents listed in plan.md: the workflow and its approval gates, green, module rules, the version policy, code style, the reliability-first and no-network rules, and the branch and commit conventions. Write `docs/adr/0001-native-kotlin-stack.md`.
   *Done when:* reviewed against AC-15. *(AC-15)*
 
-- [ ] **T14: README.**
+- [x] **T14: README.**
   Write `README.md`, under a page, covering:
   - Prerequisites: Docker Desktop with Rosetta, 6 GB of memory, and Android Studio.
   - The three commands.
