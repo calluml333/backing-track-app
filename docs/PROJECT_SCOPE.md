@@ -167,33 +167,44 @@ Room or a SQL database is the source of truth. Audio files live in `filesDir/tra
 | UI | **Jetpack Compose** (Material 3, dark theme) | Modern, and grid and drag-and-drop are straightforward. It can move to Compose Multiplatform later. |
 | Playback | **AndroidX Media3 (ExoPlayer) + MediaSessionService** | Proven, handles formats and foreground service, and gives fine control over audio focus and becoming-noisy behaviour. |
 | Persistence | **Room** (with a note to evaluate SQLDelight if KMP happens) | Reactive with Flow. |
-| DI | Hilt *(or manual DI to keep the core KMP-friendly)* | |
+| DI | **Hilt**, in Android modules only. `:core:domain` uses no DI framework. | Keeps the domain trivially portable. |
 | Async | Kotlin Coroutines + Flow | |
 | Architecture | MVVM / unidirectional data flow. Modules: `:app`, `:core:domain` (pure Kotlin), `:core:data`, `:core:playback`, `:feature:library`, `:feature:sets`, `:feature:player` | Keeping `:core:domain` pure Kotlin makes porting easier. |
-| Testing | JUnit5 / Kotest for domain, Turbine for Flows, Robolectric where needed, and Compose UI tests | |
-| Lint / format | ktlint + detekt + Android Lint | |
+| Testing | **JUnit 5 + Kotest assertions** for JVM modules. Turbine for Flows, Robolectric where needed, and Compose UI tests come in with the specs that need them. | |
+| Lint / format | ktlint + detekt + Android Lint, plus the architecture checks `verifyPureKotlin` and `verifyNoInternetPermission` | The build enforces the rules ([CLAUDE.md](../CLAUDE.md)). |
+
+Exact versions and the reasons for them are in [ADR-0003](adr/0003-version-pinning.md). The stack decision is [ADR-0001](adr/0001-native-kotlin-stack.md).
+
+**Theme:** the Material 3 always-dark theme lives in `:app` until a second module needs it. At that point a spec adds `:core:designsystem`.
 
 > **Alternative considered:** Flutter or React Native for cross-platform from day one. We rejected them for v1 because low-latency, interruption-proof audio is the core risk, and native Media3 or AVAudioEngine gives the most control. KMP keeps a shared-logic path open.
 
 ### 6.2 Docker usage
 Docker gives a **reproducible build and test environment**, not a way to run the app. Emulators inside Docker on macOS, especially Apple Silicon, are not practical.
 
-- `docker/Dockerfile`: JDK 17 + Android SDK command-line tools + pinned build-tools and platform. Gradle cache is mounted as a volume.
+- `docker/Dockerfile`: Temurin JDK 21 (pinned by digest) and the Android command-line tools (pinned by checksum), as `linux/amd64` under Rosetta on Apple Silicon. SDK platforms and build-tools are downloaded by AGP, at the catalog's versions, into a cached volume. Gradle has its own cache volume. See [ADR-0002](adr/0002-docker-build-amd64.md).
 - `docker-compose.yml` services:
   - `build`: `./gradlew assembleDebug`
-  - `test`: `./gradlew testDebugUnitTest`
-  - `lint`: `./gradlew ktlintCheck detekt lintDebug`
+  - `test`: `./gradlew test`
+  - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintDebug verifyArchitecture`
+  - `shell`: an interactive shell in the build image
+- `scripts/verify-m0.sh` re-proves the green bar and the guard rails.
 - The same image is used in CI (for example GitHub Actions), so local and CI builds match.
 - **Running and instrumented tests:** use a physical device over ADB or the host's Android Studio emulator. The APK built in Docker installs with `adb install` from the host.
 
-### 6.3 Repo layout (target)
+### 6.3 Repo layout
 ```
 /docs            PROJECT_SCOPE.md (this file), ADRs in /docs/adr
 /specs           one folder per feature: spec.md → plan.md → tasks.md
-/docker          Dockerfile, scripts
+/docker          Dockerfile, entrypoint.sh
+/build-logic     Gradle convention plugins (shared build config, architecture checks)
+/config/detekt   detekt overrides
+/scripts         verification scripts (verify-m0.sh)
+/gradle          libs.versions.toml (all versions), wrapper
 /app, /core/*, /feature/*
 docker-compose.yml
 CLAUDE.md        working agreement for AI-assisted development
+README.md        build, test, lint and install
 ```
 
 ---
@@ -206,6 +217,8 @@ Each feature moves through four gated stages. Each stage produces a file in `spe
 2. **Plan** (`plan.md`): *how*. Modules touched, data model changes, interfaces, risks, and test strategy. Architecture decisions go in `docs/adr/`.
 3. **Tasks** (`tasks.md`): an ordered checklist of small, independently verifiable tasks. Each task names its tests.
 4. **Implement**: work task by task. Write tests first where practical. Each task ends green in the Docker `test` and `lint` services.
+
+**Branching:** each spec is developed on its own branch, `feature/NNN-feature-name`, cut from `main`. Its spec, plan, tasks and code are all committed there. Nothing is committed directly to `main`. The branch is merged into `main` only when the feature meets the Definition of Done and you approve the merge.
 
 **Definition of Done for a feature:** all acceptance criteria have automated tests or a documented manual test, Docker build, test, and lint pass, it works on a real device, and the spec is updated to match what shipped.
 

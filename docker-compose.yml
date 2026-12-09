@@ -1,0 +1,37 @@
+# Build, test and lint the app in a pinned container. See README.md and docs/adr/0002-docker-build-amd64.md.
+#   docker compose run --rm shell        # interactive shell in the build image
+#   docker compose run --rm build        # debug APK -> app/build/outputs/apk/debug/app-debug.apk
+#   docker compose run --rm test         # unit tests, all modules
+#   docker compose run --rm lint         # ktlint + detekt + Android Lint
+
+x-android: &android
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: onbeat/android-build:local
+  platform: linux/amd64 # Android build-tools are x86_64-only; uses Rosetta on Apple Silicon (ADR-0002)
+  volumes:
+    - .:/workspace
+    - gradle-cache:/home/builder/.gradle
+    - android-sdk:/opt/android-sdk
+
+services:
+  build:
+    <<: *android
+    command: ["./gradlew", "assembleDebug", "--console=plain"]
+
+  test:
+    <<: *android
+    command: ["./gradlew", "test", "--console=plain"]
+
+  lint:
+    <<: *android
+    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintDebug", "verifyArchitecture", "--console=plain"]
+
+  shell:
+    <<: *android
+    command: ["bash"]
+
+volumes:
+  gradle-cache:
+  android-sdk:
