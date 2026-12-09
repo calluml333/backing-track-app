@@ -1,6 +1,6 @@
 # ADR-0003: Version pinning policy and initial versions
 
-- Status: Proposed
+- Status: Accepted (2026-12-09), including the detekt 2.0.0-alpha.7 exception, which you approved
 - Date: 2026-12-09
 - Spec: [000 – Project Setup](../../specs/000-project-setup/spec.md) (AC-5)
 

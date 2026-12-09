@@ -1,0 +1,23 @@
+# Build, test and lint the app in a pinned container. See README.md and docs/adr/0002-docker-build-amd64.md.
+#   docker compose run --rm shell        # interactive shell in the build image
+# The build, test and lint services are added in later tasks (000-T7, T8, T9).
+
+x-android: &android
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: onbeat/android-build:local
+  platform: linux/amd64 # Android build-tools are x86_64-only; uses Rosetta on Apple Silicon (ADR-0002)
+  volumes:
+    - .:/workspace
+    - gradle-cache:/home/builder/.gradle
+    - android-sdk:/opt/android-sdk
+
+services:
+  shell:
+    <<: *android
+    command: ["bash"]
+
+volumes:
+  gradle-cache:
+  android-sdk:

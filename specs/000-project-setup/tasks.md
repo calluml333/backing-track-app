@@ -18,7 +18,7 @@ Rules:
   *Output:* `docs/adr/0003-version-pinning.md`, with the policy from plan.md and a table of the chosen versions and their sources.
   *Done when:* every version in the table is an exact stable release, and the compatibility of each pairing is cited. *(AC-5)*
 
-- [ ] **T2: Docker image.**
+- [x] **T2: Docker image.**
   Write `docker/Dockerfile` and `docker/entrypoint.sh` as described in plan.md:
   - Temurin base image pinned by digest, with platform `linux/amd64`.
   - Command-line tools pinned by URL and SHA-256, with the checksum verified.
@@ -28,6 +28,7 @@ Rules:
 
   Write `docker-compose.yml` with the `x-android` anchor, the `shell` service only for now, and the `gradle-cache` and `android-sdk` volumes.
   *Done when:* `docker compose build` succeeds on this Mac, and `docker compose run --rm shell -c 'java -version && sdkmanager --version && ls $ANDROID_HOME/licenses'` prints the expected versions and licence files. *(AC-7 partial)*
+  *Result (2026-12-09):* passed. The container runs as `builder` on x86_64 under Rosetta, with JDK 21.0.13.1. Files written to `/workspace` are owned by the host user. **A deviation from plan.md:** command-line tools 24 replace `sdkmanager --licenses` with the new `android` CLI, where licences are recorded when a package is installed. So the image seeds the licences by installing `platform-tools` once, with `--no-metrics` to opt out of Google's usage collection. Nothing else changes.
 
 - [ ] **T3: Spike build. ⏸ go/no-go.**
   In the scratchpad (not the repo), create a minimal single-module Android app with the T1 versions, and build it inside the container from T2. This covers:
