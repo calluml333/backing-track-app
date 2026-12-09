@@ -1,0 +1,170 @@
+# 000 – Tasks: Project Setup
+
+Status: Approved (2026-12-09)
+Plan: [plan.md](plan.md) (approved 2026-12-09)
+
+Rules:
+- All work for this spec happens on the branch `feature/000-project-setup`. **Nothing is committed directly to `main`.** The branch is merged into `main` only after M0 sign-off (T17) and with your approval.
+- Work in order. Each task ends with its **Done when** check passing, then one commit. The commit message starts with the task ID, for example `000-T3: …`.
+- "Green" means `docker compose run --rm build`, `test` and `lint` all exit 0. Green becomes the bar from **T9** onwards, once all three services exist.
+- A task marked ⏸ needs you, for example on-device checks or a go/no-go decision.
+
+---
+
+## Phase 1: Docker spike (risk first)
+
+- [ ] **T1: Choose and record versions.**
+  Find the latest stable versions of: JDK (LTS), Gradle, AGP, Kotlin, KSP, Compose BOM, Hilt, JUnit 5, Kotest, the ktlint Gradle plugin and ktlint, detekt, the Android command-line tools, compileSdk/targetSdk and build-tools. Check that AGP, Kotlin, KSP, Hilt, Gradle and the JDK are compatible, using each project's release notes or compatibility tables.
+  *Output:* `docs/adr/0003-version-pinning.md`, with the policy from plan.md and a table of the chosen versions and their sources.
+  *Done when:* every version in the table is an exact stable release, and the compatibility of each pairing is cited. *(AC-5)*
+
+- [ ] **T2: Docker image.**
+  Write `docker/Dockerfile` and `docker/entrypoint.sh` as described in plan.md:
+  - Temurin base image pinned by digest, with platform `linux/amd64`.
+  - Command-line tools pinned by URL and SHA-256, with the checksum verified.
+  - Licences accepted into `/opt/android-licenses`, and the entrypoint copies them into `$ANDROID_HOME`.
+  - Non-root `builder` user.
+  - `GRADLE_OPTS` with the daemon turned off.
+
+  Write `docker-compose.yml` with the `x-android` anchor, the `shell` service only for now, and the `gradle-cache` and `android-sdk` volumes.
+  *Done when:* `docker compose build` succeeds on this Mac, and `docker compose run --rm shell -c 'java -version && sdkmanager --version && ls $ANDROID_HOME/licenses'` prints the expected versions and licence files. *(AC-7 partial)*
+
+- [ ] **T3: Spike build. ⏸ go/no-go.**
+  In the scratchpad (not the repo), create a minimal single-module Android app with the T1 versions, and build it inside the container from T2. This covers:
+  - AGP auto-downloading the platform and build-tools.
+  - `aapt2` running under Rosetta.
+  - The APK appearing on the host.
+
+  Record the cold and warm build times.
+  *Output:* `docs/adr/0002-docker-build-amd64.md`, with the decision, the spike results and the timings. If the spike fails, try the fallbacks from the risks table in plan.md (the SDK baked into the image, or an `aapt2` override). If those fail too, **stop and bring the options to you** before going further.
+  *Done when:* an APK is built in Docker on this Mac, and ADR-0002 is written. *(AC-7)*
+
+## Phase 2: Build skeleton
+
+- [ ] **T4: Gradle root and wrapper.**
+  - Add the Gradle wrapper at the T1 version, with `distributionSha256Sum` set, and commit the wrapper jar.
+  - Write `settings.gradle.kts`, with repositories and `includeBuild("build-logic")`.
+  - Write `gradle.properties` (JVM args, configuration cache, build cache, `android.useAndroidX`).
+  - Write `gradle/libs.versions.toml`, filled in from ADR-0003, including the SDK levels.
+  - Add `.gitignore` and `.editorconfig`.
+  *Done when:* `docker compose run --rm shell -c './gradlew help'` succeeds. *(AC-5, AC-17)*
+
+- [ ] **T5: Convention plugins.**
+  Create `build-logic/convention`, containing `onbeat.android.application`, `onbeat.android.library`, `onbeat.android.feature`, `onbeat.jvm.library` and `onbeat.hilt`. Each one reads its SDK levels and versions from the catalog. `onbeat.quality` is a stub for now and gets filled in at T9.
+  *Done when:* `./gradlew help` still succeeds in Docker, and the plugins compile. *(AC-10, AC-11)*
+
+- [ ] **T6: Modules.**
+  Create `:core:domain`, `:core:data`, `:core:playback`, `:feature:library`, `:feature:sets`, `:feature:player` and `:app`.
+  - Each module's build file holds only its plugins, namespace (`com.onbeat.backingtracks.<module>`) and dependencies, following the module dependency rules in plan.md.
+  - Android modules get a manifest only where one is needed.
+  - Add one placeholder Kotlin file per module, so each module compiles.
+  *Done when:* `./gradlew projects` lists all 7 modules, and `./gradlew assembleDebug` succeeds in Docker. *(AC-8, AC-10)*
+
+- [ ] **T7: App shell.**
+  - `BackingTracksApp` with `@HiltAndroidApp`.
+  - `MainActivity` showing the Compose placeholder screen.
+  - `BackingTracksTheme`: always dark, Material 3, with no dynamic colour.
+  - Strings in resources.
+  - An adaptive launcher icon with a vector placeholder.
+  - Application ID `com.onbeat.backingtracks`, with a `.debug` suffix and the "(debug)" label for debug builds.
+  - `minSdk` 26.
+
+  Add the `build` service to `docker-compose.yml`.
+  *Done when:* `docker compose run --rm build` produces `app/build/outputs/apk/debug/app-debug.apk`, and `aapt2 dump badging` (run in the container) shows the package `com.onbeat.backingtracks.debug`, `minSdkVersion 26`, and the expected target SDK. *(AC-1, AC-11, AC-14 partial)*
+
+## Phase 3: Guard rails
+
+- [ ] **T8: Domain seed and test service.**
+  - Add `formatDuration(ms: Long): String` to `:core:domain`, with JUnit 5 and Kotest tests for the cases in plan.md (0, 999 ms, 59 s, 60 s, 59:59, 1:00:00, negative input).
+  - Set up JUnit 5 in `onbeat.jvm.library`.
+  - Add the `test` service.
+  *Done when:* `docker compose run --rm test` exits 0, and the test report lists all the `formatDuration` cases. *(AC-2)*
+
+- [ ] **T9: Linters and lint service.**
+  - Fill in `onbeat.quality` with the ktlint plugin and detekt (with `config/detekt/detekt.yml` and no baseline), and apply it to every module.
+  - Set Android Lint on `:app`: `abortOnError`, `warningsAsErrors` and `checkDependencies`.
+  - Add the `lint` service, without `verifyArchitecture` for now.
+  - Fix any issues the linters find.
+  *Done when:* `docker compose run --rm lint` exits 0. **Green starts here:** build, test and lint all pass. *(AC-3)*
+
+- [ ] **T10: Architecture checks.**
+  - Add `verifyPureKotlin` to `onbeat.jvm.library`. It checks the classpath for `androidx.`, `com.android.` and `com.google.android.` groups, and the error names the dependency and the path that pulled it in.
+  - Add `verifyNoInternetPermission` to `onbeat.android.application`, using the Variant API on the merged manifest.
+  - Add the root `verifyArchitecture` aggregate task, and add it to the `lint` service command and to `check`.
+  *Done when:* green, and checking by hand that each check fails when its rule is broken (T11 automates this). *(AC-9, AC-12)*
+
+- [ ] **T11: Verification script.**
+  Write `scripts/verify-m0.sh`. It runs on the host and:
+  - Runs the three services, and checks each one exits 0.
+  - Runs the negative cases, putting each broken file back before the next case:
+    - a formatting violation, which `lint` must fail on
+    - a failing test, which `test` must fail on
+    - an `androidx.annotation` dependency in `:core:domain`, which `lint` must fail on (the pure-Kotlin check)
+    - an INTERNET permission in the `:app` manifest, which `lint` must fail on (the no-internet check)
+  - Checks with `aapt2 dump permissions` that the APK has no INTERNET permission.
+  - Uses a `trap` to restore every file, even after a failure.
+  - Prints a pass or fail line for each acceptance criterion.
+  *Done when:* the script exits 0, and `git status` is clean afterwards. *(AC-4, AC-9, AC-12)*
+
+- [ ] **T12: Cache timing.**
+  Run `docker compose down -v`, time a cold `build`, then time a warm `build`. Write both timings in the README notes (T14).
+  *Done when:* the warm build is clearly faster, and the numbers are recorded. *(AC-6)*
+
+## Phase 4: Docs & device
+
+- [ ] **T13: CLAUDE.md and ADR-0001.**
+  Write `CLAUDE.md` with the contents listed in plan.md: the workflow and its approval gates, green, module rules, the version policy, code style, the reliability-first and no-network rules, and the branch and commit conventions. Write `docs/adr/0001-native-kotlin-stack.md`.
+  *Done when:* reviewed against AC-15. *(AC-15)*
+
+- [ ] **T14: README.**
+  Write `README.md`, under a page, covering:
+  - Prerequisites: Docker Desktop with Rosetta, 6 GB of memory, and Android Studio.
+  - The three commands.
+  - Where the APK lands.
+  - Setting up `adb` on PATH, turning on USB debugging, and `adb install -r`.
+  - The first-run note with the T12 timings.
+  - `scripts/verify-m0.sh`.
+  *Done when:* reviewed against AC-16. *(AC-16)*
+
+- [ ] **T15: Scope document update.**
+  In `docs/PROJECT_SCOPE.md`, update §6.3 with `build-logic/`, `config/detekt/` and `scripts/`, and add the theme note to §6.1. In `specs/README.md`, set 000 to "Implemented" once T16 passes.
+  *Done when:* the documents match the repo.
+
+- [ ] **T16: On-device check. ⏸ needs you.**
+  Install Android Studio, put `adb` on PATH, and connect your phone with USB debugging on. Then run:
+  ```bash
+  adb install -r app/build/outputs/apk/debug/app-debug.apk
+  ```
+  Open "Backing Tracks (debug)" and check that it shows the dark placeholder screen and doesn't crash, and that the launcher icon and label are right. Then confirm the package ID:
+  ```bash
+  adb shell pm list packages | grep onbeat
+  ```
+  *Done when:* you confirm it works, and we save a screenshot in `specs/000-project-setup/` as evidence. *(AC-13, AC-14)*
+
+- [ ] **T17: M0 sign-off.**
+  From a fresh clone in the scratchpad, run `scripts/verify-m0.sh`. Tick off all 17 acceptance criteria in a short checklist at the end of this file, and set the spec status to Implemented.
+  *Done when:* every acceptance criterion is ticked, and you sign off M0. *(AC-1, all)*
+
+---
+
+## AC coverage
+
+| AC | Tasks |
+|---|---|
+| AC-1 | T7, T17 |
+| AC-2 | T8 |
+| AC-3 | T9 |
+| AC-4 | T11 |
+| AC-5 | T1, T4 |
+| AC-6 | T12 |
+| AC-7 | T2, T3 |
+| AC-8 | T6 |
+| AC-9 | T10, T11 |
+| AC-10 | T5, T6 |
+| AC-11 | T5, T7 |
+| AC-12 | T10, T11 |
+| AC-13 | T16 |
+| AC-14 | T7, T16 |
+| AC-15 | T13 |
+| AC-16 | T14 |
+| AC-17 | T4 |

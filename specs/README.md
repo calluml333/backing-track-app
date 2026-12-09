@@ -14,7 +14,7 @@ Every spec traces to requirement IDs in [`docs/PROJECT_SCOPE.md`](../docs/PROJEC
 
 | # | Feature | Requirements | Status |
 |---|---|---|---|
-| 000 | project-setup | M0, Docker, NFR-4, NFR-8 | Not started |
+| 000 | project-setup | M0, Docker, NFR-4, NFR-8 | Plan approved |
 | 001 | track-import | LIB-1 to LIB-4, LIB-7 | Not started |
 | 002 | track-metadata | LIB-5, LIB-6 | Not started |
 | 003 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Not started |

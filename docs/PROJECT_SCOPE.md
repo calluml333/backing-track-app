@@ -207,6 +207,8 @@ Each feature moves through four gated stages. Each stage produces a file in `spe
 3. **Tasks** (`tasks.md`): an ordered checklist of small, independently verifiable tasks. Each task names its tests.
 4. **Implement**: work task by task. Write tests first where practical. Each task ends green in the Docker `test` and `lint` services.
 
+**Branching:** each spec is developed on its own branch, `feature/NNN-feature-name`, cut from `main`. Its spec, plan, tasks and code are all committed there. Nothing is committed directly to `main`. The branch is merged into `main` only when the feature meets the Definition of Done and you approve the merge.
+
 **Definition of Done for a feature:** all acceptance criteria have automated tests or a documented manual test, Docker build, test, and lint pass, it works on a real device, and the spec is updated to match what shipped.
 
 See `specs/README.md` for the templates.
