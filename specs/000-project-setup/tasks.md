@@ -154,7 +154,7 @@ Rules:
   *Done when:* the documents match the repo.
   *Result (2026-12-09):* updated §6.1 (DI, testing, lint, theme, links to the ADRs), §6.2 (the real image and services) and §6.3 (the actual layout). `specs/README.md` shows 000 as in progress. It moves to Implemented at T17.
 
-- [ ] **T16: On-device check. ⏸ needs you.**
+- [x] **T16: On-device check. ⏸ needs you.**
   Install Android Studio, put `adb` on PATH, and connect your phone with USB debugging on. Then run:
   ```bash
   adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -169,7 +169,7 @@ Rules:
   - Cold launch took 1,180 ms. The process is running and the crash buffer has no crashes.
   - The screenshot is [t16-device.png](t16-device.png): dark placeholder screen, edge-to-edge, with the title and "OnBeat · v0.0.1".
 
-  *Waiting on:* you to confirm the launcher icon and the "Backing Tracks (debug)" label.
+  You confirmed the launcher icon (amber play triangle on dark) and the "Backing Tracks (debug)" label in the app drawer on 2026-12-09.
 
 - [ ] **T17: M0 sign-off.**
   From a fresh clone in the scratchpad, run `scripts/verify-m0.sh`. Tick off all 17 acceptance criteria in a short checklist at the end of this file, and set the spec status to Implemented.
