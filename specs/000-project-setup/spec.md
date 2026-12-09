@@ -1,6 +1,6 @@
 # 000 – Project Setup
 
-Status: Approved (2026-12-09)
+Status: Implemented (2026-12-09). All 17 acceptance criteria met; see tasks.md.
 Requirements: Milestone M0, §6.1 Stack, §6.2 Docker, §6.3 Repo layout, NFR-4, NFR-8
 
 ## Summary

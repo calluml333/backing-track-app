@@ -1,6 +1,6 @@
 # 000 – Tasks: Project Setup
 
-Status: Approved (2026-12-09)
+Status: Complete (2026-12-09). All tasks done; M0 sign-off pending.
 Plan: [plan.md](plan.md) (approved 2026-12-09)
 
 Rules:
@@ -171,9 +171,10 @@ Rules:
 
   You confirmed the launcher icon (amber play triangle on dark) and the "Backing Tracks (debug)" label in the app drawer on 2026-12-09.
 
-- [ ] **T17: M0 sign-off.**
+- [x] **T17: M0 sign-off.**
   From a fresh clone in the scratchpad, run `scripts/verify-m0.sh`. Tick off all 17 acceptance criteria in a short checklist at the end of this file, and set the spec status to Implemented.
   *Done when:* every acceptance criterion is ticked, and you sign off M0. *(AC-1, all)*
+  *Result (2026-12-09):* a fresh clone of `feature/000-project-setup` at `af402d8`, starting with **zero** Docker volumes, passed `scripts/verify-m0.sh` (`ALL PASSED`, 11 of 11) in 9 min 45 s. That includes the image build and a cold `build` of 4 min 54 s. See the checklist below. *Waiting on:* your sign-off of M0.
 
 ---
 
@@ -198,3 +199,27 @@ Rules:
 | AC-15 | T13 |
 | AC-16 | T14 |
 | AC-17 | T4 |
+
+---
+
+## Acceptance checklist (T17, 2026-12-09)
+
+| AC | Status | Evidence |
+|---|---|---|
+| AC-1 Build from a fresh clone with only Docker | ✅ | The T17 fresh clone with zero volumes produced `app/build/outputs/apk/debug/app-debug.apk` |
+| AC-2 Unit tests pass, with a real domain test | ✅ | `test` service; `DurationFormattingTest`, 9 of 9 (JUnit XML) |
+| AC-3 ktlint, detekt and Android Lint pass | ✅ | `lint` service, which also covers `build-logic/`, the root scripts and `verifyArchitecture` |
+| AC-4 Deliberate violations fail with readable output | ✅ | `verify-m0.sh`: the formatting probe fails `lint`, and the failing-test probe fails `test` |
+| AC-5 Every version pinned in one place | ✅ | [ADR-0003](../../docs/adr/0003-version-pinning.md), `libs.versions.toml`, the wrapper's `distributionSha256Sum`, the image digest and the command-line tools SHA-256 |
+| AC-6 Caches reused, so warm runs are faster | ✅ | T12: cold 5 min 18 s, warm 33 s, no-change 19 s |
+| AC-7 Works on Apple Silicon | ✅ | `linux/amd64` with Rosetta, set in `docker-compose.yml`; see [ADR-0002](../../docs/adr/0002-docker-build-amd64.md) |
+| AC-8 All seven modules exist and compile | ✅ | `./gradlew projects`, `assembleDebug` |
+| AC-9 `:core:domain` can't depend on Android | ✅ | `verifyPureKotlin`; the `verify-m0.sh` negative case prints the dependency path |
+| AC-10 One catalog, shared config in convention plugins | ✅ | `gradle/libs.versions.toml`, `build-logic/convention`; module build files hold only plugins, namespace and dependencies |
+| AC-11 minSdk 26, latest stable target and compile SDK | ✅ | `aapt2 dump badging`: minSdk 26, target 37, compile 37 (37.2) |
+| AC-12 No INTERNET permission, and a check that fails if one appears | ✅ | `aapt2 dump permissions`; `verifyNoInternetPermission` (debug and release); `verify-m0.sh` negative case |
+| AC-13 Installs and opens on a real device, dark, no crash | ✅ | Galaxy Tab A11, Android 16: [t16-device.png](t16-device.png), cold start 1.18 s, no crashes |
+| AC-14 App ID, name, icon; debug installs alongside release | ✅ | `com.onbeat.backingtracks.debug`; label and icon confirmed by you on the device |
+| AC-15 `CLAUDE.md` working agreement | ✅ | [CLAUDE.md](../../CLAUDE.md) |
+| AC-16 README under a page | ✅ | [README.md](../../README.md), 53 lines |
+| AC-17 `.gitignore` covers build outputs, local files and signing material | ✅ | [.gitignore](../../.gitignore) |
