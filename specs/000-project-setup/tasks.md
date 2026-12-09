@@ -106,7 +106,7 @@ Rules:
 
   Both the debug and release variants are checked. Each module has a `verifyArchitecture` lifecycle task, which the lint service runs.
 
-- [ ] **T11: Verification script.**
+- [x] **T11: Verification script.**
   Write `scripts/verify-m0.sh`. It runs on the host and:
   - Runs the three services, and checks each one exits 0.
   - Runs the negative cases, putting each broken file back before the next case:
@@ -118,6 +118,7 @@ Rules:
   - Uses a `trap` to restore every file, even after a failure.
   - Prints a pass or fail line for each acceptance criterion.
   *Done when:* the script exits 0, and `git status` is clean afterwards. *(AC-4, AC-9, AC-12)*
+  *Result (2026-12-09):* `ALL PASSED`, 11 of 11 checks, in 2 min 48 s. The working tree was restored. The script reads the domain module's JUnit XML report rather than the console output, because Gradle prints no `PASSED` lines when tests are up to date. Each negative case must fail *for its own reason*, which is matched by a pattern in the output.
 
 - [ ] **T12: Cache timing.**
   Run `docker compose down -v`, time a cold `build`, then time a warm `build`. Write both timings in the README notes (T14).
