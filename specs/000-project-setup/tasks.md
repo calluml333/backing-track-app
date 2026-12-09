@@ -83,12 +83,17 @@ Rules:
   - Add the `test` service.
   *Done when:* `docker compose run --rm test` exits 0, and the test report lists all the `formatDuration` cases. *(AC-2)*
 
-- [ ] **T9: Linters and lint service.**
+- [x] **T9: Linters and lint service.**
   - Fill in `onbeat.quality` with the ktlint plugin and detekt (with `config/detekt/detekt.yml` and no baseline), and apply it to every module.
   - Set Android Lint on `:app`: `abortOnError`, `warningsAsErrors` and `checkDependencies`.
   - Add the `lint` service, without `verifyArchitecture` for now.
   - Fix any issues the linters find.
   *Done when:* `docker compose run --rm lint` exits 0. **Green starts here:** build, test and lint all pass. *(AC-3)*
+  *Result (2026-12-09):* green. Build took 109 s, test 39 s and lint 35 s. Lint now covers more than the plan listed:
+  - `com.android.lint` is applied to JVM modules, so `:app:lintDebug` (with `checkDependencies`) analyses `:core:domain` too.
+  - ktlint also checks `build-logic/` and the root `*.gradle.kts` scripts.
+
+  Android Lint disables only the "newer version available" checks (`GradleDependency`, `AndroidGradlePluginVersion`, `NewerVersionAvailable`), because versions are pinned on purpose (ADR-0003).
 
 - [ ] **T10: Architecture checks.**
   - Add `verifyPureKotlin` to `onbeat.jvm.library`. It checks the classpath for `androidx.`, `com.android.` and `com.google.android.` groups, and the error names the dependency and the path that pulled it in.

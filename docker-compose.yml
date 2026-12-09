@@ -2,7 +2,7 @@
 #   docker compose run --rm shell        # interactive shell in the build image
 #   docker compose run --rm build        # debug APK -> app/build/outputs/apk/debug/app-debug.apk
 #   docker compose run --rm test         # unit tests, all modules
-# The lint service is added in task 000-T9.
+#   docker compose run --rm lint         # ktlint + detekt + Android Lint
 
 x-android: &android
   build:
@@ -23,6 +23,10 @@ services:
   test:
     <<: *android
     command: ["./gradlew", "test", "--console=plain"]
+
+  lint:
+    <<: *android
+    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintDebug", "--console=plain"]
 
   shell:
     <<: *android

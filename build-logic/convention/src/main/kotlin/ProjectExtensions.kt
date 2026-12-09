@@ -9,8 +9,10 @@ import org.gradle.kotlin.dsl.getByType
 internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-internal fun VersionCatalog.versionOf(alias: String): String =
-    findVersion(alias).orElseThrow { IllegalStateException("No version '$alias' in libs.versions.toml") }.requiredVersion
+internal fun VersionCatalog.versionOf(alias: String): String {
+    val version = findVersion(alias).orElseThrow { IllegalStateException("No version '$alias' in libs.versions.toml") }
+    return version.requiredVersion
+}
 
 internal fun VersionCatalog.intVersionOf(alias: String): Int = versionOf(alias).toInt()
 

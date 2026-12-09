@@ -10,9 +10,10 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension) {
     val minorApiLevel = libs.intVersionOf("android-compileSdkMinor")
     extension.apply {
         compileSdk {
-            version = release(libs.intVersionOf("android-compileSdk")) {
-                this.minorApiLevel = minorApiLevel
-            }
+            version =
+                release(libs.intVersionOf("android-compileSdk")) {
+                    this.minorApiLevel = minorApiLevel
+                }
         }
         buildToolsVersion = libs.versionOf("android-buildTools")
         defaultConfig.minSdk = libs.intVersionOf("android-minSdk")

@@ -1,4 +1,8 @@
 package com.onbeat.backingtracks.feature.player
 
-/** Placeholder so this module compiles. Grid and transport UI; spec 005. Remove once the module has real code. */
+/**
+ * Placeholder so this module compiles. Remove once the module has real code.
+ *
+ * Grid and transport UI; spec 005.
+ */
 internal object ModulePlaceholder

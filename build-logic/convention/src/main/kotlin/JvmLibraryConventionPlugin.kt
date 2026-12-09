@@ -12,6 +12,8 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
+            // Lets :app's Android Lint (checkDependencies) analyse this module too.
+            pluginManager.apply("com.android.lint")
             pluginManager.apply("onbeat.quality")
             extensions.configure<JavaPluginExtension> {
                 sourceCompatibility = javaVersion()
