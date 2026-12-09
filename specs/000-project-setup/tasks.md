@@ -77,7 +77,7 @@ Rules:
 
 ## Phase 3: Guard rails
 
-- [ ] **T8: Domain seed and test service.**
+- [x] **T8: Domain seed and test service.**
   - Add `formatDuration(ms: Long): String` to `:core:domain`, with JUnit 5 and Kotest tests for the cases in plan.md (0, 999 ms, 59 s, 60 s, 59:59, 1:00:00, negative input).
   - Set up JUnit 5 in `onbeat.jvm.library`.
   - Add the `test` service.
