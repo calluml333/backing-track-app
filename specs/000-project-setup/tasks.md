@@ -164,6 +164,12 @@ Rules:
   adb shell pm list packages | grep onbeat
   ```
   *Done when:* you confirm it works, and we save a screenshot in `specs/000-project-setup/` as evidence. *(AC-13, AC-14)*
+  *Result (2026-12-09):* tested on a Galaxy Tab A11 (SM-X130) running Android 16 (API 36).
+  - `adb install` succeeded, and `pm list packages` shows `com.onbeat.backingtracks.debug`.
+  - Cold launch took 1,180 ms. The process is running and the crash buffer has no crashes.
+  - The screenshot is [t16-device.png](t16-device.png): dark placeholder screen, edge-to-edge, with the title and "OnBeat · v0.0.1".
+
+  *Waiting on:* you to confirm the launcher icon and the "Backing Tracks (debug)" label.
 
 - [ ] **T17: M0 sign-off.**
   From a fresh clone in the scratchpad, run `scripts/verify-m0.sh`. Tick off all 17 acceptance criteria in a short checklist at the end of this file, and set the spec status to Implemented.
