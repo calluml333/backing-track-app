@@ -15,4 +15,14 @@ dependencyResolutionManagement {
     }
 }
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 rootProject.name = "backing-tracks"
+
+include(":app")
+include(":core:domain")
+include(":core:data")
+include(":core:playback")
+include(":feature:library")
+include(":feature:sets")
+include(":feature:player")

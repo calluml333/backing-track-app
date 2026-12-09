@@ -55,7 +55,7 @@ Rules:
   Create `build-logic/convention`, containing `onbeat.android.application`, `onbeat.android.library`, `onbeat.android.feature`, `onbeat.jvm.library` and `onbeat.hilt`. Each one reads its SDK levels and versions from the catalog. `onbeat.quality` is a stub for now and gets filled in at T9.
   *Done when:* `./gradlew help` still succeeds in Docker, and the plugins compile. *(AC-10, AC-11)*
 
-- [ ] **T6: Modules.**
+- [x] **T6: Modules.**
   Create `:core:domain`, `:core:data`, `:core:playback`, `:feature:library`, `:feature:sets`, `:feature:player` and `:app`.
   - Each module's build file holds only its plugins, namespace (`com.onbeat.backingtracks.<module>`) and dependencies, following the module dependency rules in plan.md.
   - Android modules get a manifest only where one is needed.
