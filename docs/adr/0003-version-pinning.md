@@ -34,7 +34,8 @@ A live-performance app needs builds that can be reproduced. Every build tool and
 | Compose BOM | **2026.12.00** | 2026.12.00 | Compose UI 1.13.1 and Material 3 1.5.0. Needs AGP 9.2.0 or later and compileSdk 37, both met. |
 | androidx.activity:activity-compose | **1.13.0** | 1.13.0 | Latest |
 | androidx.core:core-ktx | **1.19.1** | 1.19.1 | Latest |
-| compileSdk / targetSdk | **37** | 37 (37.2 minor) | Latest stable platform. It is also AGP 9.3's maximum supported API level. |
+| compileSdk | **37.2** (`release(37) { minorApiLevel = 2 }`) | 37.2 | Latest stable platform, including its minor release. Compose 1.13.1 *needs* compileSdk 37.1 or later, which the T3 spike found. AGP 9.3 supports up to API 37. |
+| targetSdk | **37** | 37 | Latest stable. Minor API levels don't apply to targetSdk. |
 | minSdk | **26** | — | NFR-4 |
 | Build-tools | **37.0.0** | 37.0.0 | Latest stable. AGP 9.3 needs at least 36.0.0. |
 | Android command-line tools | **24.0** (build 17093898) | 24.0 | Latest. The Linux zip is pinned by SHA-256, which is computed in T2. |

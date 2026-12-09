@@ -30,7 +30,7 @@ Rules:
   *Done when:* `docker compose build` succeeds on this Mac, and `docker compose run --rm shell -c 'java -version && sdkmanager --version && ls $ANDROID_HOME/licenses'` prints the expected versions and licence files. *(AC-7 partial)*
   *Result (2026-12-09):* passed. The container runs as `builder` on x86_64 under Rosetta, with JDK 21.0.13.1. Files written to `/workspace` are owned by the host user. **A deviation from plan.md:** command-line tools 24 replace `sdkmanager --licenses` with the new `android` CLI, where licences are recorded when a package is installed. So the image seeds the licences by installing `platform-tools` once, with `--no-metrics` to opt out of Google's usage collection. Nothing else changes.
 
-- [ ] **T3: Spike build. ⏸ go/no-go.**
+- [x] **T3: Spike build. ⏸ go/no-go.**
   In the scratchpad (not the repo), create a minimal single-module Android app with the T1 versions, and build it inside the container from T2. This covers:
   - AGP auto-downloading the platform and build-tools.
   - `aapt2` running under Rosetta.
@@ -39,6 +39,7 @@ Rules:
   Record the cold and warm build times.
   *Output:* `docs/adr/0002-docker-build-amd64.md`, with the decision, the spike results and the timings. If the spike fails, try the fallbacks from the risks table in plan.md (the SDK baked into the image, or an `aapt2` override). If those fail too, **stop and bring the options to you** before going further.
   *Done when:* an APK is built in Docker on this Mac, and ADR-0002 is written. *(AC-7)*
+  *Result (2026-12-09):* **GO.** The full toolchain builds in Docker under Rosetta. Two fixes came out of it: compileSdk is now **37.2**, because Compose 1.13.1 needs 37.1 or later (recorded in ADR-0003), and Gradle file watching is turned off in the image, because it fails under Rosetta (recorded in ADR-0002). The checksum-pinned Gradle 9.7.1 wrapper generated for the spike gets reused in T4.
 
 ## Phase 2: Build skeleton
 

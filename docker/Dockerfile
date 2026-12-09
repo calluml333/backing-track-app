@@ -23,7 +23,9 @@ ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_CMDLINE_TOOLS=/opt/android-cmdline-tools \
     ANDROID_LICENSES_SEED=/opt/android-licenses \
     GRADLE_USER_HOME=/home/builder/.gradle \
-    GRADLE_OPTS="-Dorg.gradle.daemon=false"
+    GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false"
+# Daemon off: containers are one-shot. File watching off: it fails under Rosetta ("Couldn't poll for
+# events, error = 4") and gives no benefit to a one-shot build (ADR-0002).
 ENV PATH="${ANDROID_CMDLINE_TOOLS}/bin:${PATH}"
 
 RUN apt-get update \
