@@ -149,9 +149,10 @@ Rules:
   - `scripts/verify-m0.sh`.
   *Done when:* reviewed against AC-16. *(AC-16)*
 
-- [ ] **T15: Scope document update.**
+- [x] **T15: Scope document update.**
   In `docs/PROJECT_SCOPE.md`, update §6.3 with `build-logic/`, `config/detekt/` and `scripts/`, and add the theme note to §6.1. In `specs/README.md`, set 000 to "Implemented" once T16 passes.
   *Done when:* the documents match the repo.
+  *Result (2026-12-09):* updated §6.1 (DI, testing, lint, theme, links to the ADRs), §6.2 (the real image and services) and §6.3 (the actual layout). `specs/README.md` shows 000 as in progress. It moves to Implemented at T17.
 
 - [ ] **T16: On-device check. ⏸ needs you.**
   Install Android Studio, put `adb` on PATH, and connect your phone with USB debugging on. Then run:
