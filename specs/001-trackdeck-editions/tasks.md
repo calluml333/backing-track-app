@@ -87,13 +87,18 @@ Rules:
   - **Small change from the plan:** `edition_name` isn't added yet. Nothing uses it until T6, and Lint's UnusedResources check (warnings count as errors) would fail on it. T6 adds it along with its use.
   - **Times:** `build` 54 s, `test` 20 s, `lint` 45 s.
 
-- [ ] **T6: Edition on screen.**
+- [x] **T6: Edition on screen.**
   - `PlaceholderScreen` shows `edition_name` and "by Jetoh · v0.0.1".
   - `TrackDeckTheme(edition: Edition)` uses amber for Lite and violet for Pro as `primary`.
   - `MainActivity` passes `BuildConfig.EDITION`.
   - Update the previews.
 
   *Done when:* green. *(AC-1, AC-6)*
+  *Result (2026-12-10):* green.
+  - `PlaceholderScreen` takes the edition name as a parameter, so its two previews can show "TrackDeck Lite" and "TrackDeck Pro" each in its own theme. The title is drawn in the accent (`primary`) colour, so you can see the accent on the device.
+  - `edition_name` is added to the Lite and Pro strings, as T5 deferred. The unused `placeholder_title` is removed.
+  - `Edition.accent()` maps Lite to amber and Pro to violet.
+  - **Times:** `build` 69 s, `test` 19 s, `lint` 50 s.
 
 - [ ] **T7: Pro-only code and the leak check.**
   - Add `app/src/pro/kotlin/com/jetoh/trackdeck/pro/ProPlaceholder.kt`, an internal object with KDoc that explains the Pro-only package rule.

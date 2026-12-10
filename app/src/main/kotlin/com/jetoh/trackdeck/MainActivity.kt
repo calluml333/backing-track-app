@@ -14,8 +14,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            TrackDeckTheme {
-                PlaceholderScreen(versionName = BuildConfig.VERSION_NAME)
+            TrackDeckTheme(edition = BuildConfig.EDITION) {
+                PlaceholderScreen(
+                    editionName = getString(R.string.edition_name),
+                    versionName = BuildConfig.VERSION_NAME,
+                )
             }
         }
     }

@@ -13,11 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.jetoh.trackdeck.R
+import com.jetoh.trackdeck.core.domain.Edition
 import com.jetoh.trackdeck.ui.theme.TrackDeckTheme
 
-/** Temporary first screen (spec 000, AC-13). Replaced by the grid in spec 005. */
+/**
+ * Temporary first screen (spec 000, AC-13; spec 001, AC-1): the edition name in its accent colour,
+ * and the maker and version. Replaced by the grid in a later spec.
+ */
 @Composable
 fun PlaceholderScreen(
+    editionName: String,
     versionName: String,
     modifier: Modifier = Modifier,
 ) {
@@ -31,9 +36,9 @@ fun PlaceholderScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.placeholder_title),
+            text = editionName,
             style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = stringResource(R.string.placeholder_subtitle, versionName),
@@ -45,8 +50,16 @@ fun PlaceholderScreen(
 
 @Preview
 @Composable
-private fun PlaceholderScreenPreview() {
-    TrackDeckTheme {
-        PlaceholderScreen(versionName = "0.0.1")
+private fun PlaceholderScreenLitePreview() {
+    TrackDeckTheme(edition = Edition.LITE) {
+        PlaceholderScreen(editionName = "TrackDeck Lite", versionName = "0.0.1")
+    }
+}
+
+@Preview
+@Composable
+private fun PlaceholderScreenProPreview() {
+    TrackDeckTheme(edition = Edition.PRO) {
+        PlaceholderScreen(editionName = "TrackDeck Pro", versionName = "0.0.1")
     }
 }
