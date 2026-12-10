@@ -14,20 +14,29 @@ Rules:
 ## Phase 1: Rename (no behaviour change)
 
 - [x] **T1: Rename packages and namespaces.**
-  - `git mv` every Kotlin source and test from `com/onbeat/backingtracks/...` to `com/onbeat/trackdeck/...`, in all seven modules.
+  - `git mv` every Kotlin source and test from `com/onbeat/backingtracks/...` to `com/jetoh/trackdeck/...`, in all seven modules.
   - Update `package` and `import` lines.
-  - Set each module's `namespace` to `com.onbeat.trackdeck.<module>`, and `:app`'s to `com.onbeat.trackdeck`.
-  - For now, keep `:app`'s `applicationId` as a single app: `com.onbeat.trackdeck`. T4 splits it.
+  - Set each module's `namespace` to `com.jetoh.trackdeck.<module>`, and `:app`'s to `com.jetoh.trackdeck`.
+  - For now, keep `:app`'s `applicationId` as a single app: `com.jetoh.trackdeck`. T4 splits it.
 
   *Tests:* the existing `DurationFormattingTest` (moved) still passes.
   *Done when:* green. *(AC-2 partial)*
-  *Result (2026-12-10):* green. All 9 `DurationFormattingTest` cases pass under `com.onbeat.trackdeck.core.domain`. Times: `build` 34 s, `test` 46 s, `lint` 87 s. **Gotcha:** the first `build` failed in `hiltJavaCompileDebug` with "Could not find class file for 'com.onbeat.backingtracks.BackingTracksApp'". Hilt's generated sources in `app/build` still had the old package, and non-incremental KSP didn't clear them. Deleting the modules' `build/` folders fixed it. After any package rename, delete those folders first.
+  *Result (2026-12-10):* green. All 9 `DurationFormattingTest` cases pass under `com.jetoh.trackdeck.core.domain`. Times: `build` 34 s, `test` 46 s, `lint` 87 s. **Gotcha:** the first `build` failed in `hiltJavaCompileDebug` with "Could not find class file for 'com.onbeat.backingtracks.BackingTracksApp'". Hilt's generated sources in `app/build` still had the old package, and non-incremental KSP didn't clear them. Deleting the modules' `build/` folders fixed it. After any package rename, delete those folders first.
+
+- [x] **T1a: Change the maker name from OnBeat to Jetoh.** *(Added 2026-12-10 with your approval, after OnBeat turned out to be a registered company.)*
+  - `git mv` `com/onbeat/` to `com/jetoh/` in every module, and update packages and namespaces to `com.jetoh.trackdeck.*`.
+  - Rename the convention plugins from `onbeat.*` to `jetoh.*` (catalog IDs and accessors), the build-logic `group` to `com.jetoh.trackdeck.buildlogic`, and the Docker image to `jetoh/android-build`.
+  - Replace "OnBeat" with "Jetoh" in the scope document, spec 001, plan, tasks, ADR-0004 and the memory notes. References to the old installed app `com.onbeat.backingtracks.debug` stay as they are, and so do spec 000 and ADR-0002/0003, which are history. `CLAUDE.md`, `README.md` and the verification script are fully rewritten in T9 and T8.
+  - T1's text above now reads `com.jetoh`, but at the time T1 used `com.onbeat.trackdeck`.
+
+  *Done when:* green. *(AC-1, AC-2 partial)*
+  *Result (2026-12-10):* green. All 9 `DurationFormattingTest` cases pass under `com.jetoh.trackdeck.core.domain`. Times: `build` 199 s (it rebuilt everything, because the plugin IDs changed and the image was renamed), `test` 43 s, `lint` 74 s. The build-output folders were deleted first, per T1's gotcha. The old `onbeat/android-build:local` image is still on this Mac and can be deleted.
 
 - [ ] **T2: Rename classes, resources and Gradle names.**
   - `BackingTracksApp` becomes `TrackDeckApp`, `BackingTracksTheme` becomes `TrackDeckTheme`, and `Theme.BackingTracks` becomes `Theme.TrackDeck`. The manifest changes to match.
-  - User-visible strings change to "TrackDeck" and "by OnBeat · v%1$s". The edition name arrives in T6.
+  - User-visible strings change to "TrackDeck" and "by Jetoh · v%1$s". The edition name arrives in T6.
   - `rootProject.name = "trackdeck"`.
-  - The build-logic `group` becomes `com.onbeat.trackdeck.buildlogic`.
+  - The build-logic `group` becomes `com.jetoh.trackdeck.buildlogic`.
   - Update the Dockerfile comments.
 
   *Done when:* green, and searching the code (`app`, `core`, `feature`, `build-logic`, `docker`, `settings.gradle.kts`) for `backingtracks`, `BackingTracks` or "Backing Tracks" finds nothing. *(AC-1 partial, AC-2)*
@@ -45,8 +54,8 @@ Rules:
   - `applicationIdSuffix` `.lite` or `.pro` per flavor;
   - a typed `BuildConfig.EDITION` field per flavor.
 
-  `:app` keeps `applicationId = "com.onbeat.trackdeck"`.
-  *Done when:* green. `build` produces `app/build/outputs/apk/lite/debug/app-lite-debug.apk` and `app/build/outputs/apk/pro/debug/app-pro-debug.apk`. `aapt2 dump badging` shows the package names `com.onbeat.trackdeck.lite.debug` and `com.onbeat.trackdeck.pro.debug`. `lint` must still pass at this point, so this task also changes `docker-compose.yml` to run `:app:lintLiteDebug :app:lintProDebug` instead of `:app:lintDebug`. **Record** the cold, warm and no-change `build` times in the Result line, and stop if the warm build takes more than about 60 s. *(AC-3, AC-4, AC-8, AC-9 partial)*
+  `:app` keeps `applicationId = "com.jetoh.trackdeck"`.
+  *Done when:* green. `build` produces `app/build/outputs/apk/lite/debug/app-lite-debug.apk` and `app/build/outputs/apk/pro/debug/app-pro-debug.apk`. `aapt2 dump badging` shows the package names `com.jetoh.trackdeck.lite.debug` and `com.jetoh.trackdeck.pro.debug`. `lint` must still pass at this point, so this task also changes `docker-compose.yml` to run `:app:lintLiteDebug :app:lintProDebug` instead of `:app:lintDebug`. **Record** the cold, warm and no-change `build` times in the Result line, and stop if the warm build takes more than about 60 s. *(AC-3, AC-4, AC-8, AC-9 partial)*
 
 - [ ] **T5: Per-edition resources and launcher icons.**
   - Add `app/src/lite/res/values/` and `app/src/pro/res/values/` (`app_name`, `edition_name`, `edition_accent`).
@@ -57,7 +66,7 @@ Rules:
   *Done when:* green, and `aapt2 dump badging` shows `application-label:'TrackDeck Lite (debug)'` and `'TrackDeck Pro (debug)'`. *(AC-1, AC-4, AC-5)*
 
 - [ ] **T6: Edition on screen.**
-  - `PlaceholderScreen` shows `edition_name` and "by OnBeat · v0.0.1".
+  - `PlaceholderScreen` shows `edition_name` and "by Jetoh · v0.0.1".
   - `TrackDeckTheme(edition: Edition)` uses amber for Lite and violet for Pro as `primary`.
   - `MainActivity` passes `BuildConfig.EDITION`.
   - Update the previews.
@@ -65,11 +74,11 @@ Rules:
   *Done when:* green. *(AC-1, AC-6)*
 
 - [ ] **T7: Pro-only code and the leak check.**
-  - Add `app/src/pro/kotlin/com/onbeat/trackdeck/pro/ProPlaceholder.kt`, an internal object with KDoc that explains the Pro-only package rule.
+  - Add `app/src/pro/kotlin/com/jetoh/trackdeck/pro/ProPlaceholder.kt`, an internal object with KDoc that explains the Pro-only package rule.
   - Add `VerifyNoProCodeTask` and `registerVerifyNoProCodeInLite()`. They read the classes from every scope through the Variant API, for each lite variant, and are wired into `verifyArchitecture` and `check`.
 
   *Tests:* manually, before committing:
-  - add `com.onbeat.trackdeck.pro.Leak` to `app/src/main` and confirm `lint` fails with a message naming the class;
+  - add `com.jetoh.trackdeck.pro.Leak` to `app/src/main` and confirm `lint` fails with a message naming the class;
   - remove it and confirm `lint` passes.
 
   If the scoped-artifacts API misbehaves, use the plan's fallback (scan the lite APK's dex files) and record it in the Result line.

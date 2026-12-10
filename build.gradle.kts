@@ -1,5 +1,5 @@
 // Puts every plugin on the build classpath once, at the catalog version. Modules apply the
-// onbeat.* convention plugins (build-logic/) instead of configuring Android/Kotlin themselves.
+// jetoh.* convention plugins (build-logic/) instead of configuring Android/Kotlin themselves.
 // kotlin.jvm also pins the Kotlin Gradle Plugin used by AGP 9's built-in Kotlin (ADR-0003).
 plugins {
     alias(libs.plugins.android.application) apply false

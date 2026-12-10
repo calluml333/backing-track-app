@@ -7,14 +7,14 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.withType
 
-/** `onbeat.jvm.library`: a pure Kotlin/JVM module with no Android dependencies (:core:domain). */
+/** `jetoh.jvm.library`: a pure Kotlin/JVM module with no Android dependencies (:core:domain). */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             // Lets :app's Android Lint (checkDependencies) analyse this module too.
             pluginManager.apply("com.android.lint")
-            pluginManager.apply("onbeat.quality")
+            pluginManager.apply("jetoh.quality")
             extensions.configure<JavaPluginExtension> {
                 sourceCompatibility = javaVersion()
                 targetCompatibility = javaVersion()

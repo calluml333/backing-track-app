@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.onbeat.android.library)
-    alias(libs.plugins.onbeat.hilt)
+    alias(libs.plugins.jetoh.android.library)
+    alias(libs.plugins.jetoh.hilt)
 }
 
 android {
-    namespace = "com.onbeat.trackdeck.core.playback"
+    namespace = "com.jetoh.trackdeck.core.playback"
 }
 
 dependencies {

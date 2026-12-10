@@ -1,4 +1,4 @@
-# Backing Tracks (OnBeat)
+# Backing Tracks (Jetoh)
 
 An offline Android app for loading backing tracks, arranging them into sets and playing them on stage. The scope is in [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), and the way we work is in [`CLAUDE.md`](CLAUDE.md).
 

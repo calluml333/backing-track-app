@@ -8,7 +8,7 @@ x-android: &android
   build:
     context: .
     dockerfile: docker/Dockerfile
-  image: onbeat/android-build:local
+  image: jetoh/android-build:local
   platform: linux/amd64 # Android build-tools are x86_64-only; uses Rosetta on Apple Silicon (ADR-0002)
   volumes:
     - .:/workspace

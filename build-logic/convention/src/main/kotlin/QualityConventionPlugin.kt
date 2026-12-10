@@ -6,7 +6,7 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import java.io.File
 
 /**
- * `onbeat.quality`: ktlint (formatting) + detekt (static analysis) for every module.
+ * `jetoh.quality`: ktlint (formatting) + detekt (static analysis) for every module.
  * Both fail the build on any finding; there is no baseline, because there is no legacy code to excuse.
  * Android Lint is configured on :app only (see [configureAndroidLint]).
  */

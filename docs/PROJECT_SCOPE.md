@@ -1,14 +1,15 @@
-# TrackDeck (by OnBeat): Project Scope
+# TrackDeck (by Jetoh): Project Scope
 
 > Status: Draft v0.3 · 2026-12-10 (product named TrackDeck; Lite and Pro editions)
 > Name check (2026-12-10): "TrackPal" was dropped because "TrackPal Lite" is already on the App Store. No "TrackDeck" app was found on Google Play or the App Store.
+> Maker (2026-12-10): **Jetoh**, replacing "OnBeat", which is already a registered company on Companies House. You checked Jetoh: no Companies House match, no matching trademarks, and no websites on .com, .co.uk or .it. Packages and app IDs use `com.jetoh.*`.
 > This is the top-level scope document (the "constitution") for the project. Every feature spec in `/specs` must trace back to a requirement here. If a spec needs something that isn't in here, change this document first.
 
 ---
 
 ## 1. Vision
 
-**TrackDeck**, made by **OnBeat**, is a simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
+**TrackDeck**, made by **Jetoh**, is a simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
 
 ### Editions
 TrackDeck comes in two editions, published as **two separate apps** from one codebase:
@@ -287,7 +288,7 @@ The playback engine (M2) comes before the grid on purpose: it is the riskiest pa
 
 Use this prompt to start each new feature with an AI coding assistant:
 
-> You are working on TrackDeck (by OnBeat), an Android app with Lite and Pro editions. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
+> You are working on TrackDeck (by Jetoh), an Android app with Lite and Pro editions. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
 > We follow a spec-driven workflow: **Specify → Plan → Tasks → Implement**, and you stop for my approval after each stage.
 >
 > Feature: **`<NNN-feature-name>`**, which covers requirements **`<IDs from §3>`**.

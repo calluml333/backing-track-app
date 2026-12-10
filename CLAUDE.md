@@ -1,6 +1,6 @@
 # CLAUDE.md: Working agreement
 
-**OnBeat Backing Tracks** is an offline Android app (iOS later) for loading backing tracks, arranging them into sets, and playing them on stage.
+**Jetoh Backing Tracks** is an offline Android app (iOS later) for loading backing tracks, arranging them into sets, and playing them on stage.
 
 The source of truth is [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), with feature specs in [`specs/`](specs/README.md) and decisions in [`docs/adr/`](docs/adr). Read the scope document and the relevant spec before changing anything.
 
@@ -46,7 +46,7 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 | `:feature:*` | `:core:*` | Compose UI and ViewModels. **Features never depend on each other.** |
 | `:app` | everything | Wires the app together: navigation, the Hilt application, the theme. |
 
-- Shared build config lives in the `build-logic/` convention plugins (`onbeat.android.application`, `onbeat.android.library`, `onbeat.android.feature`, `onbeat.jvm.library`, `onbeat.hilt`, `onbeat.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
+- Shared build config lives in the `build-logic/` convention plugins (`jetoh.android.application`, `jetoh.android.library`, `jetoh.android.feature`, `jetoh.jvm.library`, `jetoh.hilt`, `jetoh.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
 - Packages are `com.onbeat.backingtracks.<module>`. The application ID is `com.onbeat.backingtracks`, and debug builds add `.debug`.
 - The theme lives in `:app` for now. Add `:core:designsystem` with a spec change when a second module needs it.
 

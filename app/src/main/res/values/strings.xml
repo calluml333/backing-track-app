@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Backing Tracks</string>
     <string name="placeholder_title">Backing Tracks</string>
-    <string name="placeholder_subtitle">OnBeat · v%1$s</string>
+    <string name="placeholder_subtitle">Jetoh · v%1$s</string>
 </resources>

@@ -1,13 +1,13 @@
 plugins {
-    alias(libs.plugins.onbeat.android.application)
-    alias(libs.plugins.onbeat.hilt)
+    alias(libs.plugins.jetoh.android.application)
+    alias(libs.plugins.jetoh.hilt)
 }
 
 android {
-    namespace = "com.onbeat.trackdeck"
+    namespace = "com.jetoh.trackdeck"
 
     defaultConfig {
-        applicationId = "com.onbeat.trackdeck"
+        applicationId = "com.jetoh.trackdeck"
         versionCode = 1
         versionName = "0.0.1"
     }

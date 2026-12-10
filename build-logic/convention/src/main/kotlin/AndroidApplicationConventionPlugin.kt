@@ -3,12 +3,12 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** `onbeat.android.application`: the :app module. Android + Compose + quality checks. */
+/** `jetoh.android.application`: the :app module. Android + Compose + quality checks. */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.application")
-            pluginManager.apply("onbeat.quality")
+            pluginManager.apply("jetoh.quality")
             extensions.configure<ApplicationExtension> {
                 configureAndroidCommon(this)
                 configureCompose(this)

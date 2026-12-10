@@ -5,14 +5,14 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * `onbeat.android.feature`: a UI feature module (:feature:*). Android library + Compose + Hilt,
+ * `jetoh.android.feature`: a UI feature module (:feature:*). Android library + Compose + Hilt,
  * depending on :core:domain. Features never depend on each other (see CLAUDE.md).
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            pluginManager.apply("onbeat.android.library")
-            pluginManager.apply("onbeat.hilt")
+            pluginManager.apply("jetoh.android.library")
+            pluginManager.apply("jetoh.hilt")
             extensions.configure<LibraryExtension> {
                 configureCompose(this)
             }
