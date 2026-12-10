@@ -3,7 +3,7 @@
     <string name="library_subtitle">by Jetoh · v%1$s</string>
     <string name="library_import">Import</string>
     <string name="library_empty_title">No tracks yet</string>
-    <string name="library_empty_body">Tap Import to add backing tracks from this device. TrackDeck keeps its own copy of each one.</string>
+    <string name="library_empty_body">Tap Import to add tracks from this device. TrackDeck keeps its own copy of each one.</string>
 
     <string name="library_flag_missing">File missing</string>
     <string name="library_flag_damaged">File damaged</string>
