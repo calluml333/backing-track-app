@@ -29,7 +29,8 @@ x-android: &android
 services:
   build:
     <<: *android
-    command: ["./gradlew", "assembleDebug", "--console=plain"]
+    # Device tests can't run in CI (no emulator), but they are compiled on every build so they never rot (spec 002).
+    command: ["./gradlew", "assembleDebug", "assembleDebugAndroidTest", "--console=plain"]
 
   test:
     <<: *android

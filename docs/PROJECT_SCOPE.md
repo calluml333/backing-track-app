@@ -204,7 +204,7 @@ Docker gives a **reproducible build and test environment**, not a way to run the
 
 - `docker/Dockerfile`: Temurin JDK 21 (pinned by digest) and the Android command-line tools (pinned by checksum), as `linux/amd64` under Rosetta on Apple Silicon. SDK platforms and build-tools are downloaded by AGP, at the catalog's versions, into a cached volume. Gradle has its own cache volume. See [ADR-0002](adr/0002-docker-build-amd64.md).
 - `docker-compose.yml` services:
-  - `build`: `./gradlew assembleDebug`
+  - `build`: `./gradlew assembleDebug assembleDebugAndroidTest` (device tests are compiled, not run)
   - `test`: `./gradlew test`
   - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintLiteDebug :app:lintProDebug verifyArchitecture`
   - `shell`: an interactive shell in the build image

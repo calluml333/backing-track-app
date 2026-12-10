@@ -96,7 +96,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green. *(AC-5, AC-6)*
   *Result:* done, 12 tests. Following T3's change, the store takes an `openSource` function and opens the picked file itself. Read failures (including `SecurityException`) are `Unreadable`; a write failure whose message says `ENOSPC` is `NoSpace`; any other write error is thrown, and the import reports that file as unreadable. `pathOf` returns the `.part` path while a file is only staged, because the probe reads it before commit. The SHA-256 is computed by hand over the 64 KB chunks rather than through `DigestInputStream`, and hex is built by hand, not with `String.format`. Instead of a small test heap, the 64 MB test checks that no read asks for more than 64 KB. The module's placeholder file and T1's placeholder test are deleted.
 
-- [ ] **T6: `Media3AudioProbe` and audio fixtures.**
+- [x] **T6: `Media3AudioProbe` and audio fixtures.**
   - First, check Media3 1.11.1's `MetadataRetriever` API, and use the extractor fallback from the plan if it doesn't fit. Record which one was used.
   - Write `scripts/make-audio-fixtures.sh`, using an `ffmpeg` image pinned by digest. It makes 1-second, low-bitrate fixtures:
     - WAV, MP3, M4A (AAC), FLAC, OGG Vorbis and OGG Opus;
@@ -108,6 +108,13 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
   *Tests:* the device test compiles here (`assembleAndroidTest`), and runs in T11. JVM tests cover how results map to `ProbeResult`.
   *Done when:* green, and the device test compiles. *(AC-8, AC-9)*
+  *Result:* done; the device test runs in T11. Findings and changes:
+  - **`MetadataRetriever` fits the plan**, so no extractor fallback. Since Media3 1.9 it's in a separate artifact, **`media3-inspector` 1.11.1**, now in the catalog and ADR-0003. Its API is `@UnstableApi`, so the probe opts in, with the reason in a comment.
+  - "No extractor recognised the file" (`UnrecognizedInputFormatException` anywhere in the cause chain) is **Unsupported**. Any other failure, a missing duration, or a timeout is **Damaged**. An **empty file** is Damaged before Media3 sees it, as the spec's edge cases say.
+  - **Fixtures** (11 files, about 58 KB) from `linuxserver/ffmpeg` 9.0.2, pinned by digest: one second of tone in WAV, MP3, M4A, FLAC, OGG Vorbis and OGG Opus; plus `misnamed.wav` (MP3 data), `text-as.mp3`, `tune.mid`, `empty.mp3`, and `truncated.wav` (cut inside its header). **Plan change:** an MP3 cut to 200 bytes still carries a duration in its Xing header, so the probe would rightly accept it. The truncated fixture is a WAV cut inside its header instead.
+  - The JVM tests check the result mapping (6 tests). `Uri` is a stub on the JVM, so Media3's exception is replaced by a stand-in there; the device test proves the real mapping.
+  - **`docker compose run --rm build` now also runs `assembleDebugAndroidTest`**, so CI compiles the device tests on every PR, even though it can't run them.
+  - The Hilt `@Binds` for `AudioProbe` lives in `:core:playback` (`PlaybackModule`), next to its adapter.
 
 - [ ] **T7: Data adapters and sessions.**
   - Room: `TrackEntity` and its mapping, `TrackDao`, `TrackDatabase` v1 with the schema exported and committed, and `RoomTrackRepository`.

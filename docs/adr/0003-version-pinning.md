@@ -83,6 +83,13 @@ Libraries for track import (spec 002, ADR-0006). Each was the newest stable rele
 | Turbine | **1.2.1** | Latest. Tests Flows. |
 | AndroidX Test `runner` / `ext:junit` | **1.7.0** / **1.3.0** | Latest. Device tests (`androidTest`) only. |
 | JUnit 4 | **4.13.2** | Latest 4.x. AndroidX Test's instrumentation runner needs JUnit 4, so it is used **only** in `androidTest`. Every local test stays on JUnit 6 (Jupiter). |
+| Media3 `media3-inspector` *(added in T6)* | **1.11.1** | Same release as `media3-exoplayer`. Since Media3 1.9, `MetadataRetriever` lives in this artifact. |
+
+Test fixtures (`scripts/make-audio-fixtures.sh`, run by hand; its output is committed):
+
+| Tool | Version | How it's pinned |
+|---|---|---|
+| ffmpeg | 9.0.2 (`linuxserver/ffmpeg:9.0.2-cli-ls92`, released 2026-12-04) | Image `linuxserver/ffmpeg@sha256:e8310ad08911ce7adada3a4d84f25050ded91fbe28beb58a6dff4338d824f809` (multi-arch index). It only generates fixtures, never builds the app. |
 
 ### Exceptions
 **detekt 2.0.0-alpha.7.** The only stable detekt, 1.23.8, was built against Kotlin 2.0.21, AGP 8.8.1 and Gradle 8.12.1. Its Gradle plugin's Android integration predates AGP 9, which removed the old variant API, and its built-in Kotlin parser is four minor versions behind ours. The 2.0 alpha line is built and tested against Gradle 9.9.3, Kotlin 2.4.21 and AGP 9.5.3, which is our toolchain.
