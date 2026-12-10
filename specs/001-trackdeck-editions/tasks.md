@@ -317,10 +317,28 @@ Rules:
   - **Blocking proved:** PR #1 showed `BLOCKED` while `test` was red on `9089cfc`.
   - **Found on the way:** that `test` failure was Maven Central answering `429 Too Many Requests` for JUnit and Kotest. Only the `build` job saves the Gradle cache, and `assembleDebug` never resolves test or lint dependencies, so `test`, `lint` and `guardrails` download them on every run. This is a gap in the T11 cache design, and needs a fix before T16.
 
-- [ ] **T15a: One Gradle cache per CI job.** *(Added 2026-12-10 with your approval, after T15 found a Maven Central 429.)*
+- [x] **T15a: One Gradle cache per CI job.** *(Added 2026-12-10 with your approval, after T15 found a Maven Central 429.)*
   In `.github/actions/prepare-build`, replace `save-cache` with a required `cache-name`. Every job restores and saves `gradle-sdk-<job>-<hash>`, falling back to `gradle-sdk-build-`. Only `build` still writes the image cache. Update plan.md and ADR-0005.
   *Tests:* `actionlint` is clean. On PR #1, one run seeds the four caches. A second run shows no `Download https://repo.maven.apache.org` lines in any job's log, and all five checks are green.
   *Done when:* both tests pass. *(AC-13, AC-14)*
+  *Result (2026-12-10):* done. `actionlint` is clean, and all five checks are green on PR #1 (`3543ce9`).
+  - **Seeding run** (run 48580983043, attempt 1):
+    - `build`, `test` and `lint` found no cache, downloaded their dependencies and saved their own caches: 983 MB, 858 MB and 1.05 GB.
+    - `guardrails` failed on another Maven Central `429`, because all four jobs were downloading from scratch at the same moment, so it saved nothing.
+    - Rerunning only that job, it started from `gradle-sdk-build-…`, passed, and saved `gradle-sdk-guardrails-…`.
+  - **Warm run** (attempt 3): every job logged "Cache hit occurred on the primary key gradle-sdk-<job>-…", the logs contain no `429`, and all five checks are green.
+
+    | Check | Time |
+    |---|---|
+    | `build` | 1 min 32 s |
+    | `test` | 1 min 31 s |
+    | `lint` | 1 min 26 s |
+    | `guardrails` | 3 min 15 s |
+    | `labels` | 5 s |
+
+  - **Change to this task's test:** Gradle doesn't log downloads at its normal log level, so searching for `Download https://repo.maven.apache.org` proves nothing either way. The evidence used instead is an exact cache hit in every job, plus no 429s.
+  - **Remaining risk:** a fully cold run can still hit a 429, because four jobs download at once. That happens only after a dependency or Gradle file changes the cache key. The remedy is to rerun the failed job, which then starts from the `build` cache. This is recorded in ADR-0005.
+  - **Left alone:** the old shared cache `gradle-sdk-<hash>` (983 MB) is no longer used. GitHub evicts caches after 7 days without use.
 
 - [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
   - Clone the branch into the scratchpad.

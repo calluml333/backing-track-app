@@ -52,3 +52,4 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
 - The first CI run, or a run after a version change, is slow because the caches are cold. Later runs restore the image and dependencies from cache.
 - The `gh` token is stored as a file in a Docker volume, not in macOS Keychain. Use a fine-grained token limited to this repository.
 - Every PR runs the guard-rail script. It's the slowest check, but it proves the guard rails still bite.
+- After a change to the cache key (a version or a `*.gradle.kts` file), the four jobs download dependencies at the same time, and Maven Central can answer `429 Too Many Requests`. Rerun the failed job: it starts from the `build` job's cache and needs far fewer downloads. Warm runs download nothing.
