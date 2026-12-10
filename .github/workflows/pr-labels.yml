@@ -32,7 +32,7 @@ jobs:
             matches=$(jq -r --arg p "$group:" '[.[] | select(startswith($p))] | join(", ")' <<< "$LABELS")
             count=$(jq -r --arg p "$group:" '[.[] | select(startswith($p))] | length' <<< "$LABELS")
             if [[ "$count" -eq 0 ]]; then
-              echo "::error::Missing a $group:* label. Add exactly one (see .github/labels.yml)."
+              echo "::error::No $group:* label. Add exactly one (see .github/labels.yml)."
               problems=1
             elif [[ "$count" -gt 1 ]]; then
               echo "::error::More than one $group:* label ($matches). Keep exactly one."
