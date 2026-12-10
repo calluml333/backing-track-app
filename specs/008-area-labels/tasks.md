@@ -1,6 +1,6 @@
 # 008 – Area labels: tasks
 
-Status: Draft
+Status: Approved (2026-12-10)
 Spec: [spec.md](spec.md) (with Amendment A) · Plan: [plan.md](plan.md)
 
 **Rules for every task:**
@@ -13,7 +13,7 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
 ## Tasks
 
-- [ ] **T1: JDK guard rail.**
+- [x] **T1: JDK guard rail.**
   - `gradle.properties`: add `org.gradle.java.installations.auto-download=false`, with a comment pointing to ADR-0003.
   - `.gitignore`: add `gradle/gradle-daemon-jvm.properties`, with a comment saying Android Studio writes it.
   - `scripts/verify-guardrails.sh`:
@@ -25,6 +25,17 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
   *Tests:* the two new guard-rail checks, then `verify-guardrails.sh` ALL PASSED, and `shellcheck` is clean.
   *Done when:* green, and both checks pass. *(AC-7, AC-8, AC-9)*
+  *Result (2026-12-10):* green. `verify-guardrails.sh`: ALL PASSED, 33 checks in 3 min 32 s. The five new checks:
+  - `008/AC-8`: the override file is ignored by git.
+  - `008/AC-7`: Gradle's daemon runs on `/opt/java/openjdk`.
+  - `008/AC-7`: nothing has ever been downloaded into `~/.gradle/jdks`.
+  - `008/AC-7`: a `toolchainVersion=25` override fails `build` with "auto-provisioning is not enabled".
+  - `008/AC-7`: still nothing in `~/.gradle/jdks` after the override.
+
+  Also checked:
+  - With the override present, the script refuses to start (exit 2) and explains how to fix Studio. `git status` doesn't list the file.
+  - `shellcheck` 0.11.0 is clean. It ran from the official `koalaman/shellcheck:v0.11.0` image, the same version actionlint bundles.
+  - **Change from the plan:** the "file must not exist" check is a start-up refusal with its own message, rather than a numbered check. If the file existed, every later check would run on the wrong JDK, so the script stops before any of them run.
 
 - [ ] **T2: Area labels and the mapping.**
   - `.github/labels.yml`: add the 11 `area:*` labels, colour `BFDADC`, each with a description.

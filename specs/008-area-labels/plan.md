@@ -1,6 +1,6 @@
 # 008 – Area labels: plan
 
-Status: Approved (2026-12-10). The Amendment A section is a draft.
+Status: Approved (2026-12-10), including the Amendment A section.
 Spec: [spec.md](spec.md), approved 2026-12-10 (Q1 automatic, Q2 not required, Q3 granularity as drafted)
 
 ## Approach

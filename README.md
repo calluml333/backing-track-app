@@ -81,6 +81,8 @@ Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
 
 For quick edit-and-run loops, open the project in Android Studio, pick the `liteDebug` or `proDebug` build variant, and press Run. Docker stays the check before committing.
 
+**Android Studio's Gradle JDK:** in *Settings → Build, Execution, Deployment → Build Tools → Gradle*, set **Gradle JDK** to a JDK 21, such as the bundled JetBrains Runtime 21. If Studio offers *Daemon JVM criteria*, decline. That option writes `gradle/gradle-daemon-jvm.properties`, which would switch every build, Docker included, to another JDK. The build blocks that: Gradle never downloads a JDK, so a sync with that file fails with "Toolchain auto-provisioning is not enabled". Delete the file and set the Gradle JDK as above.
+
 ## Pull requests
 All work happens on `feature/NNN-name` branches. Every task commit is pushed, and changes reach `main` only through a pull request:
 

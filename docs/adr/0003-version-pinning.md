@@ -19,7 +19,8 @@ A live-performance app needs builds that can be reproduced. Every build tool and
    | Gradle | `gradle/wrapper/gradle-wrapper.properties`, with `distributionSha256Sum` |
    | JDK base image, Android command-line tools | `docker/Dockerfile` `ARG`s (image pinned by digest, zip pinned by checksum) |
 3. **How a version is chosen:** take the newest stable release. If a published compatibility table, or a known constraint, says it doesn't work with the rest of the toolchain, take the **newest version inside the tables** instead. Being officially supported matters more than being newest.
-4. **Upgrades** happen deliberately, on their own `feature/` branch. The upgrade updates this ADR, or adds a new ADR that replaces it, and must pass the full green bar.
+4. **The JDK comes only from the pinned image** (ADR-0002), or from Android Studio's Gradle JDK setting on the Mac. Gradle never downloads one: `gradle.properties` sets `org.gradle.java.installations.auto-download=false`, and `gradle/gradle-daemon-jvm.properties` is ignored by git and blocked by the guard-rail script. *Added 2026-12-10 (spec 008, Amendment A):* a Studio-written `toolchainVersion=25` had made Docker builds quietly download an unpinned JDK 25 from foojay.io and run on it.
+5. **Upgrades** happen deliberately, on their own `feature/` branch. The upgrade updates this ADR, or adds a new ADR that replaces it, and must pass the full green bar.
 
 ### Chosen versions (checked 2026-12-09)
 

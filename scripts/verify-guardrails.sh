@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329 # check functions are called indirectly, by name, through check()
 # verify-guardrails.sh: proves the green bar passes AND that every guard rail really fails when its rule
-# is broken. Covers spec 000 (M0) and spec 001 (TrackDeck Lite and Pro editions).
+# is broken. Covers spec 000 (M0), spec 001 (TrackDeck Lite and Pro editions) and spec 008 (JDK guard rail).
 #
 # Needs only Docker, bash, git, grep, perl and unzip, so it runs the same on macOS and on Linux CI.
 # Each negative case temporarily breaks one rule, runs the matching docker compose service, expects a
@@ -27,7 +27,8 @@ APK_DIR=app/build/outputs/apk
 REPORTS=app/build/reports/architecture
 BUILD_TOOLS=$(sed -nE 's/^android-buildTools = "([^"]+)"/\1/p' gradle/libs.versions.toml)
 TOUCHED=("$DOMAIN_BUILD" "$APP_MANIFEST")
-PROBES=("$PROBE_SRC" "$PROBE_TEST" "$PROBE_LEAK")
+JDK_OVERRIDE=gradle/gradle-daemon-jvm.properties # written by Android Studio; would switch Gradle to another JDK
+PROBES=("$PROBE_SRC" "$PROBE_TEST" "$PROBE_LEAK" "$JDK_OVERRIDE")
 EDITIONS=(lite pro)
 
 mkdir -p "$LOG_DIR"
@@ -39,6 +40,12 @@ for f in "${TOUCHED[@]}"; do
     exit 2
   fi
 done
+# 008/AC-8: a JDK override would make every build below run on another JDK. Say why, before the generic check.
+if [[ -e "$JDK_OVERRIDE" ]]; then
+  echo "verify-guardrails: $JDK_OVERRIDE exists (Android Studio writes it). Delete it, and set Studio's" >&2
+  echo "  Gradle JDK to a JDK 21 instead of daemon JVM criteria (README, ADR-0003)." >&2
+  exit 2
+fi
 for f in "${PROBES[@]}"; do
   if [[ -e "$f" ]]; then
     echo "verify-guardrails: leftover probe $f exists; remove it first." >&2
@@ -111,6 +118,9 @@ flavors_only_in_build_logic() {
 }
 check "001/AC-3" "productFlavors appears only in build-logic/" flavors_only_in_build_logic
 
+# 008/AC-8: the JDK override Android Studio writes is ignored by git, so it can't be committed.
+check "008/AC-8" "$JDK_OVERRIDE is ignored by git" git check-ignore -q "$JDK_OVERRIDE"
+
 # ---------------------------------------------------------------------------------------------------
 echo "== Green bar"
 expect_pass build "000/AC-1" "build service passes" build
@@ -172,6 +182,19 @@ lite_lacks_placeholder() { ! dex_has_placeholder lite; }
 check "001/AC-7" "Lite APK does not contain ProPlaceholder" lite_lacks_placeholder
 
 # ---------------------------------------------------------------------------------------------------
+echo "== JDK"
+# 008/AC-7, AC-8: Gradle runs on the image's pinned JDK and has never downloaded one. One container run.
+jdk_probe() { # logname
+  docker compose run --rm shell -c './gradlew -q --version; echo "### jdks"; ls ~/.gradle/jdks 2>/dev/null || echo none' \
+    > "$LOG_DIR/$1.log" 2>&1
+}
+jdk_probe jdk
+check "008/AC-7" "Gradle's daemon runs on the image JDK (/opt/java/openjdk)" \
+  grep -Eq '^Daemon JVM: +/opt/java/openjdk' "$LOG_DIR/jdk.log"
+no_provisioned_jdks() { awk '/^### jdks/ {on=1; next} on' "$LOG_DIR/$1.log" | grep -qx none; }
+check "008/AC-7" "no JDK was ever downloaded into ~/.gradle/jdks" no_provisioned_jdks jdk
+
+# ---------------------------------------------------------------------------------------------------
 echo "== Guard rails (each must fail for the right reason)"
 
 printf 'package com.jetoh.trackdeck.core.domain\n\nval   badSpacing = 1\n' > "$PROBE_SRC"
@@ -210,6 +233,14 @@ expect_fail lint "001/AC-7" "Pro-only class in shared code fails lint" neg-pro-l
   "Pro-only class found in Lite variant 'lite(Debug|Release)'"
 rm -f "$PROBE_LEAK"
 rmdir "$LEAK_DIR" 2>/dev/null || true
+
+# 008/AC-7, AC-8: a Studio-style JDK override makes the build fail instead of downloading that JDK.
+printf 'toolchainVersion=25\n' > "$JDK_OVERRIDE"
+expect_fail build "008/AC-7" "JDK 25 override fails the build instead of downloading" neg-jdk \
+  "auto-provisioning is not enabled"
+rm -f "$JDK_OVERRIDE"
+jdk_probe neg-jdk-after
+check "008/AC-7" "still no JDK downloaded after the override" no_provisioned_jdks neg-jdk-after
 
 restore
 echo "== Working tree"
