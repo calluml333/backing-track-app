@@ -1,6 +1,6 @@
 # 001 – Tasks: TrackDeck Editions
 
-Status: Approved (2026-12-10). In progress. T9–T16 were revised for Amendment A and approved on 2026-12-10.
+Status: Approved (2026-12-10). **Done** (2026-12-10). T9–T16 were revised for Amendment A and approved on 2026-12-10.
 Plan: [plan.md](plan.md) (approved 2026-12-10, including Amendment A)
 
 Rules:
@@ -351,7 +351,7 @@ Rules:
     - Every folder is owned by `builder`.
   - **Left for you:** the old `backing-track-app_*` volumes are no longer used, and I haven't deleted them. Links to the old repo in earlier Result lines still work, because GitHub redirects them.
 
-- [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
+- [x] **T16: Fresh-clone verification, sign-off and merge.**
   - Clone the branch into the scratchpad.
   - Run `build`, `test`, `lint` and `scripts/verify-guardrails.sh` from cold. Record the times.
   - Fill in the acceptance checklist below.
@@ -371,7 +371,9 @@ Rules:
 
     The clone's temporary volumes were removed afterwards.
   - **Acceptance checklist:** filled in below. AC-19 has one exception for you to accept.
-  - **Still to do, after you sign off:** set ADR-0004 and ADR-0005 to Accepted and the spec to Implemented, wait for green checks, and merge with your approval.
+  *Result (2026-12-10):* you signed off spec 001, accepted the AC-19 exception (`git` unpinned in the dev container), and approved the merge.
+  - ADR-0004 and ADR-0005 are now Accepted, and the spec is Implemented.
+  - PR #1 was merged into `main` with a merge commit, once all five checks were green. The merge commit keeps the one-commit-per-task history.
 
 ---
 
@@ -397,5 +399,5 @@ Rules:
 | AC-16 Labels check | T10, T11, T14 | ✅ Fails with no labels and with two `type:` labels, passes with exactly one per group, and re-runs on label changes (T14). |
 | AC-17 PR template | T10, T14 | ✅ PR #1 was opened with it. |
 | AC-18 `main` protected | T15 | ✅ "Protect main" ruleset active; PR #1 showed BLOCKED while a check was red (T15). |
-| AC-19 Dev container | T9 | ⚠️ Met, **with one exception for you to accept:** `gh` and platform-tools are pinned by version and SHA-256, but `git` comes from Ubuntu's apt without a pinned version (ADR-0003, known gap). The build image doesn't contain the dev tools. |
+| AC-19 Dev container | T9 | ✅ Met, **with one exception, accepted by you on 2026-12-10:** `gh` and platform-tools are pinned by version and SHA-256, but `git` comes from Ubuntu's apt without a pinned version (ADR-0003, known gap). The build image doesn't contain the dev tools. |
 | AC-20 `dev` service and sign-in | T9, T12 | ✅ `docker compose run --rm dev gh …` works; the `gh-config` and `adb-keys` volumes persist (T12a, T16a); the README covers sign-in and Wi-Fi `adb`. |

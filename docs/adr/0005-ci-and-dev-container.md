@@ -1,6 +1,6 @@
 # ADR-0005: CI on GitHub Actions and a reusable dev container
 
-- Status: Proposed (2026-12-10). It will be Accepted when spec 001 is signed off.
+- Status: Accepted (2026-12-10, spec 001 signed off)
 - Date: 2026-12-10
 - Spec: [001 – TrackDeck Editions](../../specs/001-trackdeck-editions/spec.md), Amendment A (AC-13 to AC-20)
 

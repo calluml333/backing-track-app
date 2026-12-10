@@ -1,6 +1,6 @@
 # 001 – TrackDeck Editions
 
-Status: Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks and dev container, AC-13 to AC-20) approved 2026-12-10.
+Status: **Implemented** (signed off 2026-12-10). Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks and dev container, AC-13 to AC-20) approved 2026-12-10.
 Requirements: Scope §1 Editions, §6.4 Editions in the build, NFR-8 (no network, both editions), NFR-4
 
 ## Summary
