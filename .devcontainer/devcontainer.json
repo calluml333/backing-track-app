@@ -1,0 +1,13 @@
+// TrackDeck dev container (spec 001, AC-19). It reuses the `dev` service in docker-compose.yml, so the
+// build image, the dev tools and the caches are defined in one place. Open with VS Code's
+// "Reopen in Container", the devcontainer CLI, or GitHub Codespaces.
+// Android Studio is not supported in containers: keep it on the host for running and debugging.
+{
+  "name": "TrackDeck",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "builder",
+  "overrideCommand": true,
+  "shutdownAction": "stopCompose"
+}

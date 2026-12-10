@@ -3,11 +3,18 @@
 #   docker compose run --rm build        # both debug APKs -> app/build/outputs/apk/{lite,pro}/debug/app-{lite,pro}-debug.apk
 #   docker compose run --rm test         # unit tests, all modules
 #   docker compose run --rm lint         # ktlint + detekt + Android Lint
+#   docker compose run --rm dev gh ...   # developer tools (gh, adb); also the dev container (.devcontainer/)
+
+x-build-args: &build-args
+  USER_UID: ${HOST_UID:-1000} # CI sets HOST_UID/HOST_GID to the runner user (spec 001, Amendment A)
+  USER_GID: ${HOST_GID:-1000}
 
 x-android: &android
   build:
     context: .
     dockerfile: docker/Dockerfile
+    target: build
+    args: *build-args
   image: jetoh/android-build:local
   platform: linux/amd64 # Android build-tools are x86_64-only; uses Rosetta on Apple Silicon (ADR-0002)
   volumes:
@@ -32,6 +39,22 @@ services:
     <<: *android
     command: ["bash"]
 
+  dev:
+    <<: *android
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args: *build-args
+    image: jetoh/android-dev:local
+    volumes:
+      - .:/workspace
+      - gradle-cache:/home/builder/.gradle
+      - android-sdk:/opt/android-sdk
+      - gh-config:/home/builder/.config/gh # GitHub sign-in survives rebuilds; delete the volume to sign out
+    command: ["bash"]
+
 volumes:
   gradle-cache:
   android-sdk:
+  gh-config:

@@ -140,7 +140,7 @@ Rules:
 
 ## Phase 4: Dev container and PR checks (Amendment A)
 
-- [ ] **T9: Dev container.**
+- [x] **T9: Dev container.**
   - Split `docker/Dockerfile` into named stages: `build`, which is today's image unchanged apart from `USER_UID`/`USER_GID` coming from build arguments, and `dev` (`FROM build`).
   - In `dev`, add:
     - `gh` from its release tarball;
@@ -159,6 +159,19 @@ Rules:
   - `docker compose run --rm build which gh adb` finds neither.
 
   *Done when:* green, the tests above pass, and the image size of `build` hasn't grown. ⏸ **Then you sign in once:** `docker compose run --rm dev gh auth login`, with a fine-grained token for this repository only. Optionally, check that VS Code's "Reopen in Container" opens at `/workspace`. *(AC-19, AC-20)*
+  *Result (2026-12-10):* green (`build` 22 s, `test` 17 s, `lint` 23 s). Waiting for your one-time `gh auth login`.
+  - **Pinned tools:**
+
+    | Tool | Version | Pinned by |
+    |---|---|---|
+    | `gh` | 2.106.1 (released 2026-12-04) | SHA-256 `1bbab1a7…266d`, matching the release's `gh_2.106.1_checksums.txt` |
+    | platform-tools (`adb`) | 37.0.3 | SHA-256 `21454814…50d1`; SHA-1 `e1579b28…` matches Google's `repository2-3.xml` |
+
+    37.0.4 is newer, but it's on Google's channel-2 (beta). The stable-only rule from ADR-0003 points to 37.0.3, on channel-0.
+  - **Dev image:** `gh version 2.106.1`, `adb` "Version 37.0.3-16887417", `git version 2.43.0`, user `builder`, and `~/.config/gh` owned by `builder`.
+  - **Build image:** `which gh adb` finds nothing, and its size is unchanged at 514,638,715 bytes. The dev image is 539,185,371 bytes.
+  - `.dockerignore` already sends only `docker/` to the build, so `.github/` and `.devcontainer/` can't affect the image cache. No change was needed.
+  - **Known gap, carried over from spec 000:** `git` comes from Ubuntu's apt (`1:2.43.0-1ubuntu7.5`). Its version is fixed by the base-image digest, but it isn't pinned on the `apt-get install` line. Pinning an apt version breaks the build when Ubuntu replaces that version in `noble-updates`. Recorded in ADR-0003 in T12.
 
 - [ ] **T10: Labels and PR template.**
   - Add `.github/labels.yml`:
