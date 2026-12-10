@@ -135,13 +135,21 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - `:core:data` also uses `core-ktx` (`String.toUri`, which Android Lint asks for).
   - `runCurrent()` needs an opt-in to `ExperimentalCoroutinesApi` in tests. `advanceUntilIdle()` ignores `backgroundScope`, where the sessions run.
 
-- [ ] **T8: Library screen.**
+- [x] **T8: Library screen.**
   - `LibraryViewModel` and `LibraryUiState`.
   - `LibraryScreen`: the top bar; Import (`OpenMultipleDocuments` with `audio/*` and `application/ogg`); track rows with the colour block, title, duration and flag chip (at least 56 dp, with TalkBack descriptions); the progress bar with Cancel; the failure summary; the duplicates dialog; and the empty state.
   - All text in `strings.xml`, with plurals. Previews for Lite and Pro.
 
   *Tests:* JVM tests for the ViewModel with fakes: states for empty, importing, finished with failures, awaiting duplicates, and tracks with health flags; Import disabled while one is running.
   *Done when:* green. *(AC-1, AC-2, AC-3a, AC-4, AC-4a, AC-11, AC-13 UI)*
+  *Result:* done, 8 ViewModel tests. Details:
+  - The screen takes the app name and version as parameters, since `BuildConfig` belongs to `:app`. The Lite and Pro **previews live in `:app`** (T9), where the theme is.
+  - A batch with no failures shows a short snackbar ("Imported 3 tracks") and returns to idle. A batch with failures shows a dialog listing each file and its reason, plus what was imported or skipped.
+  - Dismissing the duplicate question (back, or a tap outside) means Skip. The Cancel button is disabled once tapped, and the text changes to "Cancelling after this file…".
+  - Flags are a white warning icon and words on a dark chip, with no red, which is reserved for "stopped" (CLAUDE.md). TalkBack reads one line per track, for example "Intro, 3:45, File missing".
+  - The icon is a small vector drawable, so the module needs no icon library.
+  - The screen is split into `LibraryScreen.kt`, `TrackList.kt` and `ImportDialogs.kt` (detekt's per-file function limit). `:feature:library` adds `activity-compose` for the picker launcher.
+  - Counts in strings are passed as text, like durations, so digits look the same on every device.
 
 - [ ] **T9: App wiring and theme.**
   - `MainActivity` shows `LibraryScreen`, with the edition name and version in the top bar. `PlaceholderScreen` is deleted.

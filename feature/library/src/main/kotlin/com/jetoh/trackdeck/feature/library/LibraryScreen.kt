@@ -1,0 +1,167 @@
+package com.jetoh.trackdeck.feature.library
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jetoh.trackdeck.core.domain.library.ImportState
+
+/** What the picker offers (AC-1). Some file managers label `.ogg` as `application/ogg` rather than audio. */
+private val PICKABLE_TYPES = arrayOf("audio/*", "application/ogg")
+
+/** The library screen, wired to its ViewModel and the system file picker. */
+@Composable
+fun LibraryRoute(
+    appName: String,
+    versionName: String,
+    modifier: Modifier = Modifier,
+    viewModel: LibraryViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            viewModel.import(uris.map { it.toString() })
+        }
+    LibraryScreen(
+        state = state,
+        appName = appName,
+        versionName = versionName,
+        onImport = { picker.launch(PICKABLE_TYPES) },
+        onCancelImport = viewModel::cancelImport,
+        onResolveDuplicates = viewModel::resolveDuplicates,
+        onDismissSummary = viewModel::dismissImportSummary,
+        modifier = modifier,
+    )
+}
+
+/** The library: a list of tracks, the import progress, and the import dialogs (spec 002). */
+@Suppress("LongParameterList") // A screen's state and its event callbacks, kept explicit for previews.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LibraryScreen(
+    state: LibraryUiState,
+    appName: String,
+    versionName: String,
+    onImport: () -> Unit,
+    onCancelImport: () -> Unit,
+    onResolveDuplicates: (importAnyway: Boolean) -> Unit,
+    onDismissSummary: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbar = remember { SnackbarHostState() }
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(appName, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.library_subtitle, versionName),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                actions = {
+                    Button(onClick = onImport, enabled = state.canImport, modifier = Modifier.padding(end = 8.dp)) {
+                        Text(stringResource(R.string.library_import))
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            (state.import as? ImportState.Running)?.let { ImportProgress(it, onCancelImport) }
+            when {
+                state.loading -> Unit
+                state.tracks.isEmpty() -> EmptyLibrary()
+                else -> TrackList(state.tracks)
+            }
+        }
+    }
+    ImportDialogs(state.import, snackbar, onResolveDuplicates, onCancelImport, onDismissSummary)
+}
+
+@Composable
+private fun ImportProgress(
+    running: ImportState.Running,
+    onCancel: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text =
+                        if (running.cancelling) {
+                            stringResource(R.string.import_cancelling)
+                        } else {
+                            stringResource(
+                                R.string.import_progress,
+                                running.current.toString(),
+                                running.total.toString(),
+                            )
+                        },
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onCancel, enabled = !running.cancelling) {
+                    Text(stringResource(R.string.import_cancel))
+                }
+            }
+            LinearProgressIndicator(
+                progress = { (running.current - 1).toFloat() / running.total },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyLibrary() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.library_empty_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.size(8.dp))
+        Text(
+            stringResource(R.string.library_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
