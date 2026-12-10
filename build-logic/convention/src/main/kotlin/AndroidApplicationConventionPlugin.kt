@@ -17,6 +17,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 configureEditions()
                 configureAndroidLint(this)
             }
+            configureUnitTests()
             registerVerifyNoInternetPermission()
             registerVerifyNoProCodeInLite()
         }

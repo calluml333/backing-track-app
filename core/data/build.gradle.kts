@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.jetoh.android.library)
     alias(libs.plugins.jetoh.hilt)
+    alias(libs.plugins.jetoh.room)
 }
 
 android {

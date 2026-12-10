@@ -15,6 +15,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ktlint.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 gradlePlugin {
@@ -53,6 +54,13 @@ gradlePlugin {
                     .get()
                     .pluginId
             implementationClass = "HiltConventionPlugin"
+        }
+        register("room") {
+            id =
+                libs.plugins.jetoh.room
+                    .get()
+                    .pluginId
+            implementationClass = "RoomConventionPlugin"
         }
         register("quality") {
             id =

@@ -1,6 +1,6 @@
 # 002 – Track import: tasks
 
-Status: Draft
+Status: Approved (2026-12-10)
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
 
 **Rules for every task:**
@@ -14,7 +14,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
 ## Tasks
 
-- [ ] **T1: Build setup.**
+- [x] **T1: Build setup.**
   - Version catalog:
     - Room 2.8.5: runtime, compiler, Gradle plugin;
     - Media3 1.11.1 `media3-exoplayer`;
@@ -34,6 +34,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
   *Tests:* green, and `verify-guardrails.sh` ALL PASSED. A placeholder JUnit 5 test in `:core:data` runs under `test`, and is deleted again in T5.
   *Done when:* green, and the guard rails pass. *(enables everything)*
+  *Result:* done. Instead of applying the Room plugin in `core/data/build.gradle.kts`, there's a `jetoh.room` convention plugin (KSP, the Room plugin, `schemaDirectory`, runtime and compiler), so module build files keep only plugins, namespace and dependencies (CLAUDE.md). Unit-test and device-test setup moved into `UnitTests.kt`, shared by every module. Lifecycle and `hiltViewModel` come with `jetoh.android.feature`. Versions unchanged since the plan; recorded in ADR-0003.
 
 - [ ] **T2: Domain model and rules.**
   In `com.jetoh.trackdeck.core.domain.library`:

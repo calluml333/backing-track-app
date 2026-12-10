@@ -13,7 +13,10 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 configureAndroidCommon(this)
                 lint.targetSdk = libs.intVersionOf("android-targetSdk")
                 testOptions.targetSdk = libs.intVersionOf("android-targetSdk")
+                defaultConfig.testInstrumentationRunner = ANDROID_TEST_RUNNER
             }
+            configureUnitTests()
+            configureDeviceTests()
         }
     }
 }

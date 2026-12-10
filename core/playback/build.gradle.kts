@@ -9,4 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(libs.media3.exoplayer)
+    // Awaits Media3's ListenableFuture results from coroutines.
+    implementation(libs.kotlinx.coroutines.guava)
 }

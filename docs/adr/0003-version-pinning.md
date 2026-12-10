@@ -70,6 +70,20 @@ CI (`.github/workflows/`, `.github/actions/prepare-build/`). Actions are pinned 
 
 **Known gap:** `git` in the build image comes from Ubuntu apt (`1:2.43.0-1ubuntu7.5` today). The base image is pinned by digest, which fixes the starting point, but `apt-get install git` isn't pinned to a version. Pinning it would break the build whenever Ubuntu removes that version from `noble-updates`. It is accepted as is: git isn't part of the app build's output.
 
+### Added by spec 002 (checked 2026-12-10)
+Libraries for track import (spec 002, ADR-0006). Each was the newest stable release on Google Maven or Maven Central when checked.
+
+| Library | Version | Why this one |
+|---|---|---|
+| Room (`room-runtime`, `room-compiler`, Gradle plugin `androidx.room`) | **2.8.5** | Latest. Its compiler runs on KSP2, which KSP 2.3.15 is. The Gradle plugin exports the schema (NFR-6). |
+| Media3 (`media3-exoplayer`) | **1.11.1** | Latest. The player of spec 004 and the audio probe of spec 002 use the same release. |
+| kotlinx-coroutines (`core`, `guava`, `test`) | **1.11.0** | Latest. `guava` awaits Media3's `ListenableFuture`s. |
+| Lifecycle (`lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`) | **2.11.1** | Latest |
+| `androidx.hilt:hilt-lifecycle-viewmodel-compose` | **1.4.0** | Latest. `hiltViewModel()` for Compose. |
+| Turbine | **1.2.1** | Latest. Tests Flows. |
+| AndroidX Test `runner` / `ext:junit` | **1.7.0** / **1.3.0** | Latest. Device tests (`androidTest`) only. |
+| JUnit 4 | **4.13.2** | Latest 4.x. AndroidX Test's instrumentation runner needs JUnit 4, so it is used **only** in `androidTest`. Every local test stays on JUnit 6 (Jupiter). |
+
 ### Exceptions
 **detekt 2.0.0-alpha.7.** The only stable detekt, 1.23.8, was built against Kotlin 2.0.21, AGP 8.8.1 and Gradle 8.12.1. Its Gradle plugin's Android integration predates AGP 9, which removed the old variant API, and its built-in Kotlin parser is four minor versions behind ours. The 2.0 alpha line is built and tested against Gradle 9.9.3, Kotlin 2.4.21 and AGP 9.5.3, which is our toolchain.
 

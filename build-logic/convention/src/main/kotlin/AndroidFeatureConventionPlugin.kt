@@ -18,6 +18,10 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             }
             dependencies {
                 add("implementation", project(":core:domain"))
+                // Every screen has a ViewModel, injected by Hilt and collected with the lifecycle.
+                add("implementation", libs.library("androidx-lifecycle-viewmodel-compose"))
+                add("implementation", libs.library("androidx-lifecycle-runtime-compose"))
+                add("implementation", libs.library("androidx-hilt-lifecycle-viewmodel-compose"))
             }
         }
     }
