@@ -74,13 +74,18 @@ Rules:
     The warm build is well under the 60 s threshold.
   - `test` took 30 s and `lint` 63 s, with lint now running `:app:lintLiteDebug` and `:app:lintProDebug`.
 
-- [ ] **T5: Per-edition resources and launcher icons.**
+- [x] **T5: Per-edition resources and launcher icons.**
   - Add `app/src/lite/res/values/` and `app/src/pro/res/values/` (`app_name`, `edition_name`, `edition_accent`).
   - Add `app/src/liteDebug/res/values/strings.xml` and `app/src/proDebug/res/values/strings.xml` (`app_name` with " (debug)").
   - Delete `app/src/debug/res`.
   - The launcher foreground uses `@color/edition_accent`: Lite `#FFFFB300`, Pro `#FFA78BFA`.
 
   *Done when:* green, and `aapt2 dump badging` shows `application-label:'TrackDeck Lite (debug)'` and `'TrackDeck Pro (debug)'`. *(AC-1, AC-4, AC-5)*
+  *Result (2026-12-10):* green.
+  - **Labels:** `aapt2 dump badging` shows `application-label:'TrackDeck Lite (debug)'` and `'TrackDeck Pro (debug)'`.
+  - **Accent colours:** `aapt2 dump resources` shows `color/edition_accent` as `#ffffb300` in Lite and `#ffa78bfa` in Pro.
+  - **Small change from the plan:** `edition_name` isn't added yet. Nothing uses it until T6, and Lint's UnusedResources check (warnings count as errors) would fail on it. T6 adds it along with its use.
+  - **Times:** `build` 54 s, `test` 20 s, `lint` 45 s.
 
 - [ ] **T6: Edition on screen.**
   - `PlaceholderScreen` shows `edition_name` and "by Jetoh · v0.0.1".
