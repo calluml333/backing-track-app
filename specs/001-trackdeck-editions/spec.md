@@ -1,6 +1,6 @@
 # 001 – TrackDeck Editions
 
-Status: Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks, AC-13 to AC-18) drafted 2026-12-10, waiting for approval.
+Status: Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks and dev container, AC-13 to AC-20) drafted 2026-12-10, waiting for approval.
 Requirements: Scope §1 Editions, §6.4 Editions in the build, NFR-8 (no network, both editions), NFR-4
 
 ## Summary
@@ -8,7 +8,7 @@ Rename the app from its working title "Backing Tracks" to **TrackDeck**, made by
 
 No features are added. Both editions still show the placeholder screen. The point is to fix the permanent identities now (application IDs, package names), before anything is published and while renaming is cheap. Every later spec then builds Lite features in shared code, and Pro features have a clear place to go.
 
-**Amendment A (2026-12-10).** You asked for every merge into `main` to go through a labelled GitHub pull request with automatic checks. Spec 001 is the first branch to merge, so it sets that up too. From now on the green bar runs on GitHub for every PR, not just on this Mac.
+**Amendment A (2026-12-10).** You asked for every merge into `main` to go through a labelled GitHub pull request with automatic checks. Spec 001 is the first branch to merge, so it sets that up too. From now on the green bar runs on GitHub for every PR, not just on this Mac. The amendment also adds a reusable dev container, so tools like the GitHub CLI live in Docker and are never installed on the Mac.
 
 ## User stories
 - As Jetoh, I want the app to be called TrackDeck everywhere (launcher, code, docs), so the brand is consistent from the start.
@@ -18,6 +18,7 @@ No features are added. Both editions still show the placeholder screen. The poin
 - As the developer, I want it to be impossible for Pro-only code to end up in Lite, so the free app never ships paid features.
 - As the developer, I want every pull request into `main` to be checked automatically with the same commands I run locally, so nothing broken can be merged.
 - As the developer, I want every pull request labelled with its spec, its type and the editions it affects, so the history of `main` is easy to follow.
+- As the developer, I want a reusable dev environment in a container, so that a new machine only needs Docker, and the Mac itself stays clean.
 
 ## Acceptance criteria
 
@@ -63,6 +64,9 @@ No features are added. Both editions still show the placeholder screen. The poin
   The labels are defined in a file in the repo (`.github/labels.yml`), with a colour and description each, so they can be recreated. Edition labels reuse the edition accents: amber for Lite, violet for Pro, and grey for shared.
 - **AC-17** A PR template (`.github/pull_request_template.md`) asks for the spec, which acceptance criteria the PR covers, the labels, and confirmation that the green bar passed locally.
 - **AC-18** `main` is protected on GitHub. Changes only arrive through pull requests, all five checks must pass, the branch must be up to date with `main`, and force-pushes and deletion are blocked. You change this setting, or approve me changing it, because it is a repository setting (see open question 4).
+**Dev container (Amendment A)**
+- **AC-19** `docker/Dockerfile` gains a `dev` stage on top of the existing build stage. It has the same JDK, Android SDK and Gradle, plus `git`, the GitHub CLI `gh` and `adb` (platform-tools), all pinned to exact versions (ADR-0003). The build and CI image is unchanged, and doesn't contain the dev tools. `.devcontainer/devcontainer.json` uses the `dev` stage, so VS Code ("Reopen in Container"), the `devcontainer` CLI and GitHub Codespaces all open the same environment, as the non-root `builder` user.
+- **AC-20** `docker-compose.yml` gains a `dev` service on the `dev` stage, so tools can be run without opening an editor, for example `docker compose run --rm dev gh pr list`. The GitHub sign-in lives in a named volume (`gh-config`), so you sign in once (`gh auth login` inside the container) and it survives rebuilds. The README explains the setup, the sign-in, and wireless `adb` (`adb pair` / `adb connect`), because Docker Desktop on macOS can't pass USB devices to containers. Nothing apart from Docker needs installing on the Mac.
 - **Spec 001's own PR** is the first to use all of this. It carries `spec:001`, `type:feature` and `edition:shared`, and it merges only when every check is green and you approve.
 
 ## Edge cases & failure modes
@@ -76,6 +80,9 @@ No features are added. Both editions still show the placeholder screen. The poin
   - It uses no secrets, and it uses the `pull_request` trigger, never `pull_request_target`, so a PR's code can never act with write access.
   - Third-party actions are pinned to a full commit SHA, in the same spirit as ADR-0003's exact versions.
 - **CI build time.** GitHub's runners are x86, so the image runs natively, without Rosetta. The Docker image layers and the Gradle cache are cached between runs. If a full PR run takes more than about 20 minutes, the plan should look at caching more, before splitting or dropping any check.
+- **The GitHub token in the dev container.** With no system keychain in the container, `gh` stores its token as a file in the `gh-config` volume, not in macOS Keychain. Use a fine-grained token limited to this repository, and never commit or print it. Deleting the volume signs you out.
+- **The tablet and the dev container.** USB isn't available inside containers on macOS. The container's `adb` reaches the tablet over Wi-Fi (Android wireless debugging). One-off device checks may still use the Mac's own `adb`, as in spec 000.
+- **Rosetta.** On Apple Silicon the dev container runs x86 under Rosetta, like the build. That's fine for tools and builds, but slower than native for heavy interactive work. Android Studio stays on the Mac for running, debugging and profiling (CLAUDE.md).
 - **The app still never uses the network.** CI downloads build tools and libraries, just as the local Docker build does. NFR-8 is about the app, and the no-INTERNET check still runs in `lint`.
 - **Shared data.** The two editions can't see each other's data. Moving from Lite to Pro needs export and import. That is deliberately not in this spec (scope §9, question 8).
 
@@ -87,12 +94,11 @@ No features are added. Both editions still show the placeholder screen. The poin
 - Renaming the repository folder (`backing-track-app`). It only affects local paths, and you can do it any time.
 - Release automation: signing, version bumps, Play Store uploads and tagged releases. CI builds and checks debug APKs only.
 - Running on a device or emulator in CI. The device check (AC-11) stays manual.
+- Android Studio inside the container. It doesn't support dev containers properly, so it stays on the Mac.
 
 ## Open questions
 1. ~~**Pro's application ID**~~ **Resolved 2026-12-10:** `com.jetoh.trackdeck.pro`, matching `com.jetoh.trackdeck.lite`.
 2. ~~**Build both by default?**~~ **Resolved 2026-12-10:** yes. `docker compose run --rm build` always builds both editions.
 3. ~~**Accent colours**~~ **Resolved 2026-12-10:** Lite keeps amber `#FFB300`. Pro uses violet `#A78BFA`. Green and red are kept for playback status (playing and stopped) in both editions, so neither edition uses them as its accent.
-4. **How should GitHub be set up: labels, branch protection and opening PRs?** The GitHub CLI (`gh`) isn't installed on this Mac. Two options:
-   - **(a) Recommended:** you install it (`brew install gh`) and sign in once (`gh auth login`). I then create the labels and open PRs from here, and I set branch protection only after you approve that specific change.
-   - **(b)** I give you exact steps and you do it in the GitHub website.
+4. ~~**How should GitHub be set up?**~~ **Resolved 2026-12-10:** through the dev container (AC-19, AC-20). `gh` lives in the container, and you sign in once inside it. I create the labels and open PRs with it. I change branch protection (AC-18) only after you approve that specific change.
 5. **Repository name.** The repo is still called `backing-track-app`. Rename it to `trackdeck` before PRs start? GitHub redirects the old URL, and I'd update the remote.
