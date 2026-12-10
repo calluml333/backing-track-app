@@ -10,17 +10,20 @@ tasks.md  → ordered steps   (small, verifiable, each names its tests)
 
 Every spec traces to requirement IDs in [`docs/PROJECT_SCOPE.md`](../docs/PROJECT_SCOPE.md) §3–4.
 
-## Planned features
+## Planned features (TrackPal Lite v1)
+
+Pro features get their own specs after Lite v1 ships (scope §3.2).
 
 | # | Feature | Requirements | Status |
 |---|---|---|---|
 | 000 | project-setup | M0, Docker, NFR-4, NFR-8 | Implemented; M0 signed off and merged 2026-12-09 |
-| 001 | track-import | LIB-1 to LIB-4, LIB-7 | Not started |
-| 002 | track-metadata | LIB-5, LIB-6 | Not started |
-| 003 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Not started |
-| 004 | sets | SET-1, SET-2, SET-4 to SET-8 | Not started |
-| 005 | grid-ordering | SET-3, PLAY-1, PLAY-7, PLAY-8 | Not started |
-| 006 | stage-mode-settings | PLAY-6, SETT-1, NFR-5, NFR-7 | Not started |
+| 001 | trackpal-editions | Rename to TrackPal; Lite/Pro flavors (§1 Editions, §6.4) | Spec drafted |
+| 002 | track-import | LIB-1 to LIB-4, LIB-7 | Not started |
+| 003 | track-metadata | LIB-5, LIB-6 | Not started |
+| 004 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Not started |
+| 005 | sets | SET-1, SET-2, SET-4 to SET-8 | Not started |
+| 006 | grid-ordering | SET-3, PLAY-1, PLAY-7, PLAY-8 | Not started |
+| 007 | stage-mode-settings | PLAY-6, SETT-1, NFR-5, NFR-7 | Not started |
 
 ---
 
