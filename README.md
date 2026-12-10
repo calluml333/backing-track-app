@@ -44,7 +44,19 @@ Developer tools live in a container, so nothing else needs installing on the Mac
 docker compose run --rm dev gh auth login
 ```
 Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
-- **Token:** use a **fine-grained token** limited to this repository, with read and write access to Issues and Pull requests, and read access to Contents, Actions and Commit statuses.
+- **Token:** use a **fine-grained token**, with *Repository access → Only select repositories → `trackdeck`*, and an expiry (90 days is reasonable). Repository permissions:
+
+  | Permission | Access | Used for |
+  |---|---|---|
+  | Metadata | Read | Required; GitHub adds it |
+  | Contents | Read and write | Merging PRs, because a merge writes to `main` |
+  | Pull requests | Read and write | Creating, editing and viewing PRs |
+  | Issues | Read and write | Labels: GitHub manages PR labels through the Issues API, including `sync-labels.sh` |
+  | Actions | Read and write | Reading runs and artifacts; rerunning jobs and deleting old caches |
+  | Commit statuses | Read | Reading PR check results |
+  | Administration | **Off** | Add it only for a rare repository-settings change, such as the `main` ruleset or a rename, then remove it |
+
+  Git pushes go from the Mac over SSH, so the token needs no Workflows permission. When `gh auth login` asks *"Authenticate Git with your GitHub credentials?"*, answer **n**.
 - **Where it's stored:** in the `gh-config` Docker volume, as a file. A container has no keychain.
 - **Signing out:** `docker volume rm trackdeck_gh-config`.
 
@@ -81,6 +93,8 @@ Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
 
 For quick edit-and-run loops, open the project in Android Studio, pick the `liteDebug` or `proDebug` build variant, and press Run. Docker stays the check before committing.
 
+**Android Studio's Gradle JDK:** in *Settings → Build, Execution, Deployment → Build Tools → Gradle*, set **Gradle JDK** to a JDK 21, such as the bundled JetBrains Runtime 21. If Studio offers *Daemon JVM criteria*, decline. That option writes `gradle/gradle-daemon-jvm.properties`, which would switch every build, Docker included, to another JDK. The build blocks that: Gradle never downloads a JDK, so a sync with that file fails with "Toolchain auto-provisioning is not enabled". Delete the file and set the Gradle JDK as above.
+
 ## Pull requests
 All work happens on `feature/NNN-name` branches. Every task commit is pushed, and changes reach `main` only through a pull request:
 
@@ -99,13 +113,29 @@ Every PR needs **exactly one** label from each group in [`.github/labels.yml`](.
 
 After adding a new spec folder, create its label with `docker compose run --rm dev scripts/sync-labels.sh`.
 
+**Area labels** (`area:*`) say which parts of the repo a PR touches. A PR can have several. They're set **automatically** from the changed files by the `areas` workflow, which also removes areas a later push no longer touches. They're informational, so the `labels` check doesn't require them.
+
+| Label | Paths |
+|---|---|
+| `area:app` | `app/` |
+| `area:domain`, `area:data`, `area:playback` | `core/domain/`, `core/data/`, `core/playback/` |
+| `area:library`, `area:sets`, `area:player` | `feature/library/`, `feature/sets/`, `feature/player/` |
+| `area:build` | `build-logic/`, `gradle/`, `config/`, `scripts/`, root Gradle files, `.editorconfig`, `.gitignore` |
+| `area:docker` | `docker/`, `docker-compose*.yml`, `.dockerignore`, `.devcontainer/` |
+| `area:ci` | `.github/` |
+| `area:docs` | `docs/`, `specs/`, `README.md`, `CLAUDE.md` |
+
+The mapping lives only in [`.github/labeler.yml`](.github/labeler.yml). `scripts/verify-areas.sh` fails if a tracked file has no area. `guardrails` runs it on every PR, and it takes a second to run locally. There are no `api` or `network` labels, because the app has no network access by design.
+
 These five checks run on every PR, and all must be green before merging:
 
 | Check | Runs |
 |---|---|
 | `build`, `test`, `lint` | the same `docker compose run` commands as above |
-| `guardrails` | `scripts/verify-guardrails.sh` |
+| `guardrails` | `scripts/verify-guardrails.sh`, which includes the area check |
 | `labels` | the label rule |
+
+A sixth workflow, `areas`, sets the area labels. It isn't required, so it never blocks a merge.
 
 A green `build` attaches both debug APKs to the run, so you can install a PR's build without building locally. A failed check attaches its reports. The workflows are in [`.github/workflows/`](.github/workflows), and the details are in [ADR-0005](docs/adr/0005-ci-and-dev-container.md).
 

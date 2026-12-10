@@ -33,7 +33,7 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
 - `.github/workflows/pr-labels.yml` holds the `labels` job. It requires exactly one `spec:*`, one `type:*` and one `edition:*` label, and re-runs whenever labels change. It's a separate workflow, so a label change doesn't re-run or cancel the build.
 - Shared job setup lives in a local composite action, `.github/actions/prepare-build`:
   - **The image** is built with Buildx and the GitHub Actions cache.
-  - **Gradle and the SDK** are cached through `docker-compose.ci.yml`, which swaps the named volumes for runner folders that `actions/cache` can save. **Each job keeps its own cache** (`gradle-sdk-<job>-<hash>`), starting from the `build` job's cache when it has none yet. An earlier design, where only `build` saved one shared cache, left out the test and lint dependencies (`assembleDebug` never resolves them). The other jobs then downloaded them on every run, and a `429 Too Many Requests` from Maven Central failed `test` (T15a). The cost is four caches of roughly 1–1.5 GB each, within GitHub's 10 GB per repository. Only the `build` job writes the Docker image cache.
+  - **Gradle and the SDK** are cached through `docker-compose.ci.yml`, which swaps the named volumes for runner folders that `actions/cache` can save. **Each job keeps its own cache** (`gradle-sdk-<job>-<hash>`). When it has none yet, it falls back to the `guardrails` cache, which holds everything because `guardrails` runs build, test and lint, and then to `build`'s. GitHub scopes caches to a branch: a PR can restore only its own caches and `main`'s, never another PR's. So `main`'s caches are what new PRs start from (spec 008, T6). An earlier design, where only `build` saved one shared cache, left out the test and lint dependencies (`assembleDebug` never resolves them). The other jobs then downloaded them on every run, and a `429 Too Many Requests` from Maven Central failed `test` (T15a). The cost is four caches of roughly 1–1.5 GB each, within GitHub's 10 GB per repository. Only the `build` job writes the Docker image cache.
 - **Artifacts:** a green `build` uploads both debug APKs (kept 14 days). Every failing job uploads its reports (kept 7 days).
 - **Security:**
   - top-level `permissions: contents: read`;
@@ -42,9 +42,14 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
   - label names passed through an environment variable, never inlined into scripts;
   - every action pinned to a full commit SHA;
   - per-job timeouts, and superseded runs cancelled.
+- **The one write permission** *(added 2026-12-10, spec 008)*: `.github/workflows/pr-areas.yml` has `permissions: {}` at the top level, and its single `areas` job has `contents: read` and `pull-requests: write`. That job runs `actions/labeler`, pinned by SHA, to set the `area:*` labels.
+  - It's acceptable because the job checks out and runs nothing from the PR: the labeler reads `.github/labeler.yml` through the API.
+  - It still uses only the `pull_request` trigger. On a PR from a fork, GitHub gives it a read-only token, so it fails rather than gaining write access.
+  - It isn't a required check, so a labeler outage never blocks a merge.
 
 ### Labels and branch protection
 - The labels are defined in `.github/labels.yml` and created with `scripts/sync-labels.sh` in the dev container. There's one `spec:NNN` label per spec folder.
+- `area:*` labels *(spec 008)* map one-to-one to the repo layout, in `.github/labeler.yml`. They're applied automatically and aren't required. `scripts/verify-areas.sh`, run by the `guardrails` check, fails if a tracked file has no area.
 - `main` is protected by a repository ruleset: PRs only, all five checks required, the branch must be up to date, and no force-pushes or deletion. It's applied only with your approval.
 
 ## Consequences

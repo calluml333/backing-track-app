@@ -3,6 +3,9 @@
 .kotlin/
 build/
 local.properties
+# Written by Android Studio's "Gradle JDK" / updateDaemonJvm. It would switch Gradle to another JDK, so it
+# must never be committed (spec 008, AC-8).
+gradle/gradle-daemon-jvm.properties
 
 # Android Studio / IntelliJ (keep shared code style if added later)
 .idea/*

@@ -44,8 +44,10 @@ runs:
 
     # One cache per job (spec 001, T15a). Each job's Gradle home holds exactly the dependencies that job
     # resolves, so once warm no job downloads from Maven Central (whose 429 rate limit failed a run).
-    # A job with no cache yet starts from the build job's cache. actions/cache saves only on a key miss and
-    # only if the job succeeded.
+    # A job with no cache yet falls back to the guardrails cache first: guardrails runs build, test and lint,
+    # so its cache holds everything (spec 008, T6). Caches are scoped to a branch, and a PR can only read its
+    # own and main's, so this fallback is what usually rescues a new PR. actions/cache saves only on a key
+    # miss, and only if the job succeeded.
     - name: Restore (and later save) this job's Gradle and SDK caches
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -56,4 +58,5 @@ runs:
         key: gradle-sdk-${{ inputs.cache-name }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
         restore-keys: |
           gradle-sdk-${{ inputs.cache-name }}-
+          gradle-sdk-guardrails-
           gradle-sdk-build-

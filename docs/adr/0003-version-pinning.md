@@ -19,7 +19,8 @@ A live-performance app needs builds that can be reproduced. Every build tool and
    | Gradle | `gradle/wrapper/gradle-wrapper.properties`, with `distributionSha256Sum` |
    | JDK base image, Android command-line tools | `docker/Dockerfile` `ARG`s (image pinned by digest, zip pinned by checksum) |
 3. **How a version is chosen:** take the newest stable release. If a published compatibility table, or a known constraint, says it doesn't work with the rest of the toolchain, take the **newest version inside the tables** instead. Being officially supported matters more than being newest.
-4. **Upgrades** happen deliberately, on their own `feature/` branch. The upgrade updates this ADR, or adds a new ADR that replaces it, and must pass the full green bar.
+4. **The JDK comes only from the pinned image** (ADR-0002), or from Android Studio's Gradle JDK setting on the Mac. Gradle never downloads one: `gradle.properties` sets `org.gradle.java.installations.auto-download=false`, and `gradle/gradle-daemon-jvm.properties` is ignored by git and blocked by the guard-rail script. *Added 2026-12-10 (spec 008, Amendment A):* a Studio-written `toolchainVersion=25` had made Docker builds quietly download an unpinned JDK 25 from foojay.io and run on it.
+5. **Upgrades** happen deliberately, on their own `feature/` branch. The upgrade updates this ADR, or adds a new ADR that replaces it, and must pass the full green bar.
 
 ### Chosen versions (checked 2026-12-09)
 
@@ -63,6 +64,8 @@ CI (`.github/workflows/`, `.github/actions/prepare-build/`). Actions are pinned 
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `docker/setup-buildx-action` | v4.4.1 | `f87e5991a6d7451dcb8d9637bfbc97413f497069` |
 | `docker/build-push-action` | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` |
+| `actions/labeler` *(spec 008, 2026-12-10)* | v7.0.0 (released 2026-07-21) | `bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13` |
+| `shellcheck` (local check only) | 0.11.0 | Image `koalaman/shellcheck:v0.11.0`, by tag. It's also bundled in actionlint, which is pinned by digest. |
 | `actionlint` (local check only, with shellcheck 0.11.0) | 1.7.12 | Image `rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667` |
 
 **Known gap:** `git` in the build image comes from Ubuntu apt (`1:2.43.0-1ubuntu7.5` today). The base image is pinned by digest, which fixes the starting point, but `apt-get install git` isn't pinned to a version. Pinning it would break the build whenever Ubuntu removes that version from `noble-updates`. It is accepted as is: git isn't part of the app build's output.

@@ -2,6 +2,8 @@
 #   spec:*     which spec the PR belongs to. One per specs/NNN-* folder, added by scripts/sync-labels.sh.
 #   type:*     what kind of change it is.
 #   edition:*  which apps it affects. Colours match the edition accents.
+# Plus any number of area:* labels (spec 008), applied automatically from the changed paths by
+# .github/workflows/pr-areas.yml, using the mapping in .github/labeler.yml. Not required by the labels check.
 # Apply with: docker compose run --rm dev scripts/sync-labels.sh
 # Format: keep to "- name:", "color:" (6 hex digits, no #) and "description:" lines; the script parses it with awk.
 
@@ -32,3 +34,47 @@
 - name: edition:shared
   color: 8B949E
   description: Affects both editions (shared code, build or docs)
+
+- name: area:app
+  color: BFDADC
+  description: The :app shell (navigation, Hilt application, theme, per-edition resources)
+
+- name: area:domain
+  color: BFDADC
+  description: Pure Kotlin domain models, rules and use cases (:core:domain)
+
+- name: area:data
+  color: BFDADC
+  description: Room, file storage and repositories (:core:data)
+
+- name: area:playback
+  color: BFDADC
+  description: Media3 playback service, audio focus and output (:core:playback)
+
+- name: area:library
+  color: BFDADC
+  description: Library UI (:feature:library)
+
+- name: area:sets
+  color: BFDADC
+  description: Sets UI (:feature:sets)
+
+- name: area:player
+  color: BFDADC
+  description: Player UI (:feature:player)
+
+- name: area:build
+  color: BFDADC
+  description: Gradle, build-logic, detekt config, scripts and root build files
+
+- name: area:docker
+  color: BFDADC
+  description: Docker images, compose files and the dev container
+
+- name: area:ci
+  color: BFDADC
+  description: The .github folder (workflows, actions, labels, PR template)
+
+- name: area:docs
+  color: BFDADC
+  description: Scope, ADRs, specs, README and CLAUDE.md
