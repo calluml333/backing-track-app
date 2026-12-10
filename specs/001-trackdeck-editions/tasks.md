@@ -257,7 +257,7 @@ Rules:
   *Done when:* green, and adb's key is the same in two separate dev containers. *(AC-20)*
   *Result (2026-12-10):* green. In two separate `docker compose run --rm dev` containers, `~/.android/adbkey.pub` had the same SHA-256 (`4180e00d…`). `~/.android` is owned by `builder`. The build image is unchanged.
 
-- [ ] **T13: On the tablet. ⏸**
+- [x] **T13: On the tablet.**
   - `adb uninstall com.onbeat.backingtracks.debug`.
   - `adb install` both debug APKs.
   - Open each one and check the label, the icon colour, the edition name and the accent.
@@ -265,6 +265,13 @@ Rules:
 
   Done over Wi-Fi from the dev container (your choice, 2026-12-10). The Mac's `adb` over USB is the fallback.
   *Done when:* you confirm that both apps install side by side, open without crashing, and look right. *(AC-1, AC-5, AC-11)*
+  *Result (2026-12-10):* you confirmed both look good. Device: Galaxy Tab SM-X130, Android 16, over Wi-Fi from the dev container.
+  - The old `com.onbeat.backingtracks.debug` was installed; `adb uninstall` returned Success.
+  - Both APKs installed (Success). `pm list packages` shows `com.jetoh.trackdeck.lite.debug` and `com.jetoh.trackdeck.pro.debug` side by side.
+  - Each opened (`am start -W` Status ok, about 1.1 s and 1.0 s), was still running 3 s later, and the crash log was empty.
+  - Lite shows "TrackDeck Lite" in amber with an amber icon; Pro shows "TrackDeck Pro" in violet with a violet icon. Both read "by Jetoh · v0.0.1". No green or red.
+  - The app drawer screenshot is `t13-device.png`.
+  - **Found on the way:** the first `adb connect` after turning wireless debugging back on can fail; retrying a couple of seconds later works. A "Connection refused" means the port on screen is stale, so toggle wireless debugging and read it again.
 
 - [ ] **T14: Open spec 001's PR and prove the checks. ⏸**
   1. Open the PR from `feature/001-trackdeck-editions` into `main` with `gh pr create`, using the template, with **no labels** at first. Expect `labels` to fail and list what's missing.

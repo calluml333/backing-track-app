@@ -65,6 +65,8 @@ Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
        ```bash
        docker compose run --rm dev bash -c 'adb connect <ip>:<port> && adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk'
        ```
+       If `adb connect` fails right after turning wireless debugging on, try again after a few seconds. "Connection refused" means the port has changed: turn wireless debugging off and on, and read it again.
+     - Replace `<ip>`, `<pairing-port>` and `<port>` with the values on the device, without the angle brackets. zsh reads `<` as a redirect.
 3. Build, then install either edition, or both. They install side by side.
    ```bash
    adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk
