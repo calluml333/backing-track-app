@@ -64,9 +64,9 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 
 # Convention plugins (build-logic); no version, they come from the included build
-onbeat-android-application = { id = "onbeat.android.application" }
-onbeat-android-library = { id = "onbeat.android.library" }
-onbeat-android-feature = { id = "onbeat.android.feature" }
-onbeat-jvm-library = { id = "onbeat.jvm.library" }
-onbeat-hilt = { id = "onbeat.hilt" }
-onbeat-quality = { id = "onbeat.quality" }
+jetoh-android-application = { id = "jetoh.android.application" }
+jetoh-android-library = { id = "jetoh.android.library" }
+jetoh-android-feature = { id = "jetoh.android.feature" }
+jetoh-jvm-library = { id = "jetoh.jvm.library" }
+jetoh-hilt = { id = "jetoh.hilt" }
+jetoh-quality = { id = "jetoh.quality" }

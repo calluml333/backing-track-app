@@ -1,3 +1,3 @@
 plugins {
-    alias(libs.plugins.onbeat.jvm.library)
+    alias(libs.plugins.jetoh.jvm.library)
 }

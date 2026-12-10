@@ -1,0 +1,4 @@
+<resources>
+    <!-- TrackDeck Pro accent (violet). Green and red are reserved for playback status (scope §6.1). -->
+    <color name="edition_accent">#FFA78BFA</color>
+</resources>

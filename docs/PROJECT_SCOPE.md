@@ -1,18 +1,30 @@
-# Backing Track Player: Project Scope
+# TrackDeck (by Jetoh): Project Scope
 
-> Status: Draft v0.2 · 2026-12-09
+> Status: Draft v0.3 · 2026-12-10 (product named TrackDeck; Lite and Pro editions)
+> Name check (2026-12-10): "TrackPal" was dropped because "TrackPal Lite" is already on the App Store. No "TrackDeck" app was found on Google Play or the App Store.
+> Maker (2026-12-10): **Jetoh**, replacing "OnBeat", which is already a registered company on Companies House. You checked Jetoh: no Companies House match, no matching trademarks, and no websites on .com, .co.uk or .it. Packages and app IDs use `com.jetoh.*`.
 > This is the top-level scope document (the "constitution") for the project. Every feature spec in `/specs` must trace back to a requirement here. If a spec needs something that isn't in here, change this document first.
 
 ---
 
 ## 1. Vision
 
-A simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
+**TrackDeck**, made by **Jetoh**, is a simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
+
+### Editions
+TrackDeck comes in two editions, published as **two separate apps** from one codebase:
+
+| Edition | Price | What it is |
+|---|---|---|
+| **TrackDeck Lite** | Free | The core loop: import tracks, organise them into sets on a grid, and play them reliably on stage. Everything in §3.1. |
+| **TrackDeck Pro** | Paid (one-off, on the Play Store) | Everything in Lite, plus the advanced live features in §3.2. |
+
+There are no in-app purchases and no licence checks: an edition is simply a different app, so both stay fully offline (NFR-8). **Lite comes first.** Pro work starts after Lite v1 ships.
 
 ### Design principles (in priority order)
 1. **Reliability over features.** Playback must never stutter, stop by accident, or be interrupted by the OS.
 2. **Glanceable on stage.** Big touch targets, high contrast, dark theme, readable at arm's length in low light.
-3. **Offline only.** No network, no accounts, and no cloud in v1. Everything is on the device.
+3. **Offline only.** No network, no accounts and no cloud, in either edition. Everything is on the device.
 4. **Simple first.** Ship the core loop (import → organise → play) before anything else.
 5. **Portable core.** Keep domain logic free of Android dependencies so an iOS port is practical.
 
@@ -22,6 +34,7 @@ A simple, reliable Android app (iOS later) that lets performing musicians **load
 
 | Term | Meaning |
 |---|---|
+| **Edition** | Lite or Pro: a separately published app built from the same code (§6.4). |
 | **Track** | One imported audio file plus its metadata (title, colour, duration, notes). |
 | **Library** | All tracks imported into the app. |
 | **Set** | An ordered, named collection of references to tracks (a set list). A track can appear in many sets. |
@@ -33,7 +46,9 @@ A simple, reliable Android app (iOS later) that lets performing musicians **load
 
 ## 3. Scope
 
-### 3.1 In scope (v1 / MVP)
+### 3.1 TrackDeck Lite v1 (in scope now)
+Everything in this section ships in **TrackDeck Lite** and is also part of **TrackDeck Pro**.
+
 
 **Library**
 - **LIB-1** Import one or more audio files from device storage through the system file picker (Storage Access Framework).
@@ -80,27 +95,27 @@ A simple, reliable Android app (iOS later) that lets performing musicians **load
 **Settings**
 - **SETT-1** Keep screen awake, stop protection, and the behaviour when an output device disconnects.
 
-### 3.2 Out of scope for v1 (planned, so design for it)
-These are not built in v1, but v1 architecture must not make them hard to add:
-- **Channel routing / split output**: click to the left channel for in-ears and track to the right for front-of-house, or multi-channel USB interfaces. *(High-value for live use, so it is probably v2.)*
+### 3.2 TrackDeck Pro (planned: design for it, don't build it yet)
+These features are **Pro only**. They are not built until Lite v1 has shipped, but Lite's architecture must not make them hard to add:
+- **Channel routing / split output**: click to the left channel for in-ears and track to the right for front-of-house, or multi-channel USB interfaces. *(The headline Pro feature.)*
 - Click track / metronome generation, and per-track BPM and count-in.
 - MIDI or Bluetooth foot-pedal control (next, previous, play).
 - Cue points or markers inside a track, plus loop regions.
 - Waveform display on tiles.
 - Crossfade or gapless transitions between tracks.
 - Pitch or tempo change.
-- Backup and restore or export of the library and sets (a zip file).
-- **Trim**: start and end offsets per track that leave the audio file untouched (to cut a count-in or a long tail). This is cheap with Media3 clipping, so it is a likely v1.1 feature, and the data model includes the fields now.
+- Backup and restore or export of the library and sets (a zip file). **Lite needs at least *export* before Pro launches**, so people can move their tracks and sets from Lite to Pro (see §9).
+- **Trim**: start and end offsets per track that leave the audio file untouched (to cut a count-in or a long tail). This is cheap with Media3 clipping, so it is a likely early Pro feature, and the data model includes the fields now.
 - **Lyrics and notes**: plain text or timed lyrics, chord charts or PDFs shown with the active track, plus a second screen for the band.
 - Pinned set tabs on the grid for one-tap switching between sets.
 - A list view as an alternative to the grid.
 - Import over Wi-Fi from a browser, by pairing the browser with the app through a QR code.
-- iOS app.
+- iOS app (both editions; later).
 
 ### 3.3 Explicitly out of scope
 - Accounts, cloud sync, sharing, and streaming.
 - Recording.
-- Built-in purchasing or a track store.
+- In-app purchases, licence checks or a track store. Pro is a separate paid app instead (§1 Editions).
 - Editing audio files.
 
 ---
@@ -129,7 +144,7 @@ Track
   fileName: String          // name in app-private storage
   originalName: String
   durationMs: Long
-  trimStartMs: Long = 0     // reserved for trim (v1.1); 0 = no trim
+  trimStartMs: Long = 0     // reserved for trim (Pro); 0 = no trim
   trimEndMs: Long? = null   // null = play to end
   colour: TileColour (enum)
   note: String?
@@ -177,6 +192,11 @@ Exact versions and the reasons for them are in [ADR-0003](adr/0003-version-pinni
 
 **Theme:** the Material 3 always-dark theme lives in `:app` until a second module needs it. At that point a spec adds `:core:designsystem`.
 
+**Colour roles (decided 2026-12-10):**
+- Edition accent: amber `#FFB300` for Lite and violet `#A78BFA` for Pro.
+- **Green means playing and red means stopped**, in both editions. Nothing else uses them, so status is never confused with branding.
+- The track tile palette (LIB-5) must stay clearly distinct from the status green and red. Spec 003 defines that palette.
+
 > **Alternative considered:** Flutter or React Native for cross-platform from day one. We rejected them for v1 because low-latency, interruption-proof audio is the core risk, and native Media3 or AVAudioEngine gives the most control. KMP keeps a shared-logic path open.
 
 ### 6.2 Docker usage
@@ -186,26 +206,36 @@ Docker gives a **reproducible build and test environment**, not a way to run the
 - `docker-compose.yml` services:
   - `build`: `./gradlew assembleDebug`
   - `test`: `./gradlew test`
-  - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintDebug verifyArchitecture`
+  - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintLiteDebug :app:lintProDebug verifyArchitecture`
   - `shell`: an interactive shell in the build image
-- `scripts/verify-m0.sh` re-proves the green bar and the guard rails.
-- The same image is used in CI (for example GitHub Actions), so local and CI builds match.
+  - `dev`: the dev container, which is the build image plus `gh` and `adb`. It's also used by `.devcontainer/` ([ADR-0005](adr/0005-ci-and-dev-container.md)).
+- `scripts/verify-guardrails.sh` re-proves the green bar and the guard rails.
+- **CI:** GitHub Actions runs the same compose services, plus the guard-rail script and a labels check, on every pull request into `main` ([ADR-0005](adr/0005-ci-and-dev-container.md)). Local and CI builds match.
 - **Running and instrumented tests:** use a physical device over ADB or the host's Android Studio emulator. The APK built in Docker installs with `adb install` from the host.
 
 ### 6.3 Repo layout
 ```
 /docs            PROJECT_SCOPE.md (this file), ADRs in /docs/adr
 /specs           one folder per feature: spec.md → plan.md → tasks.md
-/docker          Dockerfile, entrypoint.sh
+/docker          Dockerfile (build and dev stages), entrypoint.sh
+/.devcontainer   dev container (uses the compose `dev` service)
+/.github         CI workflows, PR template, labels
 /build-logic     Gradle convention plugins (shared build config, architecture checks)
 /config/detekt   detekt overrides
-/scripts         verification scripts (verify-m0.sh)
+/scripts         verify-guardrails.sh, sync-labels.sh
 /gradle          libs.versions.toml (all versions), wrapper
 /app, /core/*, /feature/*
-docker-compose.yml
+docker-compose.yml, docker-compose.ci.yml
 CLAUDE.md        working agreement for AI-assisted development
 README.md        build, test, lint and install
 ```
+
+### 6.4 Editions in the build
+- One codebase, with a Gradle **product flavor** dimension `edition` containing `lite` and `pro`.
+- Each flavor has its own **application ID**, app name and launcher icon, so the two install side by side and publish as separate Play Store listings.
+- Shared code lives in the existing modules. Pro-only features go in the `com.jetoh.trackdeck.pro` package, in `src/pro/` source sets or in Pro-only modules that only the `pro` flavor depends on. **Lite never contains Pro code:** the build check `verifyNoProCodeInLite` enforces it.
+- There is no runtime switch between editions: the edition is fixed at build time.
+- Details are in spec `001-trackdeck-editions`.
 
 ---
 
@@ -231,11 +261,14 @@ See `specs/README.md` for the templates.
 | # | Milestone | Specs | Exit criteria |
 |---|---|---|---|
 | M0 | **Foundation** | `000-project-setup` | Multi-module Gradle project, Docker build, test, and lint all green, CLAUDE.md written, empty app runs on a device. |
-| M1 | **Library** | `001-track-import`, `002-track-metadata` | LIB-1 to LIB-7 |
-| M2 | **Playback engine** | `003-playback-service` | PLAY-2 to PLAY-5 and LIVE-1 to LIVE-5 on a single track, plus a latency measurement for NFR-1. |
-| M3 | **Sets & Grid** | `004-sets`, `005-grid-ordering` | SET-1 to SET-8, PLAY-1, PLAY-7, PLAY-8 |
-| M4 | **Stage-ready polish** | `006-stage-mode-settings` | PLAY-6, SETT-1, NFR-5, NFR-7, and a 2-hour soak test (NFR-2). |
-| M5 | **v1 release** | — | Internal testing track on Play Console, and use at a real rehearsal. |
+| M0.5 | **TrackDeck editions** | `001-trackdeck-editions` | Renamed to TrackDeck; `lite` and `pro` flavors build, test and lint green; both install side by side. |
+| M1 | **Library** | `002-track-import`, `003-track-metadata` | LIB-1 to LIB-7 |
+| M2 | **Playback engine** | `004-playback-service` | PLAY-2 to PLAY-5 and LIVE-1 to LIVE-5 on a single track, plus a latency measurement for NFR-1. |
+| M3 | **Sets & Grid** | `005-sets`, `006-grid-ordering` | SET-1 to SET-8, PLAY-1, PLAY-7, PLAY-8 |
+| M4 | **Stage-ready polish** | `007-stage-mode-settings` | PLAY-6, SETT-1, NFR-5, NFR-7, and a 2-hour soak test (NFR-2). |
+| M5 | **TrackDeck Lite v1 release** | — | Internal testing track on Play Console, and use at a real rehearsal. |
+
+**TrackDeck Pro** milestones get planned after M5. The first is likely export and import (so users can move from Lite) followed by channel routing.
 
 The playback engine (M2) comes before the grid on purpose: it is the riskiest part, so we prove it early.
 
@@ -244,12 +277,13 @@ The playback engine (M2) comes before the grid on purpose: it is the riskiest pa
 ## 9. Open Questions
 
 1. ~~**Stack confirmation**~~ **Resolved 2026-12-09:** native Kotlin, Jetpack Compose and Media3 (§6.1).
-2. **Channel routing:** is split click/track output a must-have for your use, which would pull it into v1, or is it fine as v2?
+2. ~~**Channel routing**~~ **Resolved 2026-12-10:** it's a Pro feature (§3.2).
 3. **Tap behaviour:** should tapping a tile *load* the track (recommended, safer) or *play* it straight away?
 4. **Library vs set view:** is the grid always showing a set, with the library as a separate picker screen, or can you play straight from the library grid?
 5. **Device targets:** phone, tablet, or both? Which device will you test on?
-6. **Distribution:** Play Store, or sideloaded or internal only for now?
-7. **Trim and lyrics:** are trim and lyrics or notes needed for your shows sooner than v1.1 or v2?
+6. ~~**Distribution**~~ **Resolved 2026-12-10:** the Play Store, as two separate apps: TrackDeck Lite (free) and TrackDeck Pro (paid).
+7. ~~**Trim and lyrics**~~ **Resolved 2026-12-10:** both are Pro features (§3.2).
+8. **Moving from Lite to Pro:** because the editions are separate apps, Pro can't see Lite's data. Should Lite v1 include *export* (a zip of tracks and sets) so users can move to Pro, or can it wait until just before Pro launches? Recommendation: add it to Lite before Pro ships, not in Lite v1.
 
 ---
 
@@ -257,7 +291,7 @@ The playback engine (M2) comes before the grid on purpose: it is the riskiest pa
 
 Use this prompt to start each new feature with an AI coding assistant:
 
-> You are working on the Backing Track Player Android app. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
+> You are working on TrackDeck (by Jetoh), an Android app with Lite and Pro editions. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
 > We follow a spec-driven workflow: **Specify → Plan → Tasks → Implement**, and you stop for my approval after each stage.
 >
 > Feature: **`<NNN-feature-name>`**, which covers requirements **`<IDs from §3>`**.

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Debug builds (com.jetoh.trackdeck.pro.debug) are labelled so they can't be mistaken for a release build. -->
+    <string name="app_name">TrackDeck Pro (debug)</string>
+</resources>

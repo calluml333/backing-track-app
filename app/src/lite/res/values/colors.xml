@@ -1,0 +1,4 @@
+<resources>
+    <!-- TrackDeck Lite accent (amber). Green and red are reserved for playback status (scope §6.1). -->
+    <color name="edition_accent">#FFFFB300</color>
+</resources>

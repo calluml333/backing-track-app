@@ -1,4 +1,0 @@
-<resources>
-    <!-- Distinguishes the debug build (com.onbeat.backingtracks.debug) in the launcher. -->
-    <string name="app_name">Backing Tracks (debug)</string>
-</resources>

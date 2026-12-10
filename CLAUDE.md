@@ -1,6 +1,6 @@
 # CLAUDE.md: Working agreement
 
-**OnBeat Backing Tracks** is an offline Android app (iOS later) for loading backing tracks, arranging them into sets, and playing them on stage.
+**TrackDeck** (by **Jetoh**) is an offline Android app (iOS later) for loading backing tracks, arranging them into sets, and playing them on stage. It ships as two separate apps from one codebase: **TrackDeck Lite** (free) and **TrackDeck Pro** (paid). Lite comes first.
 
 The source of truth is [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), with feature specs in [`specs/`](specs/README.md) and decisions in [`docs/adr/`](docs/adr). Read the scope document and the relevant spec before changing anything.
 
@@ -20,22 +20,35 @@ Every feature lives in `specs/NNN-feature-name/` and goes through four stages:
 **Stop after each stage and wait for the user's explicit approval.** When it's given, set that document's `Status:` to Approved. Never start code without an approved `tasks.md`. If a task turns up a change to the plan, say so, record it in the task's *Result* line, and update the ADR or spec.
 
 ## Branches and commits
-- Each spec has its own branch, `feature/NNN-feature-name`, cut from `main`. **Never commit to `main` directly.** Merge into `main` only after the spec is signed off *and* the user approves the merge.
-- Make one commit per task, with the message starting with the task ID, for example `001-T3: Import audio files via SAF`.
-- Only commit when the task is green.
+- Each spec has its own branch, `feature/NNN-feature-name`, cut from `main`. **Never commit or push to `main` directly.**
+- Make one commit per task, with the message starting with the task ID, for example `001-T3: Import audio files via SAF`. Only commit when the task is green.
+- **Push every task commit** to `origin` (GitHub `calluml333/trackdeck`) straight after committing.
+- **Merge only through a pull request** into `main`. A PR needs:
+  - exactly one `spec:*`, one `type:*` and one `edition:*` label (`.github/labels.yml`);
+  - all five checks green: `build`, `test`, `lint`, `guardrails` and `labels`;
+  - the spec signed off, and the user's approval for the merge.
+- GitHub tasks (`gh pr create`, labels) run in the dev container: `docker compose run --rm dev gh …`. After adding a spec folder, run `docker compose run --rm dev scripts/sync-labels.sh` to create its `spec:NNN` label.
 
 ## Definition of green
 A change is done only when all three pass:
 
 ```bash
-docker compose run --rm build   # assembleDebug → app/build/outputs/apk/debug/app-debug.apk
+docker compose run --rm build   # both editions → app/build/outputs/apk/{lite,pro}/debug/app-{lite,pro}-debug.apk
 docker compose run --rm test    # all unit tests
-docker compose run --rm lint    # ktlint, detekt, Android Lint, verifyArchitecture
+docker compose run --rm lint    # ktlint, detekt, Android Lint (both editions), verifyArchitecture
 ```
 
-`scripts/verify-m0.sh` re-proves the guard rails (it breaks each rule and expects a failure). Run it after changing build logic.
+`scripts/verify-guardrails.sh` re-proves the guard rails: it breaks each rule and expects a failure. Run it after changing build logic, Docker or a guard rail. CI runs it on every PR.
 
-Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on Apple Silicon, so expect about 20 s of fixed overhead per run. Android Studio on the host is for running, debugging and profiling only.
+Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on Apple Silicon, so expect about 20 s of fixed overhead per run. CI runs the same compose services on GitHub (ADR-0005). Android Studio on the host is for running, debugging and profiling only.
+
+## Editions (ADR-0004)
+- Two apps from one codebase. The flavor dimension `edition` (`lite`, `pro`) is defined once, in the `jetoh.android.application` convention plugin. **Only `:app` has flavors.** Library modules are shared and stay flavor-free.
+- Application IDs are permanent once published: `com.jetoh.trackdeck.lite` and `com.jetoh.trackdeck.pro`. Debug builds add `.debug`.
+- **Pro-only code** lives in the `com.jetoh.trackdeck.pro` package, either in `app/src/pro/` or in `:pro:*` modules added with `proImplementation`, never `implementation`. **Lite never contains Pro code:** `verifyNoProCodeInLite` fails the build if it does.
+- The edition is a compile-time constant, `BuildConfig.EDITION` of type `Edition` (in `:core:domain`). There are no runtime switches, settings or licence checks.
+- Colours: Lite's accent is amber `#FFB300` and Pro's is violet `#A78BFA`. **Green (playing) and red (stopped) are reserved for playback status** and are never an accent or tile colour.
+- Build features into shared code so both editions get them, unless the spec says Pro-only.
 
 ## Architecture rules
 | Module | May depend on | Notes |
@@ -46,12 +59,16 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 | `:feature:*` | `:core:*` | Compose UI and ViewModels. **Features never depend on each other.** |
 | `:app` | everything | Wires the app together: navigation, the Hilt application, the theme. |
 
-- Shared build config lives in the `build-logic/` convention plugins (`onbeat.android.application`, `onbeat.android.library`, `onbeat.android.feature`, `onbeat.jvm.library`, `onbeat.hilt`, `onbeat.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
-- Packages are `com.onbeat.backingtracks.<module>`. The application ID is `com.onbeat.backingtracks`, and debug builds add `.debug`.
+- Shared build config lives in the `build-logic/` convention plugins (`jetoh.android.application`, `jetoh.android.library`, `jetoh.android.feature`, `jetoh.jvm.library`, `jetoh.hilt`, `jetoh.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
+- Packages and namespaces are `com.jetoh.trackdeck.<module>`, and `:app` is `com.jetoh.trackdeck`.
 - The theme lives in `:app` for now. Add `:core:designsystem` with a spec change when a second module needs it.
 
 ## Versions
-- Every version lives in exactly one place: `gradle/libs.versions.toml` for libraries, plugins and SDK levels; the wrapper properties for Gradle; and the Dockerfile `ARG`s for the JDK image and command-line tools.
+- Every version lives in exactly one place:
+  - `gradle/libs.versions.toml` for libraries, plugins and SDK levels;
+  - the wrapper properties for Gradle;
+  - the Dockerfile `ARG`s for the JDK image, the command-line tools, and the dev tools (`gh`, platform-tools);
+  - commit SHAs in `.github/` for GitHub Actions.
 - Exact stable versions only. The single documented exception is detekt 2.0.0-alpha.7 (ADR-0003).
 - Upgrades happen on purpose, on their own branch, and update ADR-0003.
 
@@ -66,3 +83,6 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 - Android API levels now have minor versions. Compose needs `compileSdk` **37.1 or later**, configured as `release(37) { minorApiLevel = 2 }` in the convention plugin.
 - Gradle file watching fails under Rosetta, so the image turns it off. Incremental KSP is off too (`ksp.incremental=false`), because it broke on classpath snapshot changes.
 - The `android` CLI in command-line tools 24 collects usage data by default. Always pass `--no-metrics`.
+- **After moving or renaming packages, delete the modules' `build/` folders** (`rm -rf app/build core/*/build feature/*/build`). Otherwise Hilt's generated sources keep the old package and `hiltJavaCompile` fails with "Could not find class file for …".
+- Shell scripts must run on macOS's bash 3.2 as well as Linux: no associative arrays, and no `grep -q` at the end of a pipe under `pipefail` (it causes SIGPIPE, exit 141).
+- Docker Desktop on macOS can't pass USB devices to containers. `adb` in the dev container reaches a phone only over Wi-Fi.

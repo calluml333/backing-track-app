@@ -1,0 +1,117 @@
+# PR checks (spec 001, AC-13 to AC-15; ADR-0005). Runs the same green bar as on the Mac, unchanged:
+#   docker compose run --rm build | test | lint, and scripts/verify-guardrails.sh
+# The labels check lives in pr-labels.yml, so adding a label doesn't re-run (or cancel) these jobs.
+#
+# Security: read-only token, no secrets, `pull_request` only (never `pull_request_target`), and every
+# action pinned to a full commit SHA (ADR-0003).
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: build
+      - name: Build both editions
+        run: docker compose run --rm build
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debug-apks
+          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-reports
+          path: "**/build/reports/**"
+          if-no-files-found: ignore
+          retention-days: 7
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: test
+      - name: Unit tests
+        run: docker compose run --rm test
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/**
+            **/build/test-results/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: lint
+      - name: ktlint, detekt, Android Lint and architecture checks
+        run: docker compose run --rm lint
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-reports
+          path: "**/build/reports/**"
+          if-no-files-found: ignore
+          retention-days: 7
+
+  guardrails:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: guardrails
+      - name: Prove every guard rail fails when broken
+        run: scripts/verify-guardrails.sh
+      - name: Upload logs and reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: guardrails-logs
+          path: |
+            build/verify-guardrails/**
+            **/build/reports/**
+          if-no-files-found: ignore
+          retention-days: 7

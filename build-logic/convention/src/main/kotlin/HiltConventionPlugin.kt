@@ -2,7 +2,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
-/** `onbeat.hilt`: Hilt dependency injection via KSP. Android modules only; :core:domain stays DI-free. */
+/** `jetoh.hilt`: Hilt dependency injection via KSP. Android modules only; :core:domain stays DI-free. */
 class HiltConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

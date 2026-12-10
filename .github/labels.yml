@@ -1,0 +1,34 @@
+# PR labels (spec 001, AC-16). Every PR into main needs exactly one label from each group:
+#   spec:*     which spec the PR belongs to. One per specs/NNN-* folder, added by scripts/sync-labels.sh.
+#   type:*     what kind of change it is.
+#   edition:*  which apps it affects. Colours match the edition accents.
+# Apply with: docker compose run --rm dev scripts/sync-labels.sh
+# Format: keep to "- name:", "color:" (6 hex digits, no #) and "description:" lines; the script parses it with awk.
+
+- name: type:feature
+  color: 1D76DB
+  description: New or changed behaviour from an approved spec
+
+- name: type:fix
+  color: D73A4A
+  description: Fixes a bug without changing the spec
+
+- name: type:build
+  color: 5319E7
+  description: Build, CI, Docker or tooling only
+
+- name: type:docs
+  color: 0075CA
+  description: Documentation, specs or ADRs only
+
+- name: edition:lite
+  color: FFB300
+  description: Affects TrackDeck Lite only
+
+- name: edition:pro
+  color: A78BFA
+  description: Affects TrackDeck Pro only
+
+- name: edition:shared
+  color: 8B949E
+  description: Affects both editions (shared code, build or docs)

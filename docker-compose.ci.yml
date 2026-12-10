@@ -1,0 +1,16 @@
+# CI-only override (spec 001, Amendment A). Used by .github/workflows/pr-checks.yml through
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml
+# Named volumes can't be cached between GitHub Actions runs, but folders can: this swaps the Gradle and
+# Android SDK volumes for folders under $CI_CACHE_DIR, which actions/cache saves and restores.
+# Compose merges `volumes` by container path, so only these two mounts change; the repo mount stays.
+
+x-ci-cache: &ci-cache
+  volumes:
+    - ${CI_CACHE_DIR:?set CI_CACHE_DIR}/gradle:/home/builder/.gradle
+    - ${CI_CACHE_DIR:?set CI_CACHE_DIR}/android-sdk:/opt/android-sdk
+
+services:
+  build: *ci-cache
+  test: *ci-cache
+  lint: *ci-cache
+  shell: *ci-cache

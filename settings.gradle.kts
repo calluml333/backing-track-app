@@ -17,7 +17,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "backing-tracks"
+rootProject.name = "trackdeck"
 
 include(":app")
 include(":core:domain")

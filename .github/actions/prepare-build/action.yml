@@ -1,0 +1,59 @@
+# Shared setup for the jobs that run the build image (spec 001, AC-13): file ownership, the image itself
+# (from the GitHub Actions Docker cache), and the Gradle and Android SDK caches.
+name: Prepare build environment
+description: Build the pinned build image and restore the Gradle and SDK caches.
+
+inputs:
+  cache-name:
+    description: "The job's name (build, test, lint or guardrails). Each job keeps its own Gradle and SDK cache."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Match the container user to the runner user
+      shell: bash
+      run: |
+        {
+          echo "HOST_UID=$(id -u)"
+          echo "HOST_GID=$(id -g)"
+          echo "CI_CACHE_DIR=$RUNNER_TEMP/ci-cache"
+          echo "COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml"
+        } >> "$GITHUB_ENV"
+        mkdir -p "$RUNNER_TEMP/ci-cache/gradle" "$RUNNER_TEMP/ci-cache/android-sdk"
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+    - name: Build image (build stage)
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        file: docker/Dockerfile
+        target: build
+        platforms: linux/amd64
+        load: true
+        push: false
+        tags: jetoh/android-build:local
+        build-args: |
+          USER_UID=${{ env.HOST_UID }}
+          USER_GID=${{ env.HOST_GID }}
+        cache-from: type=gha,scope=build-image
+        # Only the build job writes the image cache, so jobs don't race to write the same one.
+        cache-to: ${{ inputs.cache-name == 'build' && 'type=gha,scope=build-image,mode=max' || '' }}
+
+    # One cache per job (spec 001, T15a). Each job's Gradle home holds exactly the dependencies that job
+    # resolves, so once warm no job downloads from Maven Central (whose 429 rate limit failed a run).
+    # A job with no cache yet starts from the build job's cache. actions/cache saves only on a key miss and
+    # only if the job succeeded.
+    - name: Restore (and later save) this job's Gradle and SDK caches
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ runner.temp }}/ci-cache/gradle/caches
+          ${{ runner.temp }}/ci-cache/gradle/wrapper
+          ${{ runner.temp }}/ci-cache/android-sdk
+        key: gradle-sdk-${{ inputs.cache-name }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+        restore-keys: |
+          gradle-sdk-${{ inputs.cache-name }}-
+          gradle-sdk-build-

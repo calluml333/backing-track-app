@@ -1,0 +1,6 @@
+<resources>
+    <!-- Launcher label for the TrackDeck Lite release build (spec 001, AC-4). -->
+    <string name="app_name">TrackDeck Lite</string>
+    <!-- Shown on screen (spec 001, AC-1). -->
+    <string name="edition_name">TrackDeck Lite</string>
+</resources>

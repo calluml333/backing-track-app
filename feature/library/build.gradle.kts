@@ -1,7 +1,7 @@
 plugins {
-    alias(libs.plugins.onbeat.android.feature)
+    alias(libs.plugins.jetoh.android.feature)
 }
 
 android {
-    namespace = "com.onbeat.backingtracks.feature.library"
+    namespace = "com.jetoh.trackdeck.feature.library"
 }
