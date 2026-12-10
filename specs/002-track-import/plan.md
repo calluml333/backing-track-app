@@ -70,7 +70,7 @@ enum class ImportFailureReason { UNSUPPORTED_FORMAT, DAMAGED, NO_SPACE, UNREADAB
 | Port | Methods (simplified) | Adapter |
 |---|---|---|
 | `TrackRepository` | `observeAll(): Flow<List<Track>>`, `all()`, `insert(track)`, `findByHash(hash): Track?` | `RoomTrackRepository` (`:core:data`) |
-| `TrackFileStore` | `stage(id, ext, input): Staged` (streams to `.part`, returns size and SHA-256), `commit(staged)` (atomic rename), `discard(staged)`, `stat(fileName): FileStat?` (exists, size), `pathOf(fileName)`, `cleanUp(keep: Set<String>)` | `FileTrackStore` (`:core:data`, `java.io` only) |
+| `TrackFileStore` | `stage(source, fileName): StageResult` (opens the source, streams it to `.part`, returns size and SHA-256; changed in T3 so no `InputStream` appears in the domain), `commit(staged)` (atomic rename), `discard(staged)`, `stat(fileName): FileStat?` (exists, size), `pathOf(fileName)`, `cleanUp(keep: Set<String>)` | `FileTrackStore` (`:core:data`, `java.io` only) |
 | `SourceFiles` | `describe(source): SourceInfo` (display name, size if known), `open(source): InputStream` | `SafSourceFiles` (`:core:data`, `ContentResolver`) |
 | `StorageSpace` | `canFit(bytes): Boolean?` (`null` means unknown) | `AndroidStorageSpace` (`StorageManager.getAllocatableBytes`) |
 | `AudioProbe` | `probe(path): ProbeResult`, which is `Audio(durationMs)`, `Unsupported` or `Damaged` | `Media3AudioProbe` (`:core:playback`) |
