@@ -28,6 +28,7 @@ Every feature lives in `specs/NNN-feature-name/` and goes through four stages:
   - all five checks green: `build`, `test`, `lint`, `guardrails` and `labels`;
   - the spec signed off, and the user's approval for the merge.
 - GitHub tasks (`gh pr create`, labels) run in the dev container: `docker compose run --rm dev gh …`. After adding a spec folder, run `docker compose run --rm dev scripts/sync-labels.sh` to create its `spec:NNN` label.
+- `area:*` labels are set automatically from `.github/labeler.yml`. **When you add a module or a top-level folder, give it an area:** add it to `.github/labeler.yml` and `.github/labels.yml`, then run `sync-labels.sh`. `scripts/verify-areas.sh` (in `guardrails`) fails until you do.
 
 ## Definition of green
 A change is done only when all three pass:
@@ -83,6 +84,7 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 - Android API levels now have minor versions. Compose needs `compileSdk` **37.1 or later**, configured as `release(37) { minorApiLevel = 2 }` in the convention plugin.
 - Gradle file watching fails under Rosetta, so the image turns it off. Incremental KSP is off too (`ksp.incremental=false`), because it broke on classpath snapshot changes.
 - The `android` CLI in command-line tools 24 collects usage data by default. Always pass `--no-metrics`.
+- **Gradle never downloads a JDK** (`org.gradle.java.installations.auto-download=false`). Android Studio's *daemon JVM criteria* writes `gradle/gradle-daemon-jvm.properties`. That once made Docker builds quietly run on a downloaded JDK 25. The file is ignored by git, and `verify-guardrails.sh` refuses to run while it exists. Set Studio's Gradle JDK to a JDK 21 instead.
 - **After moving or renaming packages, delete the modules' `build/` folders** (`rm -rf app/build core/*/build feature/*/build`). Otherwise Hilt's generated sources keep the old package and `hiltJavaCompile` fails with "Could not find class file for …".
 - Shell scripts must run on macOS's bash 3.2 as well as Linux: no associative arrays, and no `grep -q` at the end of a pipe under `pipefail` (it causes SIGPIPE, exit 141).
 - Docker Desktop on macOS can't pass USB devices to containers. `adb` in the dev container reaches a phone only over Wi-Fi.

@@ -79,7 +79,7 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - ADR-0005 records the one write permission and why it's safe. ADR-0003 records `actions/labeler` v7.0.0 (`bf12e9b0…`), and the `koalaman/shellcheck:v0.11.0` image used since T1, which is pinned by tag only.
   - The real run is proved in T6.
 
-- [ ] **T5: Docs.**
+- [x] **T5: Docs.**
   - README, PR section: the area group, how it's applied automatically, and that it isn't required.
   - README token list corrected:
     - Contents: read and write;
@@ -91,6 +91,13 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - `specs/README.md`: update spec 008's status.
 
   *Done when:* green, and the docs read correctly. *(AC-5, AC-6)*
+  *Result (2026-12-10):* green.
+  - **README:**
+    - The token section is now a permissions table: Contents and Actions are read and write, and Administration is off except for rare settings changes. It also says to answer **n** to "Authenticate Git", as you did.
+    - The PR section has an **Area labels** table: what they mean, that they're automatic and not required, where the mapping lives, the completeness check, and why there's no `api` or `network` label.
+    - The checks table mentions the non-required `areas` workflow.
+  - **`CLAUDE.md`:** a rule to give every new module or top-level folder an area, and a gotcha about the JDK and daemon JVM criteria.
+  - **`specs/README.md`:** spec 008's status updated.
 
 - [ ] **T6: Open the PR and prove the labels.** ⏸
   1. Open the PR from `feature/008-area-labels` into `main` with the template. Add `spec:008`, `type:build` and `edition:shared`.
