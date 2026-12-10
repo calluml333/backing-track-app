@@ -50,7 +50,7 @@ Rules:
   *Done when:* green. *(AC-6 partial)*
   *Result (2026-12-10):* green. `Edition.kt` added to `:core:domain`. `verifyPureKotlin` still passes, and it was up to date because the module's dependencies didn't change. Times: `build` 43 s, `test` 25 s, `lint` 50 s.
 
-- [ ] **T4: Flavors in the convention plugin.**
+- [x] **T4: Flavors in the convention plugin.**
   Add `build-logic/.../Editions.kt` with `configureEditions()`, and call it from `AndroidApplicationConventionPlugin`. It sets:
   - the dimension `edition` and the flavors `lite` and `pro`;
   - `applicationIdSuffix` `.lite` or `.pro` per flavor;
@@ -58,6 +58,21 @@ Rules:
 
   `:app` keeps `applicationId = "com.jetoh.trackdeck"`.
   *Done when:* green. `build` produces `app/build/outputs/apk/lite/debug/app-lite-debug.apk` and `app/build/outputs/apk/pro/debug/app-pro-debug.apk`. `aapt2 dump badging` shows the package names `com.jetoh.trackdeck.lite.debug` and `com.jetoh.trackdeck.pro.debug`. `lint` must still pass at this point, so this task also changes `docker-compose.yml` to run `:app:lintLiteDebug :app:lintProDebug` instead of `:app:lintDebug`. **Record** the cold, warm and no-change `build` times in the Result line, and stop if the warm build takes more than about 60 s. *(AC-3, AC-4, AC-8, AC-9 partial)*
+  *Result (2026-12-10):* green.
+  - **APKs:** `build` produces `app-lite-debug.apk` and `app-pro-debug.apk`. `aapt2` shows `com.jetoh.trackdeck.lite.debug` and `com.jetoh.trackdeck.pro.debug`.
+  - **Edition values:** the generated `BuildConfig.EDITION` is `Edition.LITE` and `Edition.PRO` respectively.
+  - **No-INTERNET check:** it ran on all four variants (`verify{Lite,Pro}{Debug,Release}NoInternetPermission`).
+  - **Labels:** both still show "TrackDeck (debug)" until T5, as expected.
+  - **Build times** (spec 000's figures in brackets):
+
+    | Build | Time |
+    |---|---|
+    | With `app/build` deleted | 102 s |
+    | **Warm**, one `:app` source file changed | **43 s** (33 s) |
+    | No change | 21 s (19 s) |
+
+    The warm build is well under the 60 s threshold.
+  - `test` took 30 s and `lint` 63 s, with lint now running `:app:lintLiteDebug` and `:app:lintProDebug`.
 
 - [ ] **T5: Per-edition resources and launcher icons.**
   - Add `app/src/lite/res/values/` and `app/src/pro/res/values/` (`app_name`, `edition_name`, `edition_accent`).

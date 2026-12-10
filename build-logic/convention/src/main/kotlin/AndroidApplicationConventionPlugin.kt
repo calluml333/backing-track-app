@@ -3,7 +3,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** `jetoh.android.application`: the :app module. Android + Compose + quality checks. */
+/** `jetoh.android.application`: the :app module. Android + Compose + Lite/Pro editions + quality checks. */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
@@ -14,6 +14,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 configureCompose(this)
                 defaultConfig.targetSdk = libs.intVersionOf("android-targetSdk")
                 buildTypes.getByName("debug").applicationIdSuffix = ".debug"
+                configureEditions()
                 configureAndroidLint(this)
             }
             registerVerifyNoInternetPermission()

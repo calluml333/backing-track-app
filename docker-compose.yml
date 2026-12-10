@@ -1,6 +1,6 @@
 # Build, test and lint the app in a pinned container. See README.md and docs/adr/0002-docker-build-amd64.md.
 #   docker compose run --rm shell        # interactive shell in the build image
-#   docker compose run --rm build        # debug APK -> app/build/outputs/apk/debug/app-debug.apk
+#   docker compose run --rm build        # both debug APKs -> app/build/outputs/apk/{lite,pro}/debug/app-{lite,pro}-debug.apk
 #   docker compose run --rm test         # unit tests, all modules
 #   docker compose run --rm lint         # ktlint + detekt + Android Lint
 
@@ -26,7 +26,7 @@ services:
 
   lint:
     <<: *android
-    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintDebug", "verifyArchitecture", "--console=plain"]
+    command: ["./gradlew", "ktlintCheck", ":build-logic:convention:ktlintCheck", "detekt", ":app:lintLiteDebug", ":app:lintProDebug", "verifyArchitecture", "--console=plain"]
 
   shell:
     <<: *android
