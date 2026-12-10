@@ -1,6 +1,6 @@
 # 001 – Tasks: TrackDeck Editions
 
-Status: Draft
+Status: Approved (2026-12-10). In progress.
 Plan: [plan.md](plan.md) (approved 2026-12-10)
 
 Rules:
@@ -13,7 +13,7 @@ Rules:
 
 ## Phase 1: Rename (no behaviour change)
 
-- [ ] **T1: Rename packages and namespaces.**
+- [x] **T1: Rename packages and namespaces.**
   - `git mv` every Kotlin source and test from `com/onbeat/backingtracks/...` to `com/onbeat/trackdeck/...`, in all seven modules.
   - Update `package` and `import` lines.
   - Set each module's `namespace` to `com.onbeat.trackdeck.<module>`, and `:app`'s to `com.onbeat.trackdeck`.
@@ -21,6 +21,7 @@ Rules:
 
   *Tests:* the existing `DurationFormattingTest` (moved) still passes.
   *Done when:* green. *(AC-2 partial)*
+  *Result (2026-12-10):* green. All 9 `DurationFormattingTest` cases pass under `com.onbeat.trackdeck.core.domain`. Times: `build` 34 s, `test` 46 s, `lint` 87 s. **Gotcha:** the first `build` failed in `hiltJavaCompileDebug` with "Could not find class file for 'com.onbeat.backingtracks.BackingTracksApp'". Hilt's generated sources in `app/build` still had the old package, and non-incremental KSP didn't clear them. Deleting the modules' `build/` folders fixed it. After any package rename, delete those folders first.
 
 - [ ] **T2: Rename classes, resources and Gradle names.**
   - `BackingTracksApp` becomes `TrackDeckApp`, `BackingTracksTheme` becomes `TrackDeckTheme`, and `Theme.BackingTracks` becomes `Theme.TrackDeck`. The manifest changes to match.

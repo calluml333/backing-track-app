@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.onbeat.backingtracks.feature.library"
+    namespace = "com.onbeat.trackdeck.feature.library"
 }

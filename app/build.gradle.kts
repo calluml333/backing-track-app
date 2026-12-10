@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "com.onbeat.backingtracks"
+    namespace = "com.onbeat.trackdeck"
 
     defaultConfig {
-        applicationId = "com.onbeat.backingtracks"
+        applicationId = "com.onbeat.trackdeck"
         versionCode = 1
         versionName = "0.0.1"
     }

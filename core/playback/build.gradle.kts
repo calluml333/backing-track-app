@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.onbeat.backingtracks.core.playback"
+    namespace = "com.onbeat.trackdeck.core.playback"
 }
 
 dependencies {
