@@ -47,7 +47,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green. *(AC-10, AC-11, AC-12)*
   *Result:* done, 21 new tests. The `Clock` port is Kotlin's own `kotlin.time.Clock` interface, so no wrapper. Added `privateExtensionFor` and `privateFileName` here, since they're name rules: a lower-case extension of up to 10 ASCII letters or digits, otherwise `audio`. Sort order compares by code point after locale-independent lower-casing, so an accented first letter ("Été") sorts after "z", the same on every device. A smarter, accent-aware order can come with spec 003 if it matters in practice.
 
-- [ ] **T3: Import use case.**
+- [x] **T3: Import use case.**
   - Ports: `TrackRepository`, `TrackFileStore`, `SourceFiles`, `StorageSpace` and `AudioProbe`, each with a fake in `src/test` that can be told to fail at any step.
   - `ImportTracks`, following the plan's steps: one file at a time, emitting `ImportState`, with cancel, held duplicates, and the duplicate decision.
   - The `ImportController` interface.
@@ -63,6 +63,12 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - a "crash" at each step leaves no inserted track without a committed file (AC-6).
 
   *Done when:* green. *(AC-2 to AC-4c, AC-6, AC-7, AC-12, AC-12a)*
+  *Result:* done, 26 tests. **Plan change:** `TrackFileStore.stage` takes the `SourceRef` and opens the source itself, rather than the domain passing an `InputStream`, so no `java.io` type appears in the domain's ports. `FileTrackStore` (T5) gets a source-opening function instead. Other details:
+  - duplicates within a batch need no special case: each file is inserted as soon as it's checked, so a later identical file finds it with `findByHash`;
+  - a cancel during the copy is honoured when the copy returns, as planned;
+  - if Cancel leaves files unprocessed, the held duplicates are skipped without asking;
+  - an unexpected exception from an adapter fails only that file, as "couldn't read the file";
+  - a failed insert after the commit leaves an orphan file, which startup cleanup (T4) removes; a test proves it.
 
 - [ ] **T4: Startup cleanup and health check.**
   - `CleanUpTrackFiles`, keeping only the file names the library refers to.
