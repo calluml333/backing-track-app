@@ -191,6 +191,11 @@ Exact versions and the reasons for them are in [ADR-0003](adr/0003-version-pinni
 
 **Theme:** the Material 3 always-dark theme lives in `:app` until a second module needs it. At that point a spec adds `:core:designsystem`.
 
+**Colour roles (decided 2026-12-10):**
+- Edition accent: amber `#FFB300` for Lite and violet `#A78BFA` for Pro.
+- **Green means playing and red means stopped**, in both editions. Nothing else uses them, so status is never confused with branding.
+- The track tile palette (LIB-5) must stay clearly distinct from the status green and red. Spec 003 defines that palette.
+
 > **Alternative considered:** Flutter or React Native for cross-platform from day one. We rejected them for v1 because low-latency, interruption-proof audio is the core risk, and native Media3 or AVAudioEngine gives the most control. KMP keeps a shared-logic path open.
 
 ### 6.2 Docker usage

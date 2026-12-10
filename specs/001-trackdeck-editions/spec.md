@@ -29,7 +29,7 @@ No features are added. Both editions still show the placeholder screen. The poin
   |---|---|---|---|
   | Lite | `com.onbeat.trackdeck.lite` | `com.onbeat.trackdeck.lite.debug` | TrackDeck Lite |
   | Pro | `com.onbeat.trackdeck.pro` | `com.onbeat.trackdeck.pro.debug` | TrackDeck Pro |
-- **AC-5** Each edition has a **visually distinct launcher icon**. Both stay placeholders, for example the same play glyph in a different accent colour per edition.
+- **AC-5** Each edition has a **visually distinct launcher icon**. Both stay placeholders, for example the same play glyph in each edition's accent colour: amber `#FFB300` for Lite, violet `#A78BFA` for Pro.
 - **AC-6** Code can tell which edition it's in at build time, through a typed constant such as `Edition.LITE` or `Edition.PRO`. There is no runtime switch, setting or licence check that could change the edition.
 - **AC-7** Pro-only code has a defined home: `src/pro/` source sets, and Pro-only modules that only `pro` depends on. A build check fails if the Lite APK contains any class from a Pro-only package (`com.onbeat.trackdeck.pro.*`). This spec proves the check with a placeholder Pro-only class.
 
@@ -61,4 +61,4 @@ No features are added. Both editions still show the placeholder screen. The poin
 ## Open questions
 1. ~~**Pro's application ID**~~ **Resolved 2026-12-10:** `com.onbeat.trackdeck.pro`, matching `com.onbeat.trackdeck.lite`.
 2. ~~**Build both by default?**~~ **Resolved 2026-12-10:** yes. `docker compose run --rm build` always builds both editions.
-3. **Accent colours.** Lite keeps amber. Pro will be **green**; the exact shade is still to be chosen.
+3. ~~**Accent colours**~~ **Resolved 2026-12-10:** Lite keeps amber `#FFB300`. Pro uses violet `#A78BFA`. Green and red are kept for playback status (playing and stopped) in both editions, so neither edition uses them as its accent.
