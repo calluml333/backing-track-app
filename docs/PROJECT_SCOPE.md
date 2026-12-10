@@ -1,21 +1,22 @@
-# TrackPal (by OnBeat): Project Scope
+# TrackDeck (by OnBeat): Project Scope
 
-> Status: Draft v0.3 · 2026-12-10 (product named TrackPal; Lite and Pro editions)
+> Status: Draft v0.3 · 2026-12-10 (product named TrackDeck; Lite and Pro editions)
+> Name check (2026-12-10): "TrackPal" was dropped because "TrackPal Lite" is already on the App Store. No "TrackDeck" app was found on Google Play or the App Store.
 > This is the top-level scope document (the "constitution") for the project. Every feature spec in `/specs` must trace back to a requirement here. If a spec needs something that isn't in here, change this document first.
 
 ---
 
 ## 1. Vision
 
-**TrackPal**, made by **OnBeat**, is a simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
+**TrackDeck**, made by **OnBeat**, is a simple, reliable Android app (iOS later) that lets performing musicians **load backing tracks, arrange them into sets, and trigger them on stage**. The app has one job, and it must not fail during a show.
 
 ### Editions
-TrackPal comes in two editions, published as **two separate apps** from one codebase:
+TrackDeck comes in two editions, published as **two separate apps** from one codebase:
 
 | Edition | Price | What it is |
 |---|---|---|
-| **TrackPal Lite** | Free | The core loop: import tracks, organise them into sets on a grid, and play them reliably on stage. Everything in §3.1. |
-| **TrackPal Pro** | Paid (one-off, on the Play Store) | Everything in Lite, plus the advanced live features in §3.2. |
+| **TrackDeck Lite** | Free | The core loop: import tracks, organise them into sets on a grid, and play them reliably on stage. Everything in §3.1. |
+| **TrackDeck Pro** | Paid (one-off, on the Play Store) | Everything in Lite, plus the advanced live features in §3.2. |
 
 There are no in-app purchases and no licence checks: an edition is simply a different app, so both stay fully offline (NFR-8). **Lite comes first.** Pro work starts after Lite v1 ships.
 
@@ -44,8 +45,8 @@ There are no in-app purchases and no licence checks: an edition is simply a diff
 
 ## 3. Scope
 
-### 3.1 TrackPal Lite v1 (in scope now)
-Everything in this section ships in **TrackPal Lite** and is also part of **TrackPal Pro**.
+### 3.1 TrackDeck Lite v1 (in scope now)
+Everything in this section ships in **TrackDeck Lite** and is also part of **TrackDeck Pro**.
 
 
 **Library**
@@ -93,7 +94,7 @@ Everything in this section ships in **TrackPal Lite** and is also part of **Trac
 **Settings**
 - **SETT-1** Keep screen awake, stop protection, and the behaviour when an output device disconnects.
 
-### 3.2 TrackPal Pro (planned: design for it, don't build it yet)
+### 3.2 TrackDeck Pro (planned: design for it, don't build it yet)
 These features are **Pro only**. They are not built until Lite v1 has shipped, but Lite's architecture must not make them hard to add:
 - **Channel routing / split output**: click to the left channel for in-ears and track to the right for front-of-house, or multi-channel USB interfaces. *(The headline Pro feature.)*
 - Click track / metronome generation, and per-track BPM and count-in.
@@ -225,7 +226,7 @@ README.md        build, test, lint and install
 - Each flavor has its own **application ID**, app name and launcher icon, so the two install side by side and publish as separate Play Store listings.
 - Shared code lives in the existing modules. Pro-only features go in `src/pro/` source sets, or in Pro-only modules that only the `pro` flavor depends on. **Lite never contains Pro code.**
 - There is no runtime switch between editions: the edition is fixed at build time.
-- Details are in spec `001-trackpal-editions`.
+- Details are in spec `001-trackdeck-editions`.
 
 ---
 
@@ -251,14 +252,14 @@ See `specs/README.md` for the templates.
 | # | Milestone | Specs | Exit criteria |
 |---|---|---|---|
 | M0 | **Foundation** | `000-project-setup` | Multi-module Gradle project, Docker build, test, and lint all green, CLAUDE.md written, empty app runs on a device. |
-| M0.5 | **TrackPal editions** | `001-trackpal-editions` | Renamed to TrackPal; `lite` and `pro` flavors build, test and lint green; both install side by side. |
+| M0.5 | **TrackDeck editions** | `001-trackdeck-editions` | Renamed to TrackDeck; `lite` and `pro` flavors build, test and lint green; both install side by side. |
 | M1 | **Library** | `002-track-import`, `003-track-metadata` | LIB-1 to LIB-7 |
 | M2 | **Playback engine** | `004-playback-service` | PLAY-2 to PLAY-5 and LIVE-1 to LIVE-5 on a single track, plus a latency measurement for NFR-1. |
 | M3 | **Sets & Grid** | `005-sets`, `006-grid-ordering` | SET-1 to SET-8, PLAY-1, PLAY-7, PLAY-8 |
 | M4 | **Stage-ready polish** | `007-stage-mode-settings` | PLAY-6, SETT-1, NFR-5, NFR-7, and a 2-hour soak test (NFR-2). |
-| M5 | **TrackPal Lite v1 release** | — | Internal testing track on Play Console, and use at a real rehearsal. |
+| M5 | **TrackDeck Lite v1 release** | — | Internal testing track on Play Console, and use at a real rehearsal. |
 
-**TrackPal Pro** milestones get planned after M5. The first is likely export and import (so users can move from Lite) followed by channel routing.
+**TrackDeck Pro** milestones get planned after M5. The first is likely export and import (so users can move from Lite) followed by channel routing.
 
 The playback engine (M2) comes before the grid on purpose: it is the riskiest part, so we prove it early.
 
@@ -271,7 +272,7 @@ The playback engine (M2) comes before the grid on purpose: it is the riskiest pa
 3. **Tap behaviour:** should tapping a tile *load* the track (recommended, safer) or *play* it straight away?
 4. **Library vs set view:** is the grid always showing a set, with the library as a separate picker screen, or can you play straight from the library grid?
 5. **Device targets:** phone, tablet, or both? Which device will you test on?
-6. ~~**Distribution**~~ **Resolved 2026-12-10:** the Play Store, as two separate apps: TrackPal Lite (free) and TrackPal Pro (paid).
+6. ~~**Distribution**~~ **Resolved 2026-12-10:** the Play Store, as two separate apps: TrackDeck Lite (free) and TrackDeck Pro (paid).
 7. ~~**Trim and lyrics**~~ **Resolved 2026-12-10:** both are Pro features (§3.2).
 8. **Moving from Lite to Pro:** because the editions are separate apps, Pro can't see Lite's data. Should Lite v1 include *export* (a zip of tracks and sets) so users can move to Pro, or can it wait until just before Pro launches? Recommendation: add it to Lite before Pro ships, not in Lite v1.
 
@@ -281,7 +282,7 @@ The playback engine (M2) comes before the grid on purpose: it is the riskiest pa
 
 Use this prompt to start each new feature with an AI coding assistant:
 
-> You are working on TrackPal (by OnBeat), an Android app with Lite and Pro editions. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
+> You are working on TrackDeck (by OnBeat), an Android app with Lite and Pro editions. Read `docs/PROJECT_SCOPE.md` and `CLAUDE.md` first; they are the source of truth.
 > We follow a spec-driven workflow: **Specify → Plan → Tasks → Implement**, and you stop for my approval after each stage.
 >
 > Feature: **`<NNN-feature-name>`**, which covers requirements **`<IDs from §3>`**.
