@@ -173,7 +173,7 @@ Rules:
   - `.dockerignore` already sends only `docker/` to the build, so `.github/` and `.devcontainer/` can't affect the image cache. No change was needed.
   - **Known gap, carried over from spec 000:** `git` comes from Ubuntu's apt (`1:2.43.0-1ubuntu7.5`). Its version is fixed by the base-image digest, but it isn't pinned on the `apt-get install` line. Pinning an apt version breaks the build when Ubuntu replaces that version in `noble-updates`. Recorded in ADR-0003 in T12.
 
-- [ ] **T10: Labels and PR template.**
+- [x] **T10: Labels and PR template.**
   - Add `.github/labels.yml`:
     - `spec:000` and `spec:001`;
     - `type:feature`, `type:fix`, `type:build` and `type:docs`;
@@ -186,6 +186,10 @@ Rules:
 
   *Tests:* `gh label list` shows every label. Running the script a second time changes nothing.
   *Done when:* green, and the labels exist on GitHub. *(AC-16 partial, AC-17)*
+  *Result (2026-12-10):* green.
+  - **Labels on GitHub:** `scripts/sync-labels.sh` created 9 labels: `type:feature`, `type:fix`, `type:build`, `type:docs`, `edition:lite` (FFB300), `edition:pro` (A78BFA), `edition:shared`, `spec:000` and `spec:001`. A second run left `gh label list` byte-for-byte the same. GitHub's 10 default labels are left alone.
+  - **Small change from the plan:** the dev image has neither `yq` nor `python3`, so `labels.yml` uses a strict, simple layout that the script reads with `awk`. The script checks each colour is valid.
+  - **Sign-in:** `gh auth status` shows a **classic** OAuth token (scopes `repo`, `workflow`, `gist`, `read:org`), not the fine-grained one suggested. It works, but it reaches every repository on the account. Swapping it for a fine-grained token is recommended later.
 
 - [ ] **T11: CI workflow.**
   - Add `.github/workflows/pr-checks.yml`. It runs on `pull_request` into `main` (opened, synchronize, reopened, labeled, unlabeled, edited) and on `push` to `main`. It has five jobs, `build`, `test`, `lint`, `guardrails` and `labels`, on `ubuntu-24.04`, each with a 30-minute timeout.
