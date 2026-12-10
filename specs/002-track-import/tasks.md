@@ -36,7 +36,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green, and the guard rails pass. *(enables everything)*
   *Result:* done. Instead of applying the Room plugin in `core/data/build.gradle.kts`, there's a `jetoh.room` convention plugin (KSP, the Room plugin, `schemaDirectory`, runtime and compiler), so module build files keep only plugins, namespace and dependencies (CLAUDE.md). Unit-test and device-test setup moved into `UnitTests.kt`, shared by every module. Lifecycle and `hiltViewModel` come with `jetoh.android.feature`. Versions unchanged since the plan; recorded in ADR-0003.
 
-- [ ] **T2: Domain model and rules.**
+- [x] **T2: Domain model and rules.**
   In `com.jetoh.trackdeck.core.domain.library`:
   - `TrackId`, `TileColour { DEFAULT }`, `Track` (all the spec's fields, including `sizeBytes` and `contentHash`), `TrackHealth` and `ImportFailureReason`;
   - `titleFromFileName`;
@@ -45,6 +45,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
   *Tests:* titles for `Mr Brightside (backing).mp3`, `song.final.wav`, `noext`, `.wav`, emoji and accented names, and a 300-character name. Sort order: case, ties, and accented first letters sorting stably.
   *Done when:* green. *(AC-10, AC-11, AC-12)*
+  *Result:* done, 21 new tests. The `Clock` port is Kotlin's own `kotlin.time.Clock` interface, so no wrapper. Added `privateExtensionFor` and `privateFileName` here, since they're name rules: a lower-case extension of up to 10 ASCII letters or digits, otherwise `audio`. Sort order compares by code point after locale-independent lower-casing, so an accented first letter ("Été") sorts after "z", the same on every device. A smarter, accent-aware order can come with spec 003 if it matters in practice.
 
 - [ ] **T3: Import use case.**
   - Ports: `TrackRepository`, `TrackFileStore`, `SourceFiles`, `StorageSpace` and `AudioProbe`, each with a fake in `src/test` that can be told to fail at any step.
