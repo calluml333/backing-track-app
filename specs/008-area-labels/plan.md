@@ -1,6 +1,6 @@
 # 008 – Area labels: plan
 
-Status: Draft
+Status: Approved (2026-12-10). The Amendment A section is a draft.
 Spec: [spec.md](spec.md), approved 2026-12-10 (Q1 automatic, Q2 not required, Q3 granularity as drafted)
 
 ## Approach
@@ -70,6 +70,18 @@ jobs:
 | AC-4 Completeness | `verify-areas.sh` passes on the branch. The negative guard rail (a temporary `UNMAPPED_PROBE` file at the root) makes it fail. Both run in `guardrails` in CI. |
 | AC-5, AC-6 Docs | Review. The token list matches what was proved on 2026-12-10: reads worked with Commit statuses read access. The PR's label changes and its merge will prove Pull requests, Issues and Contents write access. |
 
+## Amendment A: JDK guard rail (AC-7 to AC-9)
+
+| File | Change |
+|---|---|
+| `gradle.properties` | Add `org.gradle.java.installations.auto-download=false`, with a comment pointing to ADR-0003. Tested on 2026-12-10: with a `toolchainVersion=25` override present, `./gradlew help` fails with "Toolchain auto-provisioning is not enabled", and nothing is downloaded. |
+| `.gitignore` | Add `gradle/gradle-daemon-jvm.properties`, with a comment saying Studio writes it. |
+| `scripts/verify-guardrails.sh` | Positive check: no override file, and `./gradlew -q --version` shows `Daemon JVM: /opt/java/openjdk`. Negative check: write a temporary override, expect `build` to fail and `~/.gradle/jdks` to stay absent, then remove the override. The script's existing restore step removes it even on failure. |
+| `README.md` | Android Studio section: set *Gradle JDK* to JDK 21, and decline daemon JVM criteria. |
+| ADR-0003 | Policy: Gradle never provisions JDKs; the JDK comes only from the pinned image (ADR-0002), or from your Studio setting on the Mac. |
+
+**Testing:** the guard-rail checks above run locally and in CI (`guardrails`).
+
 ## Risks
 
 | Risk | Mitigation |
@@ -77,4 +89,5 @@ jobs:
 | A glob in `labeler.yml` uses syntax that bash matching doesn't treat the same way as the labeler's minimatch. | Only plain `dir/**`, `*.ext` and exact names are used. `verify-areas.sh` rejects any glob containing `{`, `[`, `!` or `?`, so the two can't quietly disagree. |
 | First write permission in CI. | Scoped to one job with no checkout and no code from the PR, plus an action pinned by SHA. `permissions: {}` at the top level. Recorded in ADR-0005. |
 | The labeler fails without anyone noticing. | Its check shows red on the PR. And AC-2's test proves it works on this PR. |
+| The auto-download setting breaks someone's Studio sync. | Intended. The message names the cause, and the README says how to set the Gradle JDK. |
 | Labels drift from the folders when modules are added. | AC-4 fails the required `guardrails` check, and `CLAUDE.md` says to add the area. |
