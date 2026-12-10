@@ -304,10 +304,18 @@ Rules:
   - **Noticed:** `docker/build-push-action` also uploads a small build-record artifact (`*.dockerbuild`, about 40 KB) per job. It's harmless, so I left it.
   - **Tracking:** the app tracks the PR but couldn't read its checks ("Could not fetch PR state"), so they were read with `gh` in the dev container.
 
-- [ ] **T15: Protect `main`. ⏸**
+- [x] **T15: Protect `main`.**
   I show you the exact `gh api` ruleset command: require a PR, require the five checks, require the branch to be up to date, and block force-pushes and deletion. **I run it only after you approve.**
   *Tests:* `gh api` shows the ruleset, and the PR page shows merging as blocked whenever a check isn't green.
   *Done when:* the ruleset is active. *(AC-18)*
+  *Result (2026-12-10):* ruleset "Protect main" (id 29204924) is active. You approved it in chat.
+  - **Read back with `gh api`:**
+    - It applies to `~DEFAULT_BRANCH`, with no bypass actors.
+    - Its rules are `deletion`, `non_fast_forward`, `pull_request` (0 approvals) and `required_status_checks`.
+    - The required checks are `build`, `test`, `lint`, `guardrails` and `labels`, and the branch must be up to date with `main`.
+    - `rules/branches/main` lists the same four rules.
+  - **Blocking proved:** PR #1 showed `BLOCKED` while `test` was red on `9089cfc`.
+  - **Found on the way:** that `test` failure was Maven Central answering `429 Too Many Requests` for JUnit and Kotest. Only the `build` job saves the Gradle cache, and `assembleDebug` never resolves test or lint dependencies, so `test`, `lint` and `guardrails` download them on every run. This is a gap in the T11 cache design, and needs a fix before T16.
 
 - [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
   - Clone the branch into the scratchpad.
