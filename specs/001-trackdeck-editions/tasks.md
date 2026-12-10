@@ -359,6 +359,19 @@ Rules:
   - Push, wait for green checks, and **merge the PR only with your approval**.
 
   *Done when:* every AC is met, you sign off, and the PR is merged.
+  *Progress (2026-12-10):*
+  - **Fresh clone:** `8e5b4ce` cloned into the scratchpad, with new, empty Gradle and SDK volumes, so the run was truly cold.
+
+    | Step | Result | Time |
+    |---|---|---|
+    | `build` | passed | 5 min 59 s |
+    | `test` | passed | 52 s |
+    | `lint` | passed | 2 min 5 s |
+    | `verify-guardrails.sh` | ALL PASSED | 5 min 6 s |
+
+    The clone's temporary volumes were removed afterwards.
+  - **Acceptance checklist:** filled in below. AC-19 has one exception for you to accept.
+  - **Still to do, after you sign off:** set ADR-0004 and ADR-0005 to Accepted and the spec to Implemented, wait for green checks, and merge with your approval.
 
 ---
 
@@ -366,23 +379,23 @@ Rules:
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Names | T2, T5, T6, T13 | |
-| AC-2 Packages | T1, T1a, T2, T8 | |
-| AC-3 Flavor defined once | T4, T8 | |
-| AC-4 Application IDs | T4, T5, T8 | |
-| AC-5 Distinct icons | T5, T13 | |
-| AC-6 Edition constant | T3, T4, T6 | |
-| AC-7 Pro leak check | T7, T8 | |
-| AC-8 Both APKs | T4, T8 | |
-| AC-9 Lint and INTERNET on all variants | T4, T8 | |
-| AC-10 Verification script | T8 | |
-| AC-11 Side by side on the tablet | T13 | |
-| AC-12 Docs | T12 | |
-| AC-13 CI runs the green bar | T11, T14 | |
-| AC-14 Guard rails in CI | T11, T14 | |
-| AC-15 APKs and reports as artifacts | T11, T14 | |
-| AC-16 Labels check | T10, T11, T14 | |
-| AC-17 PR template | T10, T14 | |
-| AC-18 `main` protected | T15 | |
-| AC-19 Dev container | T9 | |
-| AC-20 `dev` service and sign-in | T9, T12 | |
+| AC-1 Names | T2, T5, T6, T13 | ✅ Launcher shows "TrackDeck Lite (debug)" and "TrackDeck Pro (debug)"; screens show the edition name and "by Jetoh · v0.0.1" (T13). No "Backing Tracks" in the code (guard rail). |
+| AC-2 Packages | T1, T1a, T2, T8 | ✅ Everything is in `com.jetoh.trackdeck.*`. `backingtracks` appears only in spec 000/001 history, ADRs, the README's uninstall note and the guard-rail pattern itself. |
+| AC-3 Flavor defined once | T4, T8 | ✅ `productFlavors` appears only in `build-logic` (guard rail). |
+| AC-4 Application IDs | T4, T5, T8 | ✅ aapt2 shows `com.jetoh.trackdeck.lite.debug` and `com.jetoh.trackdeck.pro.debug` (guard rail, T13). |
+| AC-5 Distinct icons | T5, T13 | ✅ Amber and violet play icons, side by side in the launcher (`t13-device.png`). |
+| AC-6 Edition constant | T3, T4, T6 | ✅ `BuildConfig.EDITION` of type `Edition`; no runtime switch. |
+| AC-7 Pro leak check | T7, T8 | ✅ `verifyNoProCodeInLite` fails when a Pro class leaks into Lite (guard rail, locally and in CI). |
+| AC-8 Both APKs | T4, T8 | ✅ `build` produces both, from a fresh clone too (T16). |
+| AC-9 Lint and INTERNET on all variants | T4, T8 | ✅ `lintLiteDebug` and `lintProDebug` run; four NoInternet reports, all passing (guard rail). |
+| AC-10 Verification script | T8 | ✅ `verify-guardrails.sh`: ALL PASSED, from a fresh cold clone (T16) and on every PR. |
+| AC-11 Side by side on the tablet | T13 | ✅ Both installed and opened on the SM-X130 without crashing; you confirmed (T13). |
+| AC-12 Docs | T12 | ✅ `CLAUDE.md` (with an Editions section), README, ADR-0004 and ADR-0005 updated (T12, T12a, T16a). |
+| AC-13 CI runs the green bar | T11, T14 | ✅ `build`, `test` and `lint` run the same compose commands on PR #1 (T14, T15a). |
+| AC-14 Guard rails in CI | T11, T14 | ✅ The `guardrails` check runs the script on every PR. |
+| AC-15 APKs and reports as artifacts | T11, T14 | ✅ `debug-apks` on green runs; `test-reports` and `guardrails-logs` on failures (T14). |
+| AC-16 Labels check | T10, T11, T14 | ✅ Fails with no labels and with two `type:` labels, passes with exactly one per group, and re-runs on label changes (T14). |
+| AC-17 PR template | T10, T14 | ✅ PR #1 was opened with it. |
+| AC-18 `main` protected | T15 | ✅ "Protect main" ruleset active; PR #1 showed BLOCKED while a check was red (T15). |
+| AC-19 Dev container | T9 | ⚠️ Met, **with one exception for you to accept:** `gh` and platform-tools are pinned by version and SHA-256, but `git` comes from Ubuntu's apt without a pinned version (ADR-0003, known gap). The build image doesn't contain the dev tools. |
+| AC-20 `dev` service and sign-in | T9, T12 | ✅ `docker compose run --rm dev gh …` works; the `gh-config` and `adb-keys` volumes persist (T12a, T16a); the README covers sign-in and Wi-Fi `adb`. |
