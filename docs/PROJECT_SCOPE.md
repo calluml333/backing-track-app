@@ -144,9 +144,11 @@ Track
   fileName: String          // name in app-private storage
   originalName: String
   durationMs: Long
+  sizeBytes: Long           // size at import; the startup check compares against it (spec 002)
+  contentHash: String       // SHA-256 of the file; finds duplicates (spec 002)
   trimStartMs: Long = 0     // reserved for trim (Pro); 0 = no trim
   trimEndMs: Long? = null   // null = play to end
-  colour: TileColour (enum)
+  colour: TileColour (enum) // DEFAULT = the edition's deep shade (spec 002)
   note: String?
   importedAt: Instant
 
@@ -169,7 +171,7 @@ PlaybackState (in-memory, not persisted)
   activeTrackId?, cuedTrackId?, status: Idle|Ready|Playing|Paused|Ended, positionMs
 ```
 
-Room or a SQL database is the source of truth. Audio files live in `filesDir/tracks/`.
+Room is the source of truth (spec 002, ADR-0006). Audio files live in `filesDir/tracks/`, one private copy per track.
 
 ---
 

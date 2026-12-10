@@ -164,13 +164,14 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green, and the guard rails pass. *(AC-12a, AC-14 groundwork, AC-17)*
   *Result:* done, 3 contrast tests per edition. White on deep amber `#7A4A00` is about 7.5:1, and on deep violet `#4B2A9A` about 10:1. Hues are about 36° and 258°, within 30° of each accent and darker. `PlaceholderScreen` and its string are deleted. `TrackDeckApp.onCreate` starts `LibraryStartup` (cleanup, then the health check) on the app scope, so the first screen never waits. The use cases were already provided by `:core:data` (T7), so `:app` adds no Hilt module. The Lite and Pro previews of the library screen are in `app/…/ui/LibraryPreviews.kt`. The guard rails caught the phrase "backing tracks" in T8's empty-state text, because it matches the app's old name (001/AC-2); the text now says "tracks".
 
-- [ ] **T10: Docs.**
+- [x] **T10: Docs.**
   - README: how to import tracks; the **device test** command (`connected<Variant>AndroidTest` from the dev container over Wi-Fi); that CI doesn't run device tests; and regenerating fixtures.
   - `CLAUDE.md`: JUnit 5 in Android modules' unit tests; device tests run in each spec's device task; and the ports-and-adapters rule ("rules in the domain behind ports; adapters stay thin").
   - Scope §5: add `sizeBytes` and `contentHash` to `Track`.
   - `specs/README.md`: the status.
 
   *Done when:* green. *(supports all)*
+  *Result:* done. The README has *Device tests* (the Wi-Fi command, the report location, the two-`adb` note, regenerating fixtures) and *Using the app*. `CLAUDE.md` has the ports-and-adapters rule, local unit tests and device tests, Room migrations, and three new gotchas: `backgroundScope` and `advanceUntilIdle`, the old-name guard rail, and Media3's `@UnstableApi`. Scope §5 adds `sizeBytes` and `contentHash`. The device-test command was checked in the dev container without a device: Gradle finds `adb` in the SDK volume (also 37.0.3) and fails only with "No connected devices".
 
 - [ ] **T11: On the tablet.** ⏸
   1. **Device tests**, from the dev container over Wi-Fi: `:core:playback` and `:core:data` `connectedDebugAndroidTest`. Every fixture and DAO test passes.
