@@ -17,7 +17,7 @@ Pro features get their own specs after Lite v1 ships (scope §3.2).
 | # | Feature | Requirements | Status |
 |---|---|---|---|
 | 000 | project-setup | M0, Docker, NFR-4, NFR-8 | Implemented; M0 signed off and merged 2026-12-09 |
-| 001 | trackdeck-editions | Rename to TrackDeck; Lite/Pro flavors (§1 Editions, §6.4) | In progress (T1–T6 done); Amendment A (PR checks, dev container) approved; tasks T9–T16 drafted |
+| 001 | trackdeck-editions | Rename to TrackDeck; Lite/Pro flavors (§1 Editions, §6.4) | In progress (T1–T6 done); Amendment A (PR checks, dev container) approved; tasks T9–T16 approved |
 | 002 | track-import | LIB-1 to LIB-4, LIB-7 | Not started |
 | 003 | track-metadata | LIB-5, LIB-6 | Not started |
 | 004 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Not started |

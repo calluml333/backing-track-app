@@ -18,6 +18,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 configureAndroidLint(this)
             }
             registerVerifyNoInternetPermission()
+            registerVerifyNoProCodeInLite()
         }
     }
 }

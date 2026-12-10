@@ -1,6 +1,6 @@
 # 001 – Tasks: TrackDeck Editions
 
-Status: Approved (2026-12-10). In progress. **T9–T16 revised for Amendment A on 2026-12-10, waiting for approval.**
+Status: Approved (2026-12-10). In progress. T9–T16 were revised for Amendment A and approved on 2026-12-10.
 Plan: [plan.md](plan.md) (approved 2026-12-10, including Amendment A)
 
 Rules:
@@ -100,7 +100,7 @@ Rules:
   - `Edition.accent()` maps Lite to amber and Pro to violet.
   - **Times:** `build` 69 s, `test` 19 s, `lint` 50 s.
 
-- [ ] **T7: Pro-only code and the leak check.**
+- [x] **T7: Pro-only code and the leak check.**
   - Add `app/src/pro/kotlin/com/jetoh/trackdeck/pro/ProPlaceholder.kt`, an internal object with KDoc that explains the Pro-only package rule.
   - Add `VerifyNoProCodeTask` and `registerVerifyNoProCodeInLite()`. They read the classes from every scope through the Variant API, for each lite variant, and are wired into `verifyArchitecture` and `check`.
 
@@ -110,6 +110,12 @@ Rules:
 
   If the scoped-artifacts API misbehaves, use the plan's fallback (scan the lite APK's dex files) and record it in the Result line.
   *Done when:* green, and the manual leak test above behaves as described. *(AC-7)*
+  *Result (2026-12-10):* green.
+  - **API:** the scoped-artifacts call (`forScope(ALL).use().toGet(CLASSES, …)`) works under AGP 9.3.3, so the fallback wasn't needed.
+  - **Where it runs:** `verifyLiteDebugNoProCode` and `verifyLiteReleaseNoProCode` run under `lint` (through `verifyArchitecture`), and both report OK.
+  - **Leak test:** with `com.jetoh.trackdeck.pro.Leak` planted in `app/src/main`, `lint` failed on both Lite variants, naming the class and the fix. With it removed, `lint` passed again.
+  - **Cost:** the release variant's classes now get compiled during `lint`.
+  - **Times:** `build` 76 s, `test` 32 s, `lint` 80 s (was about 50–63 s).
 
 ## Phase 3: Guard rails
 
