@@ -44,10 +44,11 @@ Rules:
 
 ## Phase 2: Editions
 
-- [ ] **T3: `Edition` in the domain.**
+- [x] **T3: `Edition` in the domain.**
   Add `enum class Edition { LITE, PRO }` to `:core:domain`, with KDoc that cites AC-6.
   *Tests:* none of its own, since it has no behaviour (see the plan's test strategy). `verifyPureKotlin` still passes.
   *Done when:* green. *(AC-6 partial)*
+  *Result (2026-12-10):* green. `Edition.kt` added to `:core:domain`. `verifyPureKotlin` still passes, and it was up to date because the module's dependencies didn't change. Times: `build` 43 s, `test` 25 s, `lint` 50 s.
 
 - [ ] **T4: Flavors in the convention plugin.**
   Add `build-logic/.../Editions.kt` with `configureEditions()`, and call it from `AndroidApplicationConventionPlugin`. It sets:
