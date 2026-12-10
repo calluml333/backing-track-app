@@ -19,6 +19,8 @@ class RoomConventionPlugin : Plugin<Project> {
             dependencies {
                 add("implementation", libs.library("androidx-room-runtime"))
                 add("ksp", libs.library("androidx-room-compiler"))
+                // MigrationTestHelper: checks the real database against the exported schemas on a device.
+                add("androidTestImplementation", libs.library("androidx-room-testing"))
             }
         }
     }

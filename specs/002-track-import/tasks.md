@@ -116,7 +116,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - **`docker compose run --rm build` now also runs `assembleDebugAndroidTest`**, so CI compiles the device tests on every PR, even though it can't run them.
   - The Hilt `@Binds` for `AudioProbe` lives in `:core:playback` (`PlaybackModule`), next to its adapter.
 
-- [ ] **T7: Data adapters and sessions.**
+- [x] **T7: Data adapters and sessions.**
   - Room: `TrackEntity` and its mapping, `TrackDao`, `TrackDatabase` v1 with the schema exported and committed, and `RoomTrackRepository`.
   - `SafSourceFiles` and `AndroidStorageSpace`.
   - `ImportSession` (implements `ImportController`, waits for the startup cleanup, one batch at a time, on the app scope).
@@ -126,6 +126,14 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
   *Tests:* JVM tests for the entity mapping and for `ImportSession` with fakes (one batch at a time, waits for cleanup). The device tests compile here and run in T11.
   *Done when:* green, and `core/data/schemas/…/1.json` is committed. *(AC-16, AC-2)*
+  *Result:* done; 6 new JVM tests, and 4 device tests that run in T11. Changes from the plan:
+  - **Use cases are provided by `:core:data`'s Hilt module** (`DataModule`), not `:app`'s, next to the sessions that use them. `AudioProbe` comes from `:core:playback`'s binding when Hilt assembles the app.
+  - The plan's `LibraryHealthSession` is **`LibraryStartup`**: one start-up job, cleanup then the health check, which also serves as `LibraryHealthMonitor`. `ImportSession` waits for its cleanup, starting it if nothing has yet.
+  - Sorting happens in `RoomTrackRepository` with the domain's `sortedForLibrary`, so SQL and Kotlin can't disagree about order.
+  - A stored colour this version doesn't know reads as `DEFAULT`. `imported_at` is stored in milliseconds.
+  - The schema test uses `MigrationTestHelper` (`room-testing` 2.8.5, added by `jetoh.room`), which validates the real database against `1.json`.
+  - `:core:data` also uses `core-ktx` (`String.toUri`, which Android Lint asks for).
+  - `runCurrent()` needs an opt-in to `ExperimentalCoroutinesApi` in tests. `advanceUntilIdle()` ignores `backgroundScope`, where the sessions run.
 
 - [ ] **T8: Library screen.**
   - `LibraryViewModel` and `LibraryUiState`.
