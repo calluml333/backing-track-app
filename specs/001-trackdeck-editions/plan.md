@@ -1,7 +1,7 @@
 # 001 – Plan
 
-Status: Approved
-Spec: [001 – TrackDeck Editions](spec.md) (Approved 2026-12-10)
+Status: Approved (sections up to "ADRs raised"). The **Amendment A** section at the end is a draft, waiting for approval.
+Spec: [001 – TrackDeck Editions](spec.md) (Approved 2026-12-10; Amendment A approved 2026-12-10)
 
 ## Approach
 There are two independent pieces of work. They're done in this order, so a failure can always be pinned to one of them:
@@ -124,3 +124,77 @@ The existing domain tests (`DurationFormattingTest`) move package and must still
   - the permanent application IDs;
   - green and red reserved for playback status.
 - **ADR-0001** gets a short note that the app is now called TrackDeck. Its decision is unchanged.
+
+---
+
+## Amendment A: PR checks and dev container (AC-13 to AC-20)
+
+### Approach
+There are three pieces, done in this order. Each one is useful on its own:
+
+1. **Dev container first.** It gives us `gh`, which the later steps need to create labels and open PRs, without installing anything on the Mac.
+2. **Labels and PR template.** Defined in the repo, and created on GitHub with `gh` from the dev container.
+3. **The CI workflow.** It's proved on spec 001's own PR. Branch protection is switched on last, after the checks have passed at least once, so their names exist on GitHub, and only with your approval.
+
+### Decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Dockerfile stages | `docker/Dockerfile` becomes two named stages. `build` is today's image, unchanged. `dev` is `FROM build` plus the dev tools. | One file, so CI, local builds and the dev container can't drift apart. The build image stays lean (AC-19). |
+| `gh` in `dev` | Downloaded from the GitHub CLI's release page by exact version and checked against a pinned SHA-256, the same way as the command-line tools. The exact version is chosen in the task and recorded in ADR-0003. | Same pinning rules as everything else. No apt repository whose contents change over time. |
+| `adb` in `dev` | The `platform-tools` zip, also by exact version, URL and SHA-256, unpacked to `/opt/platform-tools` and put on the `PATH`. | The build image doesn't contain `adb`: it only keeps the licences from its platform-tools install. Pinning by URL avoids the `android` CLI choosing "latest". |
+| `git` | Already in the build image. No change. | |
+| Compose | Existing services get `build.target: build`. A new `dev` service uses `target: dev` and the image `jetoh/android-dev:local`, and mounts the same `gradle-cache` and `android-sdk` volumes plus a new `gh-config` volume at `/home/builder/.config/gh`. | `docker compose run --rm dev gh …` works without an editor (AC-20), and the sign-in survives rebuilds. |
+| `devcontainer.json` | Points at `docker-compose.yml` and the `dev` service (`"dockerComposeFile"`, `"service": "dev"`, `"workspaceFolder": "/workspace"`, `"remoteUser": "builder"`). It doesn't define its own image. | Compose stays the single definition, and the devcontainer tooling keeps the service running while an editor is attached. |
+| File ownership in CI | The `builder` user's UID/GID become build arguments taken from the environment: `USER_UID: ${HOST_UID:-1000}` in compose. CI sets `HOST_UID=$(id -u)`. | GitHub's runner user is UID 1001, not 1000. Without this, the container couldn't write to the checked-out repo. Docker Desktop on the Mac maps ownership itself, so the default 1000 still works there. |
+| Workflow shape | `.github/workflows/pr-checks.yml` runs on `pull_request` into `main` and on `push` to `main`. There are five jobs, `build`, `test`, `lint`, `guardrails` and `labels`, so they appear as five separately named checks. The first four run `docker compose run --rm <service>` (or the script) exactly as on the Mac. | The same commands as locally (AC-13, AC-14). Jobs run in parallel, so a lint failure isn't hidden behind a slow build. |
+| Runner | `ubuntu-24.04`, named exactly rather than `ubuntu-latest`. | Same pinning spirit. It's x86, so there's no Rosetta. |
+| Image cache | Each job builds the `build` stage with Docker Buildx and the GitHub Actions cache (`cache-from`/`cache-to: type=gha`) and loads it locally. Compose then finds the image and doesn't rebuild it. | After the first run, the image comes from cache in seconds. |
+| Gradle and SDK cache | A CI-only override file, `docker-compose.ci.yml`, replaces the two named volumes with folders on the runner (`$RUNNER_TEMP/gradle`, `$RUNNER_TEMP/android-sdk`). `actions/cache` saves and restores them, keyed on the hash of `gradle/libs.versions.toml`, the wrapper properties and all `*.gradle.kts` files. Only the `build` job saves the cache; the others only restore it. | Named Docker volumes can't be cached between runs, but folders can. Having one job save avoids five jobs racing to write the same cache. |
+| Artifacts | `build`: on success, uploads `app-lite-debug.apk` and `app-pro-debug.apk` (kept 14 days). Every job: on failure (`if: failure()`), uploads `**/build/reports/**` (kept 7 days). | AC-15. |
+| Labels check | A plain bash step with `jq`, both preinstalled on the runner. The PR's label names come from the event payload through an environment variable, never inlined into the script. It requires exactly one `spec:*`, one `type:*` and one `edition:*` label, and the failure message lists what's missing or duplicated. It also runs on the `labeled`, `unlabeled`, `edited` and `reopened` events. On pushes to `main` it's skipped. | No third-party action is needed. Passing labels through an environment variable avoids script injection from label text. |
+| Labels file | `.github/labels.yml` holds the name, colour and description of every label. `scripts/sync-labels.sh` runs in the dev container and creates or updates each one with `gh label create --force`. Spec labels come from the `specs/NNN-*` folders. | Labels can be recreated and reviewed in PRs (AC-16). |
+| Security | Top-level `permissions: contents: read`, and nothing more for any job. No secrets. Only the `pull_request` trigger. `concurrency` cancels superseded runs of the same PR. Every action is pinned by full commit SHA, with the version in a comment: `actions/checkout`, `actions/cache`, `actions/upload-artifact`, `docker/setup-buildx-action` and `docker/build-push-action`. `timeout-minutes: 30` per job. | Spec edge case "CI security". The labels come from the event payload, so the labels job doesn't need `pull-requests: read` after all. |
+| Branch protection | Set with `gh api` from the dev container, using a ruleset on `main`: require a PR, require the five checks, require the branch to be up to date, and block force-pushes and deletion. I'll show you the exact command and change it **only after you approve**. | AC-18. It's a repository setting. |
+
+### Files touched
+- `docker/Dockerfile`: named `build` and `dev` stages, `USER_UID`/`USER_GID` passed in from the environment, and ARGs for the `gh` and platform-tools versions, URLs and SHA-256s.
+- `docker-compose.yml`: `target: build` on the existing services, the UID build args, and the new `dev` service and `gh-config` volume.
+- New files:
+  - `docker-compose.ci.yml`
+  - `.devcontainer/devcontainer.json`
+  - `.github/workflows/pr-checks.yml`
+  - `.github/labels.yml`
+  - `.github/pull_request_template.md`
+  - `scripts/sync-labels.sh`
+- `.dockerignore`: make sure `.github/` and `.devcontainer/` don't invalidate the image cache.
+- `README.md`: the dev container (VS Code, CLI, compose), the one-time `gh auth login` with a fine-grained token for this repo only, wireless `adb`, and the PR flow and labels.
+- `CLAUDE.md`: "Branches and commits" gains "push every task; merge only through a labelled PR with green checks".
+- New **ADR-0005: CI and the dev container**. ADR-0003 gets the `gh`, platform-tools and runner versions and the action SHAs.
+
+### Test strategy
+
+| AC | How it's proved |
+|---|---|
+| AC-13 | Spec 001's PR shows `build`, `test` and `lint` running the compose commands and passing. A deliberately broken throwaway commit on the PR branch (a failing unit test) turns `test` red, and is then reverted. |
+| AC-14 | `guardrails` passes on the PR. Its log shows every negative test failing as expected. |
+| AC-15 | On the green run, the two APKs are downloadable from the run page. On the deliberately red run, the test reports are attached. |
+| AC-16 | The PR starts with no labels, so `labels` fails and lists what's missing. Adding `spec:001`, `type:feature` and `edition:shared` makes it pass. Adding a second `type:*` makes it fail again, and that label is then removed. `sync-labels.sh` run twice changes nothing the second time. |
+| AC-17 | Opening the PR fills in the template. |
+| AC-18 | After you approve and I apply it: `gh api` shows the ruleset on `main` with the five required checks. While any check is pending or red, spec 001's PR page shows merging as blocked. I won't test it by pushing to `main`, because that would break the never-commit-to-main rule even if the push was rejected. |
+| AC-19 | `docker compose build dev` succeeds. Inside the container, `gh --version`, `adb version` and `git --version` print the pinned versions, and `id` shows `builder`. The `build` image contains no `gh` or `adb`. VS Code "Reopen in Container" opens at `/workspace` (manual check by you). |
+| AC-20 | `docker compose run --rm dev gh auth status` reports signed in after one `gh auth login`, still does after `docker compose build dev`, and doesn't after deleting the `gh-config` volume (deleting the volume is optional, with your OK). |
+
+### Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| **The first CI run is slow.** There's no cache, and AGP downloads the SDK. | Expected once. The cache key only changes when versions change. If a cached run still takes more than about 20 minutes (spec), look at caching more before cutting anything. |
+| **UID mismatch** on runners or other machines. | Build args from the environment, as above. The first CI run proves it. |
+| **The guard-rail script assumes the Mac.** For example, it uses BSD tools and `perl`. | `perl` and bash are on Ubuntu too. The script already avoids `sed -i` differences. Any Linux-only failure is fixed in the script, not worked around in CI. |
+| **Required checks named before they exist.** GitHub only offers check names it has seen. | Branch protection is the last step, after a green run. |
+| **Token stored in a volume.** | A fine-grained token for this repo only, documented. Nothing in the repo reads or prints it. |
+
+### ADRs raised
+- **ADR-0005: CI and the dev container** (new): GitHub Actions running the same compose services, the two-stage Dockerfile, caching, the labels policy, branch protection, and why the dev container doesn't contain Android Studio.
+- **ADR-0003**: adds the versions for `gh`, platform-tools, the runner image and each action SHA.

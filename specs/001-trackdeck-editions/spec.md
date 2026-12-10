@@ -1,6 +1,6 @@
 # 001 – TrackDeck Editions
 
-Status: Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks and dev container, AC-13 to AC-20) drafted 2026-12-10, waiting for approval.
+Status: Approved (AC-1 to AC-12, 2026-12-10). **Amendment A** (PR checks and dev container, AC-13 to AC-20) approved 2026-12-10.
 Requirements: Scope §1 Editions, §6.4 Editions in the build, NFR-8 (no network, both editions), NFR-4
 
 ## Summary
@@ -101,4 +101,4 @@ No features are added. Both editions still show the placeholder screen. The poin
 2. ~~**Build both by default?**~~ **Resolved 2026-12-10:** yes. `docker compose run --rm build` always builds both editions.
 3. ~~**Accent colours**~~ **Resolved 2026-12-10:** Lite keeps amber `#FFB300`. Pro uses violet `#A78BFA`. Green and red are kept for playback status (playing and stopped) in both editions, so neither edition uses them as its accent.
 4. ~~**How should GitHub be set up?**~~ **Resolved 2026-12-10:** through the dev container (AC-19, AC-20). `gh` lives in the container, and you sign in once inside it. I create the labels and open PRs with it. I change branch protection (AC-18) only after you approve that specific change.
-5. **Repository name.** The repo is still called `backing-track-app`. Rename it to `trackdeck` before PRs start? GitHub redirects the old URL, and I'd update the remote.
+5. ~~**Repository name.**~~ **Resolved 2026-12-10:** keep `backing-track-app`. Only the product is called TrackDeck.
