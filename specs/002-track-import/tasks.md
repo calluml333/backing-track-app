@@ -1,0 +1,192 @@
+# 002 – Track import: tasks
+
+Status: Draft
+Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
+
+**Rules for every task:**
+- Work on `feature/002-track-import`, and check the branch before committing, because Android Studio shares this folder.
+- Make one commit per task, starting with its ID (`002-T3: …`), only when green, and push it straight away.
+- Green means `docker compose run --rm build`, `test` and `lint` pass. Also run `scripts/verify-guardrails.sh` for any task that touches build logic or a guard rail.
+- Tests are named after the behaviour, in backticks. JUnit 5 and Kotest for JVM tests, Turbine for Flows.
+- Merge only through the PR, after T12's sign-off and your approval.
+
+The domain comes first, because it carries the rules and most of the tests. The Media3 probe comes next among the adapters, because it's the biggest technical risk.
+
+## Tasks
+
+- [ ] **T1: Build setup.**
+  - Version catalog:
+    - Room 2.8.5: runtime, compiler, Gradle plugin;
+    - Media3 1.11.1 `media3-exoplayer`;
+    - `kotlinx-coroutines-guava`, `-core` and `-test` 1.11.0;
+    - Lifecycle 2.11.1: `viewmodel-compose`, `runtime-compose`;
+    - `hilt-lifecycle-viewmodel-compose` 1.4.0;
+    - Turbine 1.2.1;
+    - AndroidX Test runner 1.7.0 and `ext:junit` 1.3.0, and JUnit 4.13.2, for device tests only.
+
+    Before adding each, confirm it's still the newest stable version and is compatible (Room with KSP 2.3.15, Media3 with compileSdk 37).
+  - Convention plugins:
+    - JUnit 5, Kotest and Turbine for Android modules' local unit tests (JUnit Platform);
+    - `testInstrumentationRunner` and the `androidTest` dependencies in `jetoh.android.library`.
+  - `:core:data` applies the Room plugin (`schemaDirectory("$projectDir/schemas")`).
+  - Each module gets only the dependencies it uses, as the plan says.
+  - Record the versions in ADR-0003.
+
+  *Tests:* green, and `verify-guardrails.sh` ALL PASSED. A placeholder JUnit 5 test in `:core:data` runs under `test`, and is deleted again in T5.
+  *Done when:* green, and the guard rails pass. *(enables everything)*
+
+- [ ] **T2: Domain model and rules.**
+  In `com.jetoh.trackdeck.core.domain.library`:
+  - `TrackId`, `TileColour { DEFAULT }`, `Track` (all the spec's fields, including `sizeBytes` and `contentHash`), `TrackHealth` and `ImportFailureReason`;
+  - `titleFromFileName`;
+  - `LibraryOrder` (case-insensitive by title, then `importedAt`);
+  - `IdGenerator` and the `Clock` port.
+
+  *Tests:* titles for `Mr Brightside (backing).mp3`, `song.final.wav`, `noext`, `.wav`, emoji and accented names, and a 300-character name. Sort order: case, ties, and accented first letters sorting stably.
+  *Done when:* green. *(AC-10, AC-11, AC-12)*
+
+- [ ] **T3: Import use case.**
+  - Ports: `TrackRepository`, `TrackFileStore`, `SourceFiles`, `StorageSpace` and `AudioProbe`, each with a fake in `src/test` that can be told to fail at any step.
+  - `ImportTracks`, following the plan's steps: one file at a time, emitting `ImportState`, with cancel, held duplicates, and the duplicate decision.
+  - The `ImportController` interface.
+
+  *Tests:*
+  - success, which stores every field and `TileColour.DEFAULT` (AC-12, AC-12a);
+  - progress "n of m" (AC-2);
+  - a mixed batch, with one failure of each reason, where the rest still import (AC-4);
+  - no space, both known in advance and discovered mid-copy (AC-7);
+  - a probe that's unsupported or damaged discards the copy (AC-9);
+  - cancel between files and mid-copy, keeping finished files and discarding the partial one (AC-3a);
+  - a duplicate against the library, a duplicate within the batch, Skip, Import anyway, and Cancel at the question meaning Skip (AC-4a to AC-4c);
+  - a "crash" at each step leaves no inserted track without a committed file (AC-6).
+
+  *Done when:* green. *(AC-2 to AC-4c, AC-6, AC-7, AC-12, AC-12a)*
+
+- [ ] **T4: Startup cleanup and health check.**
+  - `CleanUpTrackFiles`, keeping only the file names the library refers to.
+  - `CheckLibraryHealth` and the `LibraryHealthMonitor` interface: CHECKING, then OK, MISSING or DAMAGED per track, one at a time, as a `StateFlow`.
+
+  *Tests:* cleanup removes `.part` files and orphans, and keeps referenced files. Health is MISSING when the file is gone; DAMAGED for a wrong size or a probe failure; OK otherwise; and back to OK on a later run once the file is fixed. Results stream in one by one (Turbine). The check never modifies or removes a track.
+  *Done when:* green. *(AC-6, AC-13, AC-15)*
+
+- [ ] **T5: `FileTrackStore`.**
+  In `:core:data`, using only `java.io` and `java.nio.file`, with the root folder passed in:
+  - `stage`: a 64 KB streamed copy to `.part`, with SHA-256 through `DigestInputStream`, then `fsync`;
+  - `commit`: an atomic move;
+  - `discard`, `stat`, `pathOf` and `cleanUp`;
+  - a disk-full `IOException` is reported as no space.
+
+  *Tests* (JUnit 5, temporary folder):
+  - the hash matches a known value;
+  - while staging, only `.part` exists, and after `commit` only the final file;
+  - `discard` leaves nothing behind;
+  - two sources with the same name never collide;
+  - cleanup keeps the referenced files;
+  - 64 MB streams through with a small test heap.
+
+  *Done when:* green. *(AC-5, AC-6)*
+
+- [ ] **T6: `Media3AudioProbe` and audio fixtures.**
+  - First, check Media3 1.11.1's `MetadataRetriever` API, and use the extractor fallback from the plan if it doesn't fit. Record which one was used.
+  - Write `scripts/make-audio-fixtures.sh`, using an `ffmpeg` image pinned by digest. It makes 1-second, low-bitrate fixtures:
+    - WAV, MP3, M4A (AAC), FLAC, OGG Vorbis and OGG Opus;
+    - `text-as.mp3` (a text file), `truncated.mp3` (the first 200 bytes of an MP3), `tune.mid` (MIDI), and `misnamed.wav` (MP3 data named `.wav`).
+
+    Commit the fixtures under `core/playback/src/androidTest/assets/`, and record the image in ADR-0003.
+  - Implement the probe, with a 10-second timeout.
+  - Write a device test that probes each fixture. Every real format is `Audio` with a duration of about 1,000 ms (±100). `text-as.mp3` and `tune.mid` are `Unsupported`. `truncated.mp3` is `Damaged`. `misnamed.wav` is `Audio`.
+
+  *Tests:* the device test compiles here (`assembleAndroidTest`), and runs in T11. JVM tests cover how results map to `ProbeResult`.
+  *Done when:* green, and the device test compiles. *(AC-8, AC-9)*
+
+- [ ] **T7: Data adapters and sessions.**
+  - Room: `TrackEntity` and its mapping, `TrackDao`, `TrackDatabase` v1 with the schema exported and committed, and `RoomTrackRepository`.
+  - `SafSourceFiles` and `AndroidStorageSpace`.
+  - `ImportSession` (implements `ImportController`, waits for the startup cleanup, one batch at a time, on the app scope).
+  - `LibraryHealthSession`.
+  - The Hilt module binding the ports.
+  - Device tests: the DAO (insert, `observeAll` sorted, `findByHash`) and the exported schema matching v1.
+
+  *Tests:* JVM tests for the entity mapping and for `ImportSession` with fakes (one batch at a time, waits for cleanup). The device tests compile here and run in T11.
+  *Done when:* green, and `core/data/schemas/…/1.json` is committed. *(AC-16, AC-2)*
+
+- [ ] **T8: Library screen.**
+  - `LibraryViewModel` and `LibraryUiState`.
+  - `LibraryScreen`: the top bar; Import (`OpenMultipleDocuments` with `audio/*` and `application/ogg`); track rows with the colour block, title, duration and flag chip (at least 56 dp, with TalkBack descriptions); the progress bar with Cancel; the failure summary; the duplicates dialog; and the empty state.
+  - All text in `strings.xml`, with plurals. Previews for Lite and Pro.
+
+  *Tests:* JVM tests for the ViewModel with fakes: states for empty, importing, finished with failures, awaiting duplicates, and tracks with health flags; Import disabled while one is running.
+  *Done when:* green. *(AC-1, AC-2, AC-3a, AC-4, AC-4a, AC-11, AC-13 UI)*
+
+- [ ] **T9: App wiring and theme.**
+  - `MainActivity` shows `LibraryScreen`, with the edition name and version in the top bar. `PlaceholderScreen` is deleted.
+  - `TrackDeckApp` runs the cleanup, then the health check, on the app scope.
+  - Hilt modules provide the use cases.
+  - Theme: `primaryContainer`, the deep amber `#7A4A00` or deep violet `#4B2A9A`, with white `onPrimaryContainer`.
+
+  *Tests:*
+  - an `:app` JVM contrast test: white on each shade is at least 4.5:1, and neither hue is green (90°–150°) or red (below 15° or above 345°);
+  - `verify-guardrails.sh` ALL PASSED, which keeps the 001 checks on names and labels, INTERNET and Pro leaks.
+
+  *Done when:* green, and the guard rails pass. *(AC-12a, AC-14 groundwork, AC-17)*
+
+- [ ] **T10: Docs.**
+  - README: how to import tracks; the **device test** command (`connected<Variant>AndroidTest` from the dev container over Wi-Fi); that CI doesn't run device tests; and regenerating fixtures.
+  - `CLAUDE.md`: JUnit 5 in Android modules' unit tests; device tests run in each spec's device task; and the ports-and-adapters rule ("rules in the domain behind ports; adapters stay thin").
+  - Scope §5: add `sizeBytes` and `contentHash` to `Track`.
+  - `specs/README.md`: the status.
+
+  *Done when:* green. *(supports all)*
+
+- [ ] **T11: On the tablet.** ⏸
+  1. **Device tests**, from the dev container over Wi-Fi: `:core:playback` and `:core:data` `connectedDebugAndroidTest`. Every fixture and DAO test passes.
+  2. **Manual checks** on both editions:
+     - pick several files from Downloads, and see progress, then the list (AC-1, AC-2);
+     - cancel the picker (AC-3);
+     - cancel mid-import (AC-3a);
+     - include `text-as.mp3`, which gives a summary with its reason (AC-4);
+     - re-import a file, which asks once, Skip and Import anyway both work (AC-4a);
+     - delete an original, and the track is unaffected (AC-5);
+     - deep amber or violet tiles (AC-12a);
+     - durations and alphabetical order (AC-10, AC-11).
+  3. **Health flags:** with `adb shell run-as`, delete one private copy and truncate another, then restart. They show "File missing" and "File damaged", with TalkBack reading the flags (AC-13). Restore them and restart: the flags clear (AC-15).
+  4. **200 tracks:** import 200 small fixtures, then a cold start with `am start -W` gives a TotalTime under 2,000 ms, and the flags settle afterwards (AC-14).
+
+  Screenshots go in `specs/002-track-import/`.
+  *Done when:* everything passes, and you confirm. *(AC-1, AC-3, AC-5, AC-8, AC-9, AC-13 to AC-16)*
+
+- [ ] **T12: PR, sign-off and merge.** ⏸
+  - Open the PR with `spec:002`, `type:feature` and `edition:shared`. `areas` should add `app`, `domain`, `data`, `playback`, `library`, `build`, `docs` and `ci`, as touched.
+  - All five checks green.
+  - Fill in the acceptance checklist, set ADR-0006 to Accepted and the spec to Implemented, and merge **only with your approval**.
+
+  *Done when:* every AC is met, you sign off, and the PR is merged.
+
+---
+
+## Acceptance checklist
+
+| AC | Covered by | Met |
+|---|---|---|
+| AC-1 Picker, multi-select, no permission | T8, T11 | |
+| AC-2 Progress; usable UI | T3, T7, T8, T11 | |
+| AC-3 Cancel picker | T11 | |
+| AC-3a Cancel import | T3, T8, T11 | |
+| AC-4 Partial failures with reasons | T3, T8, T11 | |
+| AC-4a Ask about duplicates | T3, T8, T11 | |
+| AC-4b Duplicates within a batch | T3 | |
+| AC-4c Content fingerprint | T3, T5 | |
+| AC-5 Private copy | T5, T11 | |
+| AC-6 No half-imports | T3, T4, T5 | |
+| AC-7 No space | T3, T5 | |
+| AC-8 Formats | T6, T11 | |
+| AC-9 Reject by content | T3, T6, T11 | |
+| AC-10 Title and duration | T2, T6 | |
+| AC-11 List, sort, format | T2, T8, T11 | |
+| AC-12 Stored fields | T2, T3, T7 | |
+| AC-12a Edition tile shade | T3, T9, T11 | |
+| AC-13 Health flags | T4, T8, T11 | |
+| AC-14 Under 2 s with 200 tracks | T9, T11 | |
+| AC-15 Flags never delete; clear when fixed | T4, T11 | |
+| AC-16 Room v1, schema exported | T7, T11 | |
+| AC-17 No network | T9 (guard rails) | |

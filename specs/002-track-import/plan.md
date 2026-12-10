@@ -1,6 +1,6 @@
 # 002 – Track import: plan
 
-Status: Draft
+Status: Approved (2026-12-10)
 Spec: [spec.md](spec.md), approved 2026-12-10
 Decisions: [ADR-0006](../../docs/adr/0006-track-storage-and-import.md) (Proposed)
 
