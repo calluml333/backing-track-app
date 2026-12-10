@@ -96,6 +96,7 @@ RUN curl -fsSL -o /tmp/platform-tools.zip "${PLATFORM_TOOLS_URL}" \
 ENV PATH="/opt/platform-tools:${PATH}"
 
 USER builder
-# Created here so the `gh-config` volume starts out owned by builder. gh keeps its token in this
-# folder (there is no keychain in a container): use a fine-grained token for this repository only.
-RUN mkdir -p /home/builder/.config/gh
+# Created here so the `gh-config` and `adb-keys` volumes start out owned by builder.
+# gh keeps its token in ~/.config/gh (there is no keychain in a container): use a fine-grained token
+# for this repository only. adb keeps its key pair in ~/.android, which a paired device trusts.
+RUN mkdir -p /home/builder/.config/gh /home/builder/.android

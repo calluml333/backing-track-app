@@ -25,7 +25,7 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
 - The compose `dev` service (image `jetoh/android-dev:local`) mounts the repo, the Gradle and SDK cache volumes, and a `gh-config` volume for the GitHub sign-in.
 - `.devcontainer/devcontainer.json` points at that compose service and defines nothing of its own, so VS Code, the `devcontainer` CLI and Codespaces get exactly the same environment.
 - Android Studio stays on the host: it doesn't support containers properly.
-- USB can't reach containers on macOS, so `adb` in the container connects over Wi-Fi.
+- USB can't reach containers on macOS, so `adb` in the container connects over Wi-Fi. An `adb-keys` volume keeps adb's key pair, so a device is paired once rather than once per container.
 
 ### CI
 - `.github/workflows/pr-checks.yml` runs on PRs into `main` and on pushes to `main`. It has four parallel jobs: `build`, `test`, `lint` (each `docker compose run --rm <service>`) and `guardrails` (`scripts/verify-guardrails.sh`). Runner: `ubuntu-24.04`.

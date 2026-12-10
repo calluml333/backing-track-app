@@ -252,13 +252,18 @@ Rules:
   - **Scope document:** §6.2 has the new lint command, the `dev` service and CI. §6.3 has the new folders and files. §6.4 has the Pro package rule and `verifyNoProCodeInLite`.
   - **Searches:** the old-name search over code, CI and dev container files finds nothing. `verify-m0` is now only mentioned in the spec 000/001 history and ADRs.
 
+- [x] **T12a: Keep adb pairing between containers.** *(Added 2026-12-10 with your approval, before T13.)*
+  Add an `adb-keys` volume at `/home/builder/.android` to the compose `dev` service, and create that folder in the `dev` stage so it's owned by `builder`. Update the README's Wi-Fi steps (pair once, then connect per session) and ADR-0005.
+  *Done when:* green, and adb's key is the same in two separate dev containers. *(AC-20)*
+  *Result (2026-12-10):* green. In two separate `docker compose run --rm dev` containers, `~/.android/adbkey.pub` had the same SHA-256 (`4180e00d…`). `~/.android` is owned by `builder`. The build image is unchanged.
+
 - [ ] **T13: On the tablet. ⏸**
   - `adb uninstall com.onbeat.backingtracks.debug`.
   - `adb install` both debug APKs.
   - Open each one and check the label, the icon colour, the edition name and the accent.
   - Save a screenshot of the launcher showing both icons as `specs/001-trackdeck-editions/t13-device.png`.
 
-  This uses the Mac's `adb` over USB, or the dev container's over Wi-Fi if you prefer.
+  Done over Wi-Fi from the dev container (your choice, 2026-12-10). The Mac's `adb` over USB is the fallback.
   *Done when:* you confirm that both apps install side by side, open without crashing, and look right. *(AC-1, AC-5, AC-11)*
 
 - [ ] **T14: Open spec 001's PR and prove the checks. ⏸**

@@ -31,7 +31,7 @@ All three must pass before any commit. `scripts/verify-guardrails.sh` runs them 
 | After changing one app file | about 45 s |
 | No change | about 20 s |
 
-To start completely fresh, run `docker compose down -v`. It deletes the caches and your dev container GitHub sign-in.
+To start completely fresh, run `docker compose down -v`. It deletes the caches, your dev container GitHub sign-in and adb pairings.
 
 ## Dev container
 Developer tools live in a container, so nothing else needs installing on the Mac. The `dev` stage of [`docker/Dockerfile`](docker/Dockerfile) is the build image plus `gh` (GitHub CLI) and `adb`, each pinned by version and checksum.
@@ -55,11 +55,16 @@ Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
      ```bash
      echo 'export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"' >> ~/.zshrc && source ~/.zshrc
      ```
-   - **Wi-Fi, from the dev container:** Docker Desktop on macOS can't pass USB to containers. Turn on *Developer options → Wireless debugging*, tap *Pair device with pairing code*, then run:
-     ```bash
-     docker compose run --rm dev bash -c 'adb pair <ip>:<pairing-port> && adb connect <ip>:<port> && adb devices'
-     ```
-     The pairing port and the connect port are different numbers, and both are shown on the device.
+   - **Wi-Fi, from the dev container:** Docker Desktop on macOS can't pass USB to containers. The device must be on the same Wi-Fi as the Mac.
+     - **Pair once per device.** Turn on *Developer options → Wireless debugging* and tap *Pair device with pairing code*. Then run this and enter the code when asked:
+       ```bash
+       docker compose run --rm dev adb pair <ip>:<pairing-port>
+       ```
+       The `adb-keys` volume keeps the key, so the device stays paired across containers. Run `docker volume rm backing-track-app_adb-keys` to forget it.
+     - **Connect each session**, using the port on the main Wireless debugging screen. It differs from the pairing port, and changes when wireless debugging restarts. Each `docker compose run` is a new container, so connect and install in the same command:
+       ```bash
+       docker compose run --rm dev bash -c 'adb connect <ip>:<port> && adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk'
+       ```
 3. Build, then install either edition, or both. They install side by side.
    ```bash
    adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk

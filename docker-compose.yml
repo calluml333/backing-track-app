@@ -52,9 +52,11 @@ services:
       - gradle-cache:/home/builder/.gradle
       - android-sdk:/opt/android-sdk
       - gh-config:/home/builder/.config/gh # GitHub sign-in survives rebuilds; delete the volume to sign out
+      - adb-keys:/home/builder/.android # adb's key, so a paired device stays paired across containers
     command: ["bash"]
 
 volumes:
   gradle-cache:
   android-sdk:
   gh-config:
+  adb-keys:
