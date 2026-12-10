@@ -151,7 +151,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - The screen is split into `LibraryScreen.kt`, `TrackList.kt` and `ImportDialogs.kt` (detekt's per-file function limit). `:feature:library` adds `activity-compose` for the picker launcher.
   - Counts in strings are passed as text, like durations, so digits look the same on every device.
 
-- [ ] **T9: App wiring and theme.**
+- [x] **T9: App wiring and theme.**
   - `MainActivity` shows `LibraryScreen`, with the edition name and version in the top bar. `PlaceholderScreen` is deleted.
   - `TrackDeckApp` runs the cleanup, then the health check, on the app scope.
   - Hilt modules provide the use cases.
@@ -162,6 +162,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - `verify-guardrails.sh` ALL PASSED, which keeps the 001 checks on names and labels, INTERNET and Pro leaks.
 
   *Done when:* green, and the guard rails pass. *(AC-12a, AC-14 groundwork, AC-17)*
+  *Result:* done, 3 contrast tests per edition. White on deep amber `#7A4A00` is about 7.5:1, and on deep violet `#4B2A9A` about 10:1. Hues are about 36° and 258°, within 30° of each accent and darker. `PlaceholderScreen` and its string are deleted. `TrackDeckApp.onCreate` starts `LibraryStartup` (cleanup, then the health check) on the app scope, so the first screen never waits. The use cases were already provided by `:core:data` (T7), so `:app` adds no Hilt module. The Lite and Pro previews of the library screen are in `app/…/ui/LibraryPreviews.kt`.
 
 - [ ] **T10: Docs.**
   - README: how to import tracks; the **device test** command (`connected<Variant>AndroidTest` from the dev container over Wi-Fi); that CI doesn't run device tests; and regenerating fixtures.
