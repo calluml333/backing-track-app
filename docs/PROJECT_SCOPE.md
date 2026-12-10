@@ -208,7 +208,7 @@ Docker gives a **reproducible build and test environment**, not a way to run the
   - `test`: `./gradlew test`
   - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintDebug verifyArchitecture`
   - `shell`: an interactive shell in the build image
-- `scripts/verify-m0.sh` re-proves the green bar and the guard rails.
+- `scripts/verify-guardrails.sh` re-proves the green bar and the guard rails.
 - The same image is used in CI (for example GitHub Actions), so local and CI builds match.
 - **Running and instrumented tests:** use a physical device over ADB or the host's Android Studio emulator. The APK built in Docker installs with `adb install` from the host.
 
@@ -219,7 +219,7 @@ Docker gives a **reproducible build and test environment**, not a way to run the
 /docker          Dockerfile, entrypoint.sh
 /build-logic     Gradle convention plugins (shared build config, architecture checks)
 /config/detekt   detekt overrides
-/scripts         verification scripts (verify-m0.sh)
+/scripts         verification scripts (verify-guardrails.sh)
 /gradle          libs.versions.toml (all versions), wrapper
 /app, /core/*, /feature/*
 docker-compose.yml

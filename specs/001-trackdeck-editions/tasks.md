@@ -119,7 +119,7 @@ Rules:
 
 ## Phase 3: Guard rails
 
-- [ ] **T8: Verification script.**
+- [x] **T8: Verification script.**
   `git mv scripts/verify-m0.sh scripts/verify-guardrails.sh` and update it:
   - **Both APKs:** they exist, they request no INTERNET permission (`aapt2 dump permissions`), and their package names and labels are correct (`aapt2 dump badging`).
   - **Four** `verify*NoInternetPermission` reports exist after `lint`.
@@ -130,6 +130,13 @@ Rules:
   - All the existing negative tests (ktlint, a failing test, an AndroidX dependency in the domain, INTERNET) still fail as expected.
 
   *Done when:* the script passes end to end. *(AC-2, AC-3, AC-4, AC-7, AC-8, AC-9, AC-10)*
+  *Result (2026-12-10):* passes end to end, **28 of 28 checks** (`verify-guardrails: ALL PASSED`), and the working tree is restored afterwards. Results are labelled by spec and AC, for example `001/AC-7`.
+  - **First run, a bug in the script:** "Pro APK contains ProPlaceholder" failed with exit 141. `grep -q` stops reading at the first match, which kills `unzip` with SIGPIPE, and `pipefail` turns that into a failure. The APK was fine: it held 2 matches, and Lite held 0. Fixed by counting matches instead.
+  - **Portability:**
+    - The script avoids bash 4 features, because macOS ships bash 3.2.
+    - The build-tools version is read from `gradle/libs.versions.toml`, not hard-coded.
+    - All `aapt2` calls share one container run, to save about 20 s per call.
+  - **Scope document:** §6.2 and §6.3 now name the new script. `README.md` and `CLAUDE.md` still mention `verify-m0.sh`; T12 updates them.
 
 ## Phase 4: Dev container and PR checks (Amendment A)
 
