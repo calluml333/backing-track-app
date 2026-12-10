@@ -1,6 +1,6 @@
 # 001 – TrackDeck Editions
 
-Status: Draft
+Status: Approved
 Requirements: Scope §1 Editions, §6.4 Editions in the build, NFR-8 (no network, both editions), NFR-4
 
 ## Summary
