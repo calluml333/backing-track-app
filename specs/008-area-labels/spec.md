@@ -1,6 +1,6 @@
 # 008 – Area labels for pull requests
 
-Status: Draft
+Status: Approved (2026-12-10)
 Requirements: Scope §6.2 (Docker and CI), §6.3 (repo layout), §7 (spec-driven workflow). Tooling only: no app behaviour changes.
 
 ## Summary
@@ -35,7 +35,7 @@ It also corrects the token permissions in the README, which T12 of spec 001 got 
   | `area:docs` | `docs/`, `specs/`, `README.md`, `CLAUDE.md` |
 
   Every tracked file in the repo falls under at least one area. Checked on 2026-12-10 against `git ls-files`. `scripts/sync-labels.sh` creates the labels on GitHub.
-- **AC-2** A PR gets **every** area label that matches its changed files, and **only** those. If a later push stops touching an area, its label is removed. *(How the labels are applied, automatically or by hand, is open question 1.)*
+- **AC-2** A PR gets **every** area label that matches its changed files, and **only** those. If a later push stops touching an area, its label is removed. They're applied **automatically** from the changed paths (Q1).
 - **AC-3** The mapping from paths to areas is defined in **one place** in the repo, so adding a module means editing one file.
 - **AC-4** A check proves the mapping is complete: it fails if a tracked file matches no area. This runs in CI, so a new top-level folder can't slip through unlabelled.
 
@@ -60,10 +60,10 @@ It also corrects the token permissions in the README, which T12 of spec 001 got 
 - Renumbering the planned feature specs 002 to 007. This tooling spec takes the next free number, 008.
 
 ## Open questions
-1. **Applied automatically or by hand?**
+1. ~~**Applied automatically or by hand?**~~ **Resolved 2026-12-10: (a) automatically.**
    - **(a) Automatically (recommended).** A workflow uses `actions/labeler` (pinned by SHA) to set area labels from the changed paths on every push, adding and removing them. The mapping lives in `.github/labeler.yml` (AC-3).
      - **Cost:** that one job needs `pull-requests: write`, the first write permission in CI. It still uses only the `pull_request` trigger, so no secrets, and it's limited to PRs from this repository.
      - **Quirk:** labels it adds don't trigger other workflows. That's harmless, because area labels aren't gated.
    - **(b) By hand.** No write permission is needed, but you or I pick the labels on each PR, and they drift.
-2. **Should area labels be required by the `labels` check?** Recommended: **no**. With (a) they're always right by construction, and gating them would add nothing. With (b), the check would need at least one, and its value would depend on choosing correctly.
-3. **Is the granularity right?** One label per module, plus build, docker, ci and docs. For example, `area:build` could split into `build-logic` and `scripts`, or `area:docs` into `docs` and `specs`. Recommended: keep it as above, and split later if a group gets busy.
+2. ~~**Should area labels be required by the `labels` check?**~~ **Resolved 2026-12-10: no.** Recommended: **no**. With (a) they're always right by construction, and gating them would add nothing. With (b), the check would need at least one, and its value would depend on choosing correctly.
+3. ~~**Is the granularity right?**~~ **Resolved 2026-12-10: keep it as drafted.** One label per module, plus build, docker, ci and docs. For example, `area:build` could split into `build-logic` and `scripts`, or `area:docs` into `docs` and `specs`. Recommended: keep it as above, and split later if a group gets busy.

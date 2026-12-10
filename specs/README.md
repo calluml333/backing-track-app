@@ -29,7 +29,7 @@ Tooling specs take the next free number.
 
 | # | Feature | Requirements | Status |
 |---|---|---|---|
-| 008 | area-labels | §6.2, §6.3, §7 (tooling) | Spec drafted |
+| 008 | area-labels | §6.2, §6.3, §7 (tooling) | Spec approved; plan drafted |
 
 ---
 
