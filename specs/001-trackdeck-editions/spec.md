@@ -91,7 +91,7 @@ No features are added. Both editions still show the placeholder screen. The poin
 - Export and import between editions.
 - Play Store listings, pricing, signing and release builds for publishing.
 - Final branding: icon artwork, colours and fonts. The placeholders only need to be distinct.
-- Renaming the repository folder (`backing-track-app`). It only affects local paths, and you can do it any time.
+- Renaming the local repository folder. It only affects local paths, and you can do it any time: Compose's project name is fixed as `trackdeck` (T16a).
 - Release automation: signing, version bumps, Play Store uploads and tagged releases. CI builds and checks debug APKs only.
 - Running on a device or emulator in CI. The device check (AC-11) stays manual.
 - Android Studio inside the container. It doesn't support dev containers properly, so it stays on the Mac.
@@ -101,4 +101,4 @@ No features are added. Both editions still show the placeholder screen. The poin
 2. ~~**Build both by default?**~~ **Resolved 2026-12-10:** yes. `docker compose run --rm build` always builds both editions.
 3. ~~**Accent colours**~~ **Resolved 2026-12-10:** Lite keeps amber `#FFB300`. Pro uses violet `#A78BFA`. Green and red are kept for playback status (playing and stopped) in both editions, so neither edition uses them as its accent.
 4. ~~**How should GitHub be set up?**~~ **Resolved 2026-12-10:** through the dev container (AC-19, AC-20). `gh` lives in the container, and you sign in once inside it. I create the labels and open PRs with it. I change branch protection (AC-18) only after you approve that specific change.
-5. ~~**Repository name.**~~ **Resolved 2026-12-10:** keep `backing-track-app`. Only the product is called TrackDeck.
+5. ~~**Repository name.**~~ **Resolved 2026-12-10:** keep `backing-track-app`. **Changed later on 2026-12-10, at your request:** renamed to `calluml333/trackdeck` (T16a).

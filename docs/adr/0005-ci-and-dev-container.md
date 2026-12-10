@@ -22,6 +22,7 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
 - The `builder` user's UID/GID are build arguments taken from `HOST_UID`/`HOST_GID` (default 1000), so files written to the bind-mounted repo belong to the caller on Linux runners too.
 
 ### Dev container
+- `docker-compose.yml` sets `name: trackdeck`, so volume names (`trackdeck_gh-config`, `trackdeck_adb-keys`, …) don't depend on the folder the repo is cloned into.
 - The compose `dev` service (image `jetoh/android-dev:local`) mounts the repo, the Gradle and SDK cache volumes, and a `gh-config` volume for the GitHub sign-in.
 - `.devcontainer/devcontainer.json` points at that compose service and defines nothing of its own, so VS Code, the `devcontainer` CLI and Codespaces get exactly the same environment.
 - Android Studio stays on the host: it doesn't support containers properly.

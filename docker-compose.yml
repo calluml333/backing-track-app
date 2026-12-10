@@ -5,6 +5,10 @@
 #   docker compose run --rm lint         # ktlint + detekt + Android Lint
 #   docker compose run --rm dev gh ...   # developer tools (gh, adb); also the dev container (.devcontainer/)
 
+# A fixed project name, so volume names (trackdeck_gh-config, trackdeck_adb-keys, ...) don't depend on
+# the folder the repo is cloned into.
+name: trackdeck
+
 x-build-args: &build-args
   USER_UID: ${HOST_UID:-1000} # CI sets HOST_UID/HOST_GID to the runner user (spec 001, Amendment A)
   USER_GID: ${HOST_GID:-1000}

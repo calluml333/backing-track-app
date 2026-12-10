@@ -340,6 +340,17 @@ Rules:
   - **Remaining risk:** a fully cold run can still hit a 429, because four jobs download at once. That happens only after a dependency or Gradle file changes the cache key. The remedy is to rerun the failed job, which then starts from the `build` cache. This is recorded in ADR-0005.
   - **Left alone:** the old shared cache `gradle-sdk-<hash>` (983 MB) is no longer used. GitHub evicts caches after 7 days without use.
 
+- [x] **T16a: Rename the repository to `trackdeck`.** *(Added 2026-12-10 at your request, during T16.)*
+  Rename `calluml333/backing-track-app` to `calluml333/trackdeck` with `gh repo rename`, and point `origin` at the new URL. Set `name: trackdeck` in `docker-compose.yml`, so volume names don't depend on the folder. Copy the old volumes into the new ones, so the `gh` sign-in, adb pairing and Gradle caches carry over. Update `CLAUDE.md`, the README, ADR-0005 and spec Q5.
+  *Done when:* green, `gh` is still signed in, the adb key is unchanged, and PR #1 and the ruleset show under the new name. *(AC-12, AC-20)*
+  *Result (2026-12-10):* done.
+  - **On GitHub:** the repo is now https://github.com/calluml333/trackdeck. PR #1 is now https://github.com/calluml333/trackdeck/pull/1, still open. The "Protect main" ruleset is still active. `origin` is `git@github.com:calluml333/trackdeck.git`.
+  - **Volumes:** copied `backing-track-app_*` into `trackdeck_*` with `cp -a`: Gradle 2.2 GB, SDK 340 MB, `gh-config` 12 KB and `adb-keys` 280 MB.
+    - `gh auth status` still shows you signed in.
+    - `adbkey.pub` still has the fingerprint `4180e00d…`.
+    - Every folder is owned by `builder`.
+  - **Left for you:** the old `backing-track-app_*` volumes are no longer used, and I haven't deleted them. Links to the old repo in earlier Result lines still work, because GitHub redirects them.
+
 - [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
   - Clone the branch into the scratchpad.
   - Run `build`, `test`, `lint` and `scripts/verify-guardrails.sh` from cold. Record the times.

@@ -22,7 +22,7 @@ Every feature lives in `specs/NNN-feature-name/` and goes through four stages:
 ## Branches and commits
 - Each spec has its own branch, `feature/NNN-feature-name`, cut from `main`. **Never commit or push to `main` directly.**
 - Make one commit per task, with the message starting with the task ID, for example `001-T3: Import audio files via SAF`. Only commit when the task is green.
-- **Push every task commit** to `origin` (GitHub `calluml333/backing-track-app`) straight after committing.
+- **Push every task commit** to `origin` (GitHub `calluml333/trackdeck`) straight after committing.
 - **Merge only through a pull request** into `main`. A PR needs:
   - exactly one `spec:*`, one `type:*` and one `edition:*` label (`.github/labels.yml`);
   - all five checks green: `build`, `test`, `lint`, `guardrails` and `labels`;

@@ -31,7 +31,7 @@ All three must pass before any commit. `scripts/verify-guardrails.sh` runs them 
 | After changing one app file | about 45 s |
 | No change | about 20 s |
 
-To start completely fresh, run `docker compose down -v`. It deletes the caches, your dev container GitHub sign-in and adb pairings.
+Volumes are named `trackdeck_*` whatever the folder is called, because `docker-compose.yml` sets `name: trackdeck`. To start completely fresh, run `docker compose down -v`. It deletes the caches, your dev container GitHub sign-in and adb pairings.
 
 ## Dev container
 Developer tools live in a container, so nothing else needs installing on the Mac. The `dev` stage of [`docker/Dockerfile`](docker/Dockerfile) is the build image plus `gh` (GitHub CLI) and `adb`, each pinned by version and checksum.
@@ -46,7 +46,7 @@ docker compose run --rm dev gh auth login
 Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
 - **Token:** use a **fine-grained token** limited to this repository, with read and write access to Issues and Pull requests, and read access to Contents, Actions and Commit statuses.
 - **Where it's stored:** in the `gh-config` Docker volume, as a file. A container has no keychain.
-- **Signing out:** `docker volume rm backing-track-app_gh-config`.
+- **Signing out:** `docker volume rm trackdeck_gh-config`.
 
 ## Install on a phone or tablet
 1. On the device, go to *Settings → About* and tap **Build number** 7 times. Then turn on **USB debugging** in *Developer options*.
@@ -60,7 +60,7 @@ Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
        ```bash
        docker compose run --rm dev adb pair <ip>:<pairing-port>
        ```
-       The `adb-keys` volume keeps the key, so the device stays paired across containers. Run `docker volume rm backing-track-app_adb-keys` to forget it.
+       The `adb-keys` volume keeps the key, so the device stays paired across containers. Run `docker volume rm trackdeck_adb-keys` to forget it.
      - **Connect each session**, using the port on the main Wireless debugging screen. It differs from the pairing port, and changes when wireless debugging restarts. Each `docker compose run` is a new container, so connect and install in the same command:
        ```bash
        docker compose run --rm dev bash -c 'adb connect <ip>:<port> && adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk'
