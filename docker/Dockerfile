@@ -1,4 +1,4 @@
-# Jetoh Backing Tracks: reproducible Android build environment.
+# TrackDeck (by Jetoh): reproducible Android build environment.
 # Versions and the reasons for them: docs/adr/0003-version-pinning.md
 # Why linux/amd64: docs/adr/0002-docker-build-amd64.md (Android build-tools ship x86_64-only Linux binaries).
 #

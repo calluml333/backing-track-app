@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.jetoh.trackdeck.ui.PlaceholderScreen
-import com.jetoh.trackdeck.ui.theme.BackingTracksTheme
+import com.jetoh.trackdeck.ui.theme.TrackDeckTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            BackingTracksTheme {
+            TrackDeckTheme {
                 PlaceholderScreen(versionName = BuildConfig.VERSION_NAME)
             }
         }

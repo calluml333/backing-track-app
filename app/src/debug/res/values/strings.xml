@@ -1,4 +1,4 @@
 <resources>
     <!-- Distinguishes the debug build (com.jetoh.trackdeck.debug) in the launcher. -->
-    <string name="app_name">Backing Tracks (debug)</string>
+    <string name="app_name">TrackDeck (debug)</string>
 </resources>

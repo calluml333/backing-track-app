@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Backing Tracks</string>
-    <string name="placeholder_title">Backing Tracks</string>
-    <string name="placeholder_subtitle">Jetoh · v%1$s</string>
+    <string name="app_name">TrackDeck</string>
+    <string name="placeholder_title">TrackDeck</string>
+    <string name="placeholder_subtitle">by Jetoh · v%1$s</string>
 </resources>

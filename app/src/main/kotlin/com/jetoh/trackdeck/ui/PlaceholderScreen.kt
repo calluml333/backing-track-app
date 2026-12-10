@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.jetoh.trackdeck.R
-import com.jetoh.trackdeck.ui.theme.BackingTracksTheme
+import com.jetoh.trackdeck.ui.theme.TrackDeckTheme
 
 /** Temporary first screen (spec 000, AC-13). Replaced by the grid in spec 005. */
 @Composable
@@ -46,7 +46,7 @@ fun PlaceholderScreen(
 @Preview
 @Composable
 private fun PlaceholderScreenPreview() {
-    BackingTracksTheme {
+    TrackDeckTheme {
         PlaceholderScreen(versionName = "0.0.1")
     }
 }

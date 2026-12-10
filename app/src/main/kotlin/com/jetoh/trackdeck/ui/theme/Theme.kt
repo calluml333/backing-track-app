@@ -28,6 +28,6 @@ private val StageColorScheme =
  * regardless of the device wallpaper or system setting.
  */
 @Composable
-fun BackingTracksTheme(content: @Composable () -> Unit) {
+fun TrackDeckTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = StageColorScheme, content = content)
 }

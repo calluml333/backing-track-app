@@ -32,7 +32,7 @@ Rules:
   *Done when:* green. *(AC-1, AC-2 partial)*
   *Result (2026-12-10):* green. All 9 `DurationFormattingTest` cases pass under `com.jetoh.trackdeck.core.domain`. Times: `build` 199 s (it rebuilt everything, because the plugin IDs changed and the image was renamed), `test` 43 s, `lint` 74 s. The build-output folders were deleted first, per T1's gotcha. The old `onbeat/android-build:local` image is still on this Mac and can be deleted.
 
-- [ ] **T2: Rename classes, resources and Gradle names.**
+- [x] **T2: Rename classes, resources and Gradle names.**
   - `BackingTracksApp` becomes `TrackDeckApp`, `BackingTracksTheme` becomes `TrackDeckTheme`, and `Theme.BackingTracks` becomes `Theme.TrackDeck`. The manifest changes to match.
   - User-visible strings change to "TrackDeck" and "by Jetoh · v%1$s". The edition name arrives in T6.
   - `rootProject.name = "trackdeck"`.
@@ -40,6 +40,7 @@ Rules:
   - Update the Dockerfile comments.
 
   *Done when:* green, and searching the code (`app`, `core`, `feature`, `build-logic`, `docker`, `settings.gradle.kts`) for `backingtracks`, `BackingTracks` or "Backing Tracks" finds nothing. *(AC-1 partial, AC-2)*
+  *Result (2026-12-10):* green. The old-name search finds nothing in the code. `aapt2 dump badging` shows `package: name='com.jetoh.trackdeck.debug'` and `application-label:'TrackDeck (debug)'`. Times (after deleting build outputs): `build` 74 s, `test` 39 s, `lint` 62 s.
 
 ## Phase 2: Editions
 
