@@ -32,7 +32,7 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
 - `.github/workflows/pr-labels.yml` holds the `labels` job. It requires exactly one `spec:*`, one `type:*` and one `edition:*` label, and re-runs whenever labels change. It's a separate workflow, so a label change doesn't re-run or cancel the build.
 - Shared job setup lives in a local composite action, `.github/actions/prepare-build`:
   - **The image** is built with Buildx and the GitHub Actions cache.
-  - **Gradle and the SDK** are cached through `docker-compose.ci.yml`, which swaps the named volumes for runner folders that `actions/cache` can save. Only the `build` job writes the caches.
+  - **Gradle and the SDK** are cached through `docker-compose.ci.yml`, which swaps the named volumes for runner folders that `actions/cache` can save. **Each job keeps its own cache** (`gradle-sdk-<job>-<hash>`), starting from the `build` job's cache when it has none yet. An earlier design, where only `build` saved one shared cache, left out the test and lint dependencies (`assembleDebug` never resolves them). The other jobs then downloaded them on every run, and a `429 Too Many Requests` from Maven Central failed `test` (T15a). The cost is four caches of roughly 1–1.5 GB each, within GitHub's 10 GB per repository. Only the `build` job writes the Docker image cache.
 - **Artifacts:** a green `build` uploads both debug APKs (kept 14 days). Every failing job uploads its reports (kept 7 days).
 - **Security:**
   - top-level `permissions: contents: read`;

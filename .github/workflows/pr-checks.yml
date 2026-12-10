@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/prepare-build
         with:
-          save-cache: "true"
+          cache-name: build
       - name: Build both editions
         run: docker compose run --rm build
       - name: Upload debug APKs
@@ -57,6 +57,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: test
       - name: Unit tests
         run: docker compose run --rm test
       - name: Upload reports
@@ -78,6 +80,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: lint
       - name: ktlint, detekt, Android Lint and architecture checks
         run: docker compose run --rm lint
       - name: Upload reports
@@ -97,6 +101,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/prepare-build
+        with:
+          cache-name: guardrails
       - name: Prove every guard rail fails when broken
         run: scripts/verify-guardrails.sh
       - name: Upload logs and reports

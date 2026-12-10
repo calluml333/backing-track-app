@@ -4,10 +4,9 @@ name: Prepare build environment
 description: Build the pinned build image and restore the Gradle and SDK caches.
 
 inputs:
-  save-cache:
-    description: "true in exactly one job (build), so jobs don't race to write the same cache"
-    required: false
-    default: "false"
+  cache-name:
+    description: "The job's name (build, test, lint or guardrails). Each job keeps its own Gradle and SDK cache."
+    required: true
 
 runs:
   using: composite
@@ -40,26 +39,21 @@ runs:
           USER_UID=${{ env.HOST_UID }}
           USER_GID=${{ env.HOST_GID }}
         cache-from: type=gha,scope=build-image
-        cache-to: ${{ inputs.save-cache == 'true' && 'type=gha,scope=build-image,mode=max' || '' }}
+        # Only the build job writes the image cache, so jobs don't race to write the same one.
+        cache-to: ${{ inputs.cache-name == 'build' && 'type=gha,scope=build-image,mode=max' || '' }}
 
-    - name: Restore and save Gradle and SDK caches
-      if: inputs.save-cache == 'true'
+    # One cache per job (spec 001, T15a). Each job's Gradle home holds exactly the dependencies that job
+    # resolves, so once warm no job downloads from Maven Central (whose 429 rate limit failed a run).
+    # A job with no cache yet starts from the build job's cache. actions/cache saves only on a key miss and
+    # only if the job succeeded.
+    - name: Restore (and later save) this job's Gradle and SDK caches
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ${{ runner.temp }}/ci-cache/gradle/caches
           ${{ runner.temp }}/ci-cache/gradle/wrapper
           ${{ runner.temp }}/ci-cache/android-sdk
-        key: gradle-sdk-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
-        restore-keys: gradle-sdk-
-
-    - name: Restore Gradle and SDK caches
-      if: inputs.save-cache != 'true'
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: |
-          ${{ runner.temp }}/ci-cache/gradle/caches
-          ${{ runner.temp }}/ci-cache/gradle/wrapper
-          ${{ runner.temp }}/ci-cache/android-sdk
-        key: gradle-sdk-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
-        restore-keys: gradle-sdk-
+        key: gradle-sdk-${{ inputs.cache-name }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+        restore-keys: |
+          gradle-sdk-${{ inputs.cache-name }}-
+          gradle-sdk-build-

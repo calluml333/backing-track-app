@@ -317,6 +317,11 @@ Rules:
   - **Blocking proved:** PR #1 showed `BLOCKED` while `test` was red on `9089cfc`.
   - **Found on the way:** that `test` failure was Maven Central answering `429 Too Many Requests` for JUnit and Kotest. Only the `build` job saves the Gradle cache, and `assembleDebug` never resolves test or lint dependencies, so `test`, `lint` and `guardrails` download them on every run. This is a gap in the T11 cache design, and needs a fix before T16.
 
+- [ ] **T15a: One Gradle cache per CI job.** *(Added 2026-12-10 with your approval, after T15 found a Maven Central 429.)*
+  In `.github/actions/prepare-build`, replace `save-cache` with a required `cache-name`. Every job restores and saves `gradle-sdk-<job>-<hash>`, falling back to `gradle-sdk-build-`. Only `build` still writes the image cache. Update plan.md and ADR-0005.
+  *Tests:* `actionlint` is clean. On PR #1, one run seeds the four caches. A second run shows no `Download https://repo.maven.apache.org` lines in any job's log, and all five checks are green.
+  *Done when:* both tests pass. *(AC-13, AC-14)*
+
 - [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
   - Clone the branch into the scratchpad.
   - Run `build`, `test`, `lint` and `scripts/verify-guardrails.sh` from cold. Record the times.
