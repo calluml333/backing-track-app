@@ -63,7 +63,7 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - **Change from the plan:** globs are converted to regexes instead of compared with `[[ == ]]`. In bash, `*` also matches `/`, so `*.gradle.kts` would have "covered" `foo/build.gradle.kts`, which the labeler (minimatch) doesn't label. Now `**` matches anything and `*` matches anything except `/`, the same as the labeler. Checked by hand: a root `sub-probe.gradle.kts` is covered, and `foo/build.gradle.kts` is reported as unmapped.
   - `shellcheck` is clean. One SC2016 is suppressed with a reason: the `$` in a sed pattern is a regex character, not an expansion.
 
-- [ ] **T4: Area labels workflow.**
+- [x] **T4: Area labels workflow.**
   - New `.github/workflows/pr-areas.yml`, as in the plan:
     - top level `permissions: {}`;
     - one job, `areas`, with `contents: read` and `pull-requests: write`;
@@ -74,6 +74,10 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
   *Tests:* `actionlint` is clean. The real run is proved in T6.
   *Done when:* green, and `actionlint` is clean. *(AC-2, partly)*
+  *Result (2026-12-10):* green, and `actionlint` 1.7.12 is clean for all three workflows.
+  - `pr-areas.yml` is as planned, plus a `concurrency` group per PR, so a quick second push cancels a stale labelling run.
+  - ADR-0005 records the one write permission and why it's safe. ADR-0003 records `actions/labeler` v7.0.0 (`bf12e9b0…`), and the `koalaman/shellcheck:v0.11.0` image used since T1, which is pinned by tag only.
+  - The real run is proved in T6.
 
 - [ ] **T5: Docs.**
   - README, PR section: the area group, how it's applied automatically, and that it isn't required.

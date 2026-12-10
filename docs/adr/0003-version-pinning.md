@@ -64,6 +64,8 @@ CI (`.github/workflows/`, `.github/actions/prepare-build/`). Actions are pinned 
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `docker/setup-buildx-action` | v4.4.1 | `f87e5991a6d7451dcb8d9637bfbc97413f497069` |
 | `docker/build-push-action` | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` |
+| `actions/labeler` *(spec 008, 2026-12-10)* | v7.0.0 (released 2026-07-21) | `bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13` |
+| `shellcheck` (local check only) | 0.11.0 | Image `koalaman/shellcheck:v0.11.0`, by tag. It's also bundled in actionlint, which is pinned by digest. |
 | `actionlint` (local check only, with shellcheck 0.11.0) | 1.7.12 | Image `rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667` |
 
 **Known gap:** `git` in the build image comes from Ubuntu apt (`1:2.43.0-1ubuntu7.5` today). The base image is pinned by digest, which fixes the starting point, but `apt-get install git` isn't pinned to a version. Pinning it would break the build whenever Ubuntu removes that version from `noble-updates`. It is accepted as is: git isn't part of the app build's output.

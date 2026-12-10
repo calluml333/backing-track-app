@@ -42,9 +42,14 @@ Until now, the green bar (build, test, lint) and the guard-rail script only ran 
   - label names passed through an environment variable, never inlined into scripts;
   - every action pinned to a full commit SHA;
   - per-job timeouts, and superseded runs cancelled.
+- **The one write permission** *(added 2026-12-10, spec 008)*: `.github/workflows/pr-areas.yml` has `permissions: {}` at the top level, and its single `areas` job has `contents: read` and `pull-requests: write`. That job runs `actions/labeler`, pinned by SHA, to set the `area:*` labels.
+  - It's acceptable because the job checks out and runs nothing from the PR: the labeler reads `.github/labeler.yml` through the API.
+  - It still uses only the `pull_request` trigger. On a PR from a fork, GitHub gives it a read-only token, so it fails rather than gaining write access.
+  - It isn't a required check, so a labeler outage never blocks a merge.
 
 ### Labels and branch protection
 - The labels are defined in `.github/labels.yml` and created with `scripts/sync-labels.sh` in the dev container. There's one `spec:NNN` label per spec folder.
+- `area:*` labels *(spec 008)* map one-to-one to the repo layout, in `.github/labeler.yml`. They're applied automatically and aren't required. `scripts/verify-areas.sh`, run by the `guardrails` check, fails if a tracked file has no area.
 - `main` is protected by a repository ruleset: PRs only, all five checks required, the branch must be up to date, and no force-pushes or deletion. It's applied only with your approval.
 
 ## Consequences

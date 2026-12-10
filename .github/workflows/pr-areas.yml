@@ -1,0 +1,36 @@
+# Area labels (spec 008, AC-2): sets the area:* labels on every PR into main from its changed paths, using the
+# mapping in .github/labeler.yml. sync-labels removes areas the PR no longer touches. Not a required check:
+# area labels are informational (spec 008, Q2), and the labels check ignores them.
+#
+# The only write permission in CI (ADR-0005). It's safe because:
+#   - it runs only on pull_request, never pull_request_target. PRs from forks get a read-only token, so the
+#     job fails rather than gaining write access;
+#   - nothing from the PR is checked out or run. The labeler reads labeler.yml through the API;
+#   - the action is pinned to a full commit SHA, and the write permission is scoped to this one job.
+# Labels set with GITHUB_TOKEN don't trigger other workflows. Nothing depends on that.
+name: PR areas
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: pr-areas-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  areas:
+    name: areas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Set area labels from the changed paths
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true
