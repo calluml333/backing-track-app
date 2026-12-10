@@ -78,7 +78,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green. *(AC-6, AC-13, AC-15)*
   *Result:* done, 7 tests. `CheckLibraryHealth` implements `LibraryHealthMonitor` itself; `LibraryHealthSession` (T7) only runs it after cleanup. Tracks are checked in library order, so the top of the list settles first. A probe that throws flags the track DAMAGED and the check carries on. Tracks imported after the check started aren't in the map, and the screen treats them as OK, since import has just probed them. The plan's port table is updated for T3's `stage` change.
 
-- [ ] **T5: `FileTrackStore`.**
+- [x] **T5: `FileTrackStore`.**
   In `:core:data`, using only `java.io` and `java.nio.file`, with the root folder passed in:
   - `stage`: a 64 KB streamed copy to `.part`, with SHA-256 through `DigestInputStream`, then `fsync`;
   - `commit`: an atomic move;
@@ -94,6 +94,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - 64 MB streams through with a small test heap.
 
   *Done when:* green. *(AC-5, AC-6)*
+  *Result:* done, 12 tests. Following T3's change, the store takes an `openSource` function and opens the picked file itself. Read failures (including `SecurityException`) are `Unreadable`; a write failure whose message says `ENOSPC` is `NoSpace`; any other write error is thrown, and the import reports that file as unreadable. `pathOf` returns the `.part` path while a file is only staged, because the probe reads it before commit. The SHA-256 is computed by hand over the 64 KB chunks rather than through `DigestInputStream`, and hex is built by hand, not with `String.format`. Instead of a small test heap, the 64 MB test checks that no read asks for more than 64 KB. The module's placeholder file and T1's placeholder test are deleted.
 
 - [ ] **T6: `Media3AudioProbe` and audio fixtures.**
   - First, check Media3 1.11.1's `MetadataRetriever` API, and use the extractor fallback from the plan if it doesn't fit. Record which one was used.
