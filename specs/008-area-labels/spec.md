@@ -1,6 +1,6 @@
 # 008 – Area labels for pull requests
 
-Status: Approved (2026-12-10). **Amendment A** (JDK guard rail, AC-7 to AC-9) approved 2026-12-10.
+Status: **Implemented** (signed off 2026-12-10). Approved (2026-12-10). **Amendment A** (JDK guard rail, AC-7 to AC-9) approved 2026-12-10.
 Requirements: Scope §6.2 (Docker and CI), §6.3 (repo layout), §7 (spec-driven workflow). Tooling only: no app behaviour changes.
 
 ## Summary

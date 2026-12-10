@@ -1,6 +1,6 @@
 # 008 – Area labels: tasks
 
-Status: Approved (2026-12-10)
+Status: Approved (2026-12-10). **Done** (2026-12-10).
 Spec: [spec.md](spec.md) (with Amendment A) · Plan: [plan.md](plan.md)
 
 **Rules for every task:**
@@ -127,9 +127,10 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
     - **Observed:** `actions/cache` searches the current branch for every fallback key before it looks at `main`. So on PR #2, `lint` restored the PR's own `build` cache, not `main`'s `guardrails` cache. The new fallback helps a brand-new PR, which is the case that broke.
   - **Process note:** combining `git rm` with a `bash -c` script in one command was stopped by a safety check, so the probe was removed in a separate command. Nothing was lost.
 
-- [ ] **T7: Sign-off and merge.** ⏸
+- [x] **T7: Sign-off and merge.**
   Fill in the acceptance checklist, set the spec to Implemented, push, and wait for green checks. Merge the PR **only with your approval**. The merge also proves your token's Contents write access.
   *Done when:* every AC is met, you sign off, and the PR is merged.
+  *Result (2026-12-10):* you signed off spec 008 and approved the merge. PR #2 is merged into `main` with a merge commit, once all five checks were green. The merge also proves your fine-grained token's Contents write access (AC-6).
 
 ---
 
