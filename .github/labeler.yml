@@ -1,0 +1,75 @@
+# Area labels (spec 008): which parts of the repo a PR touches. The only place paths map to areas (AC-3).
+# Applied by .github/workflows/pr-areas.yml (actions/labeler, sync-labels: true).
+# scripts/verify-areas.sh checks that every tracked file matches at least one glob (AC-4).
+# Format, kept simple so verify-areas.sh can read it: one single-quoted glob per line; no {}, [], ! or ?.
+# Adding a module or top-level folder? Add its area here and in labels.yml, then run scripts/sync-labels.sh.
+
+'area:app':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'app/**'
+
+'area:domain':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'core/domain/**'
+
+'area:data':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'core/data/**'
+
+'area:playback':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'core/playback/**'
+
+'area:library':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'feature/library/**'
+
+'area:sets':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'feature/sets/**'
+
+'area:player':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'feature/player/**'
+
+'area:build':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'build-logic/**'
+          - 'gradle/**'
+          - 'config/**'
+          - 'scripts/**'
+          - '*.gradle.kts'
+          - 'gradle.properties'
+          - 'gradlew'
+          - 'gradlew.bat'
+          - '.editorconfig'
+          - '.gitignore'
+
+'area:docker':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docker/**'
+          - 'docker-compose*.yml'
+          - '.dockerignore'
+          - '.devcontainer/**'
+
+'area:ci':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+
+'area:docs':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - 'specs/**'
+          - 'README.md'
+          - 'CLAUDE.md'

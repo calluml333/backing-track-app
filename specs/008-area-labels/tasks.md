@@ -37,13 +37,17 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - `shellcheck` 0.11.0 is clean. It ran from the official `koalaman/shellcheck:v0.11.0` image, the same version actionlint bundles.
   - **Change from the plan:** the "file must not exist" check is a start-up refusal with its own message, rather than a numbered check. If the file existed, every later check would run on the wrong JDK, so the script stops before any of them run.
 
-- [ ] **T2: Area labels and the mapping.**
+- [x] **T2: Area labels and the mapping.**
   - `.github/labels.yml`: add the 11 `area:*` labels, colour `BFDADC`, each with a description.
   - New `.github/labeler.yml`: one entry per area, using `changed-files` → `any-glob-to-any-file`, with one single-quoted glob per line, as in the spec's AC-1 table.
   - Run `docker compose run --rm dev scripts/sync-labels.sh`. This is also the first write with your fine-grained token: it needs Issues write.
 
   *Tests:* `gh label list` shows the 11 labels in `BFDADC`; the `labeler.yml` globs match the spec's table, checked by eye.
   *Done when:* green, and the labels exist on GitHub. *(AC-1, AC-3)*
+  *Result (2026-12-10):* green.
+  - `sync-labels.sh` created the 11 `area:*` labels, all in `BFDADC`. This was the first write with your fine-grained token, and it proves Issues write access.
+  - `.github/labeler.yml` has 11 areas and 26 globs, matching the spec's table. Ruby's YAML parser loads both files, and every labeler key has a label in `labels.yml`.
+  - **Fixed on the way:** two label descriptions contained `: `, which isn't valid in plain YAML (`sync-labels.sh` reads the file with `awk`, so it didn't notice). They're reworded. The labeler keys are quoted (`'area:app':`) for safety.
 
 - [ ] **T3: Completeness check.**
   - New `scripts/verify-areas.sh`: read the globs from `labeler.yml` with `awk`, and reject any containing `{`, `[`, `!` or `?`. Match every `git ls-files` path against them with `[[ == ]]`. Exit 1 listing unmapped files, or exit 0 with the count. Bash 3.2 compatible.
