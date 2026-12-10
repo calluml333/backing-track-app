@@ -1,0 +1,132 @@
+# 001 – Tasks: TrackDeck Editions
+
+Status: Draft
+Plan: [plan.md](plan.md) (approved 2026-12-10)
+
+Rules:
+- All work happens on `feature/001-trackdeck-editions`. **Nothing is committed directly to `main`.** The branch is merged only after spec 001 is signed off (T11) and you approve the merge.
+- Work in order. Each task ends with its **Done when** check passing, then one commit whose message starts with the task ID, for example `001-T3: …`.
+- "Green" means `docker compose run --rm build`, `test` and `lint` all exit 0. **Every task ends green.**
+- A task marked ⏸ needs you.
+
+---
+
+## Phase 1: Rename (no behaviour change)
+
+- [ ] **T1: Rename packages and namespaces.**
+  - `git mv` every Kotlin source and test from `com/onbeat/backingtracks/...` to `com/onbeat/trackdeck/...`, in all seven modules.
+  - Update `package` and `import` lines.
+  - Set each module's `namespace` to `com.onbeat.trackdeck.<module>`, and `:app`'s to `com.onbeat.trackdeck`.
+  - For now, keep `:app`'s `applicationId` as a single app: `com.onbeat.trackdeck`. T4 splits it.
+
+  *Tests:* the existing `DurationFormattingTest` (moved) still passes.
+  *Done when:* green. *(AC-2 partial)*
+
+- [ ] **T2: Rename classes, resources and Gradle names.**
+  - `BackingTracksApp` becomes `TrackDeckApp`, `BackingTracksTheme` becomes `TrackDeckTheme`, and `Theme.BackingTracks` becomes `Theme.TrackDeck`. The manifest changes to match.
+  - User-visible strings change to "TrackDeck" and "by OnBeat · v%1$s". The edition name arrives in T6.
+  - `rootProject.name = "trackdeck"`.
+  - The build-logic `group` becomes `com.onbeat.trackdeck.buildlogic`.
+  - Update the Dockerfile comments.
+
+  *Done when:* green, and searching the code (`app`, `core`, `feature`, `build-logic`, `docker`, `settings.gradle.kts`) for `backingtracks`, `BackingTracks` or "Backing Tracks" finds nothing. *(AC-1 partial, AC-2)*
+
+## Phase 2: Editions
+
+- [ ] **T3: `Edition` in the domain.**
+  Add `enum class Edition { LITE, PRO }` to `:core:domain`, with KDoc that cites AC-6.
+  *Tests:* none of its own, since it has no behaviour (see the plan's test strategy). `verifyPureKotlin` still passes.
+  *Done when:* green. *(AC-6 partial)*
+
+- [ ] **T4: Flavors in the convention plugin.**
+  Add `build-logic/.../Editions.kt` with `configureEditions()`, and call it from `AndroidApplicationConventionPlugin`. It sets:
+  - the dimension `edition` and the flavors `lite` and `pro`;
+  - `applicationIdSuffix` `.lite` or `.pro` per flavor;
+  - a typed `BuildConfig.EDITION` field per flavor.
+
+  `:app` keeps `applicationId = "com.onbeat.trackdeck"`.
+  *Done when:* green. `build` produces `app/build/outputs/apk/lite/debug/app-lite-debug.apk` and `app/build/outputs/apk/pro/debug/app-pro-debug.apk`. `aapt2 dump badging` shows the package names `com.onbeat.trackdeck.lite.debug` and `com.onbeat.trackdeck.pro.debug`. `lint` must still pass at this point, so this task also changes `docker-compose.yml` to run `:app:lintLiteDebug :app:lintProDebug` instead of `:app:lintDebug`. **Record** the cold, warm and no-change `build` times in the Result line, and stop if the warm build takes more than about 60 s. *(AC-3, AC-4, AC-8, AC-9 partial)*
+
+- [ ] **T5: Per-edition resources and launcher icons.**
+  - Add `app/src/lite/res/values/` and `app/src/pro/res/values/` (`app_name`, `edition_name`, `edition_accent`).
+  - Add `app/src/liteDebug/res/values/strings.xml` and `app/src/proDebug/res/values/strings.xml` (`app_name` with " (debug)").
+  - Delete `app/src/debug/res`.
+  - The launcher foreground uses `@color/edition_accent`: Lite `#FFFFB300`, Pro `#FFA78BFA`.
+
+  *Done when:* green, and `aapt2 dump badging` shows `application-label:'TrackDeck Lite (debug)'` and `'TrackDeck Pro (debug)'`. *(AC-1, AC-4, AC-5)*
+
+- [ ] **T6: Edition on screen.**
+  - `PlaceholderScreen` shows `edition_name` and "by OnBeat · v0.0.1".
+  - `TrackDeckTheme(edition: Edition)` uses amber for Lite and violet for Pro as `primary`.
+  - `MainActivity` passes `BuildConfig.EDITION`.
+  - Update the previews.
+
+  *Done when:* green. *(AC-1, AC-6)*
+
+- [ ] **T7: Pro-only code and the leak check.**
+  - Add `app/src/pro/kotlin/com/onbeat/trackdeck/pro/ProPlaceholder.kt`, an internal object with KDoc that explains the Pro-only package rule.
+  - Add `VerifyNoProCodeTask` and `registerVerifyNoProCodeInLite()`. They read the classes from every scope through the Variant API, for each lite variant, and are wired into `verifyArchitecture` and `check`.
+
+  *Tests:* manually, before committing:
+  - add `com.onbeat.trackdeck.pro.Leak` to `app/src/main` and confirm `lint` fails with a message naming the class;
+  - remove it and confirm `lint` passes.
+
+  If the scoped-artifacts API misbehaves, use the plan's fallback (scan the lite APK's dex files) and record it in the Result line.
+  *Done when:* green, and the manual leak test above behaves as described. *(AC-7)*
+
+## Phase 3: Guard rails and docs
+
+- [ ] **T8: Verification script.**
+  `git mv scripts/verify-m0.sh scripts/verify-guardrails.sh` and update it:
+  - **Both APKs:** they exist, they request no INTERNET permission (`aapt2 dump permissions`), and their package names and labels are correct (`aapt2 dump badging`).
+  - **Four** `verify*NoInternetPermission` reports exist after `lint`.
+  - `ProPlaceholder` is in the Pro APK's dex and not in the Lite APK's dex.
+  - The AC-2 old-name search finds nothing (it excludes `specs/000-*`, ADR-0002/0003 and `.git`).
+  - `productFlavors` appears only in `build-logic/`.
+  - **New negative test:** a Pro-only class in `app/src/main` must fail `lint`.
+  - All the existing negative tests (ktlint, a failing test, an AndroidX dependency in the domain, INTERNET) still fail as expected.
+
+  *Done when:* the script passes end to end. *(AC-2, AC-3, AC-4, AC-7, AC-8, AC-9, AC-10)*
+
+- [ ] **T9: Docs.**
+  - `CLAUDE.md`: new names and packages, the APK paths in "Definition of green", the new script name, and a new **Editions** section. That section says where Pro-only code goes, that Lite never contains Pro code, that there are no runtime edition switches, and that green and red are kept for playback status.
+  - `README.md`: building and installing each edition, and uninstalling the old `com.onbeat.backingtracks.debug` once.
+  - ADR-0001: a note about the name.
+  - `docs/PROJECT_SCOPE.md` §6.4 and `specs/README.md` status: check they match what was built.
+
+  *Done when:* green, and the T8 old-name search still passes. *(AC-12)*
+
+- [ ] **T10: On the tablet. ⏸**
+  - `adb uninstall com.onbeat.backingtracks.debug`.
+  - `adb install` both debug APKs.
+  - Open each one and check the label, the icon colour, the edition name and the accent.
+  - Save a screenshot of the launcher showing both icons as `specs/001-trackdeck-editions/t10-device.png`.
+
+  *Done when:* you confirm that both apps install side by side, open without crashing, and look right. *(AC-1, AC-5, AC-11)*
+
+- [ ] **T11: Fresh-clone verification and sign-off. ⏸**
+  - Clone the branch into the scratchpad.
+  - Run `build`, `test`, `lint` and `scripts/verify-guardrails.sh` from cold. Record the times.
+  - Fill in the acceptance checklist below.
+  - Set ADR-0004 to Accepted, and set the spec status to Implemented.
+
+  *Done when:* every AC is met and you sign off. The merge into `main` happens only with your approval.
+
+---
+
+## Acceptance checklist
+
+| AC | Covered by | Met |
+|---|---|---|
+| AC-1 Names | T2, T5, T6, T10 | |
+| AC-2 Packages | T1, T2, T8 | |
+| AC-3 Flavor defined once | T4, T8 | |
+| AC-4 Application IDs | T4, T5, T8 | |
+| AC-5 Distinct icons | T5, T10 | |
+| AC-6 Edition constant | T3, T4, T6 | |
+| AC-7 Pro leak check | T7, T8 | |
+| AC-8 Both APKs | T4, T8 | |
+| AC-9 Lint and INTERNET on all variants | T4, T8 | |
+| AC-10 Verification script | T8 | |
+| AC-11 Side by side on the tablet | T10 | |
+| AC-12 Docs | T9 | |

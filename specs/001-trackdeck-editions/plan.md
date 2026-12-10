@@ -1,6 +1,6 @@
 # 001 – Plan
 
-Status: Draft
+Status: Approved
 Spec: [001 – TrackDeck Editions](spec.md) (Approved 2026-12-10)
 
 ## Approach
@@ -99,7 +99,7 @@ The leak check reads the variant's **compiled classes from every scope**: the ap
 | AC-8 Both APKs | The verify script checks both files exist after `build`. |
 | AC-9 Lint and INTERNET on all variants | `lint` runs both flavor lint tasks, and `verifyArchitecture` depends on all four `verify*NoInternetPermission` tasks. The existing negative INTERNET test still has to fail `lint`. The script also checks that four report files exist. |
 | AC-10 Script | `scripts/verify-guardrails.sh` passes end to end. Every negative test, old and new, fails as expected. |
-| AC-11 Device | Manual, on the Galaxy Tab A11: uninstall the old app, install both APKs, open each, and take a screenshot of the launcher with both icons. The screenshot is saved as `specs/001-trackdeck-editions/t-device.png`. |
+| AC-11 Device | Manual, on the Galaxy Tab A11: uninstall the old app, install both APKs, open each, and take a screenshot of the launcher with both icons. The screenshot is saved as `specs/001-trackdeck-editions/t10-device.png`. |
 | AC-12 Docs | Review, plus the AC-2 search. ADR-0004 exists and is Accepted. |
 
 The existing domain tests (`DurationFormattingTest`) move package and must still pass. `Edition` gets no unit test of its own: it's a two-value enum with no behaviour, and the compile-time checks above cover it.
