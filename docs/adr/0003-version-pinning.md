@@ -45,6 +45,28 @@ A live-performance app needs builds that can be reproduced. Every build tool and
 | ktlint engine | **1.8.0** | 1.8.0 | Latest stable |
 | detekt | **2.0.0-alpha.7** ⚠ | 1.23.8 (stable) | **Exception.** See below. |
 
+### Added by spec 001, Amendment A (checked 2026-12-10)
+Dev container tools (`docker/Dockerfile`, `dev` stage only, so the build image doesn't change):
+
+| Tool | Version | How it's pinned |
+|---|---|---|
+| GitHub CLI `gh` | 2.106.1 (released 2026-12-04) | Release tarball URL plus SHA-256 `1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d`, which matches `gh_2.106.1_checksums.txt` |
+| Android platform-tools (`adb`) | 37.0.3, stable channel-0 | URL plus SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1`. The SHA-1 `e1579b28…` matches `repository2-3.xml`. 37.0.4 is on channel-2 (beta), so it isn't used |
+
+CI (`.github/workflows/`, `.github/actions/prepare-build/`). Actions are pinned to the full commit SHA of the release tag:
+
+| Action or tool | Version | Pinned to |
+|---|---|---|
+| Runner image | `ubuntu-24.04` | Named release, not `ubuntu-latest` |
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/cache` (and `actions/cache/restore`) | v6.1.0 | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
+| `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| `docker/setup-buildx-action` | v4.4.1 | `f87e5991a6d7451dcb8d9637bfbc97413f497069` |
+| `docker/build-push-action` | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` |
+| `actionlint` (local check only, with shellcheck 0.11.0) | 1.7.12 | Image `rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667` |
+
+**Known gap:** `git` in the build image comes from Ubuntu apt (`1:2.43.0-1ubuntu7.5` today). The base image is pinned by digest, which fixes the starting point, but `apt-get install git` isn't pinned to a version. Pinning it would break the build whenever Ubuntu removes that version from `noble-updates`. It is accepted as is: git isn't part of the app build's output.
+
 ### Exceptions
 **detekt 2.0.0-alpha.7.** The only stable detekt, 1.23.8, was built against Kotlin 2.0.21, AGP 8.8.1 and Gradle 8.12.1. Its Gradle plugin's Android integration predates AGP 9, which removed the old variant API, and its built-in Kotlin parser is four minor versions behind ours. The 2.0 alpha line is built and tested against Gradle 9.9.3, Kotlin 2.4.21 and AGP 9.5.3, which is our toolchain.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2329 # check functions are called indirectly, by name, through check()
 # verify-guardrails.sh: proves the green bar passes AND that every guard rail really fails when its rule
 # is broken. Covers spec 000 (M0) and spec 001 (TrackDeck Lite and Pro editions).
 #
@@ -11,8 +12,7 @@
 #
 # Logs: build/verify-guardrails/*.log
 set -uo pipefail
-
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 2
 
 LOG_DIR=build/verify-guardrails
 DOMAIN_PKG=core/domain/src/main/kotlin/com/jetoh/trackdeck/core/domain

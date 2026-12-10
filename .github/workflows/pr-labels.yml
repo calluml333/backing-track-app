@@ -1,0 +1,44 @@
+# Labels check (spec 001, AC-16). Every PR into main needs exactly one spec:*, one type:* and one
+# edition:* label (defined in .github/labels.yml). Re-runs whenever labels change.
+#
+# Security: no checkout, no secrets, read-only token. Label names come from the event payload through
+# an environment variable, never pasted into the script, so label text can't inject shell commands.
+name: PR labels
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  labels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require one spec, one type and one edition label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          echo "Labels on this PR: $(jq -r 'join(", ")' <<< "$LABELS")"
+          problems=0
+          for group in spec type edition; do
+            matches=$(jq -r --arg p "$group:" '[.[] | select(startswith($p))] | join(", ")' <<< "$LABELS")
+            count=$(jq -r --arg p "$group:" '[.[] | select(startswith($p))] | length' <<< "$LABELS")
+            if [[ "$count" -eq 0 ]]; then
+              echo "::error::Missing a $group:* label. Add exactly one (see .github/labels.yml)."
+              problems=1
+            elif [[ "$count" -gt 1 ]]; then
+              echo "::error::More than one $group:* label ($matches). Keep exactly one."
+              problems=1
+            else
+              echo "OK: $matches"
+            fi
+          done
+          exit "$problems"

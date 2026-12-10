@@ -191,7 +191,7 @@ Rules:
   - **Small change from the plan:** the dev image has neither `yq` nor `python3`, so `labels.yml` uses a strict, simple layout that the script reads with `awk`. The script checks each colour is valid.
   - **Sign-in:** `gh auth status` shows a **classic** OAuth token (scopes `repo`, `workflow`, `gist`, `read:org`), not the fine-grained one suggested. It works, but it reaches every repository on the account. Swapping it for a fine-grained token is recommended later.
 
-- [ ] **T11: CI workflow.**
+- [x] **T11: CI workflow.**
   - Add `.github/workflows/pr-checks.yml`. It runs on `pull_request` into `main` (opened, synchronize, reopened, labeled, unlabeled, edited) and on `push` to `main`. It has five jobs, `build`, `test`, `lint`, `guardrails` and `labels`, on `ubuntu-24.04`, each with a 30-minute timeout.
   - The first four jobs set `HOST_UID`/`HOST_GID`, build the `build` stage with Buildx and the GHA cache, restore the Gradle and SDK cache folders, and run the same compose service or script as on the Mac. They use the new `docker-compose.ci.yml` override, which mounts runner folders instead of named volumes. Only `build` saves the cache.
   - Artifacts: on success, `build` uploads both APKs (kept 14 days). Every job, on failure, uploads `**/build/reports/**` (kept 7 days).
@@ -204,6 +204,19 @@ Rules:
 
   *Tests:* the workflow file passes `actionlint`, run once with `docker run --rm` and a pinned digest (nothing installed on the Mac). The real proof is in T14.
   *Done when:* green locally and `actionlint` is clean. *(AC-13, AC-14, AC-15, AC-16 partial)*
+  *Result (2026-12-10):* green locally (`build` 21 s, `test` 17 s, `lint` 24 s).
+  - **Lint results:**
+    - `actionlint` 1.7.12 (pinned image digest) reports 0 errors in both workflows. Its built-in `shellcheck` 0.11.0 checks the inline scripts too.
+    - `shellcheck` over `verify-guardrails.sh`, `sync-labels.sh` and `entrypoint.sh` found one real issue: `cd` without `|| exit`. It's fixed. The "function never invoked" notices are false alarms, because those functions are called through `check()`, so they're disabled at the top of the file with a comment.
+  - **Two changes from the plan:**
+    1. **The labels check is a separate workflow**, `pr-labels.yml`. If it lived in `pr-checks.yml`, every label change would re-run the whole build and, through `concurrency`, cancel one that was already running. The check names on the PR are still `build`, `test`, `lint`, `guardrails` and `labels`.
+    2. **Shared job setup is a local composite action**, `.github/actions/prepare-build`, instead of the same steps copied into four jobs. It:
+       - sets `HOST_UID`/`HOST_GID`, `CI_CACHE_DIR` and `COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml`;
+       - builds the `build` stage with Buildx and the GHA cache, where only the `build` job writes the cache;
+       - restores the Gradle and SDK folders, where only `build` saves them.
+  - **Guard rails in CI:** setting `COMPOSE_FILE` means `verify-guardrails.sh` uses the CI volumes with no changes to the script. The `guardrails` job has a 45-minute timeout and every other job 30.
+  - **Versions:** every pinned version and action SHA is in ADR-0003 (new section "Added by spec 001, Amendment A"), along with the known gap about apt's `git`.
+  - **Still to prove:** the workflows haven't run on GitHub yet. That happens in T14.
 
 ## Phase 5: Docs, device, PR and sign-off
 
