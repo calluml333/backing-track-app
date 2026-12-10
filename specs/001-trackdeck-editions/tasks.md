@@ -273,7 +273,7 @@ Rules:
   - The app drawer screenshot is `t13-device.png`.
   - **Found on the way:** the first `adb connect` after turning wireless debugging back on can fail; retrying a couple of seconds later works. A "Connection refused" means the port on screen is stale, so toggle wireless debugging and read it again.
 
-- [ ] **T14: Open spec 001's PR and prove the checks. ⏸**
+- [x] **T14: Open spec 001's PR and prove the checks.**
   1. Open the PR from `feature/001-trackdeck-editions` into `main` with `gh pr create`, using the template, with **no labels** at first. Expect `labels` to fail and list what's missing.
   2. Add `spec:001`, `type:feature` and `edition:shared`, and expect `labels` to pass.
   3. Briefly add a second `type:*` label, expect a failure, then remove it.
@@ -282,6 +282,27 @@ Rules:
 
   Record each check's run time, and look at caching if a cached run takes more than about 20 minutes.
   *Done when:* all five checks are green on the PR. *(AC-13, AC-14, AC-15, AC-16, AC-17)*
+  *Result (2026-12-10):* all five checks are green on PR [#1](https://github.com/calluml333/backing-track-app/pull/1). It was opened from the dev container with the template.
+  1. **No labels:** `labels` failed with one error per group: missing `spec:*`, `type:*` and `edition:*`.
+  2. **`spec:001`, `type:feature`, `edition:shared` added:** `labels` passed.
+  3. **`type:docs` added as well:** `labels` failed with "More than one type:* label (type:feature, type:docs)". It passed again once `type:docs` was removed.
+  4. **Throwaway failing test (`b4a06a5`):** `test` failed at `CiProbeTest.kt:10` and uploaded `test-reports`. `guardrails` also failed, because it runs the green bar first, and uploaded `guardrails-logs`. `build` and `lint` stayed green. The test was removed in `aafb5d4`.
+  5. **Final run (`aafb5d4`):** all green, with `debug-apks` (25.6 MB, both APKs) attached.
+
+  Run times:
+
+  | Check | First run (cold caches) | Final run (warm) |
+  |---|---|---|
+  | `build` | 4 min 28 s | 1 min 40 s |
+  | `test` | 3 min 8 s | 1 min 22 s |
+  | `lint` | 3 min 50 s | 2 min 25 s |
+  | `guardrails` | 6 min 42 s | 4 min 11 s |
+  | `labels` | – | 3 s |
+
+  Every run is well under the 20-minute threshold, so caching needs no work.
+  - **Changes made on the way:** the missing-label error now reads "No edition:* label" instead of "Missing a edition:* label".
+  - **Noticed:** `docker/build-push-action` also uploads a small build-record artifact (`*.dockerbuild`, about 40 KB) per job. It's harmless, so I left it.
+  - **Tracking:** the app tracks the PR but couldn't read its checks ("Could not fetch PR state"), so they were read with `gh` in the dev container.
 
 - [ ] **T15: Protect `main`. ⏸**
   I show you the exact `gh api` ruleset command: require a PR, require the five checks, require the branch to be up to date, and block force-pushes and deletion. **I run it only after you approve.**
