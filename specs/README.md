@@ -29,7 +29,7 @@ Tooling specs take the next free number.
 
 | # | Feature | Requirements | Status |
 |---|---|---|---|
-| 008 | area-labels | §6.2, §6.3, §7 (tooling) | In progress: T1–T5 done; T6–T7 (PR proof, sign-off) to go. Includes Amendment A (JDK guard rail) |
+| 008 | area-labels | §6.2, §6.3, §7 (tooling) | In progress: T1–T6 done (PR #2, all checks green); T7 (sign-off) to go. Includes Amendment A (JDK guard rail) |
 
 ---
 

@@ -99,7 +99,7 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - **`CLAUDE.md`:** a rule to give every new module or top-level folder an area, and a gotcha about the JDK and daemon JVM criteria.
   - **`specs/README.md`:** spec 008's status updated.
 
-- [ ] **T6: Open the PR and prove the labels.** ⏸
+- [x] **T6: Open the PR and prove the labels.**
   1. Open the PR from `feature/008-area-labels` into `main` with the template. Add `spec:008`, `type:build` and `edition:shared`.
   2. **Expect:** `areas` adds exactly `area:ci`, `area:build` and `area:docs`, and all five required checks are green.
   3. Push a throwaway commit that adds `core/domain/AREA_PROBE.md`. **Expect:** `area:domain` is added.
@@ -107,6 +107,25 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
   The PR's history keeps the two throwaway commits. If the labeler can't read `labeler.yml` without a checkout, fix it with a read-only `actions/checkout` (`persist-credentials: false`), and record that in the Result line and ADR-0005.
   *Done when:* steps 2 to 4 are seen on the PR. *(AC-2, AC-4)*
+  *Result (2026-12-10):* done, on PR [#2](https://github.com/calluml333/trackdeck/pull/2).
+  1. **Opened** with `spec:008`, `type:build` and `edition:shared`. `areas` added exactly `area:build`, `area:ci` and `area:docs` in 7 s. The labeler read `labeler.yml` **without a checkout**, as planned.
+  2. **Probe added** (`8a013ab`, `core/domain/AREA_PROBE.md`): `area:domain` was added.
+  3. **Probe removed** (`f63ff3b`): `area:domain` was removed. All five required checks are green, plus `areas`.
+
+     | Check | Time |
+     |---|---|
+     | `build` | 1 min 31 s |
+     | `test` | 1 min 34 s |
+     | `lint` | 1 min 59 s |
+     | `guardrails` | 3 min 23 s |
+     | `labels` | 3 s |
+
+  - **Broke on the way, and fixed** (you approved the fix on 2026-12-10):
+    - **What happened:** the first run's `lint` failed on a Maven Central 429. It had started cold, because **GitHub scopes caches to a branch**: a PR can restore only its own caches and `main`'s, never another PR's. On `main`, the post-merge run of PR #1 had also lost `build` and `lint` to 429s. So `main` was red for those two checks, and had only the `test` and `guardrails` caches.
+    - **Fix:** in `prepare-build`, a job with no cache now falls back to the **`guardrails` cache** first (it holds every job's dependencies), then to `build`'s (`0ed10be`). ADR-0005 now explains branch scoping.
+    - **Reruns:** I reran `main`'s failed jobs. `main` is green, and has all four caches.
+    - **Observed:** `actions/cache` searches the current branch for every fallback key before it looks at `main`. So on PR #2, `lint` restored the PR's own `build` cache, not `main`'s `guardrails` cache. The new fallback helps a brand-new PR, which is the case that broke.
+  - **Process note:** combining `git rm` with a `bash -c` script in one command was stopped by a safety check, so the probe was removed in a separate command. Nothing was lost.
 
 - [ ] **T7: Sign-off and merge.** ⏸
   Fill in the acceptance checklist, set the spec to Implemented, push, and wait for green checks. Merge the PR **only with your approval**. The merge also proves your token's Contents write access.
@@ -118,12 +137,12 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Area labels defined | T2 | |
-| AC-2 Applied and removed automatically | T4, T6 | |
-| AC-3 One mapping file | T2, T3 | |
-| AC-4 Completeness check | T3, T6 | |
-| AC-5 Docs: areas | T5 | |
-| AC-6 Docs: token permissions | T5, T7 | |
-| AC-7 No JDK auto-download | T1 | |
-| AC-8 Override ignored and guarded | T1 | |
-| AC-9 Docs: Studio JDK | T1 | |
+| AC-1 Area labels defined | T2 | ✅ 11 `area:*` labels in `BFDADC` on GitHub, matching `labels.yml` |
+| AC-2 Applied and removed automatically | T4, T6 | ✅ PR #2: three areas set on open, `area:domain` added and then removed |
+| AC-3 One mapping file | T2, T3 | ✅ Only `.github/labeler.yml`, which `verify-areas.sh` reads too |
+| AC-4 Completeness check | T3, T6 | ✅ Locally (macOS bash 3.2) and in CI through `guardrails`; an unmapped file fails it |
+| AC-5 Docs: areas | T5 | ✅ README area table; `CLAUDE.md` rule for new modules |
+| AC-6 Docs: token permissions | T5, T7 | ✅ Corrected table. With the fine-grained token: reads, label creation (Issues write) and PR labels were proved. Contents write is proved by the merge |
+| AC-7 No JDK auto-download | T1 | ✅ A JDK 25 override fails the build and downloads nothing (guard rail, local and CI) |
+| AC-8 Override ignored and guarded | T1 | ✅ Ignored by git; the guard-rail script refuses to start while it exists |
+| AC-9 Docs: Studio JDK | T1 | ✅ README Studio note; ADR-0003 rule; `CLAUDE.md` gotcha |
