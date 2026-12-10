@@ -206,23 +206,26 @@ Docker gives a **reproducible build and test environment**, not a way to run the
 - `docker-compose.yml` services:
   - `build`: `./gradlew assembleDebug`
   - `test`: `./gradlew test`
-  - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintDebug verifyArchitecture`
+  - `lint`: `./gradlew ktlintCheck :build-logic:convention:ktlintCheck detekt :app:lintLiteDebug :app:lintProDebug verifyArchitecture`
   - `shell`: an interactive shell in the build image
+  - `dev`: the dev container, which is the build image plus `gh` and `adb`. It's also used by `.devcontainer/` ([ADR-0005](adr/0005-ci-and-dev-container.md)).
 - `scripts/verify-guardrails.sh` re-proves the green bar and the guard rails.
-- The same image is used in CI (for example GitHub Actions), so local and CI builds match.
+- **CI:** GitHub Actions runs the same compose services, plus the guard-rail script and a labels check, on every pull request into `main` ([ADR-0005](adr/0005-ci-and-dev-container.md)). Local and CI builds match.
 - **Running and instrumented tests:** use a physical device over ADB or the host's Android Studio emulator. The APK built in Docker installs with `adb install` from the host.
 
 ### 6.3 Repo layout
 ```
 /docs            PROJECT_SCOPE.md (this file), ADRs in /docs/adr
 /specs           one folder per feature: spec.md → plan.md → tasks.md
-/docker          Dockerfile, entrypoint.sh
+/docker          Dockerfile (build and dev stages), entrypoint.sh
+/.devcontainer   dev container (uses the compose `dev` service)
+/.github         CI workflows, PR template, labels
 /build-logic     Gradle convention plugins (shared build config, architecture checks)
 /config/detekt   detekt overrides
-/scripts         verification scripts (verify-guardrails.sh)
+/scripts         verify-guardrails.sh, sync-labels.sh
 /gradle          libs.versions.toml (all versions), wrapper
 /app, /core/*, /feature/*
-docker-compose.yml
+docker-compose.yml, docker-compose.ci.yml
 CLAUDE.md        working agreement for AI-assisted development
 README.md        build, test, lint and install
 ```
@@ -230,7 +233,7 @@ README.md        build, test, lint and install
 ### 6.4 Editions in the build
 - One codebase, with a Gradle **product flavor** dimension `edition` containing `lite` and `pro`.
 - Each flavor has its own **application ID**, app name and launcher icon, so the two install side by side and publish as separate Play Store listings.
-- Shared code lives in the existing modules. Pro-only features go in `src/pro/` source sets, or in Pro-only modules that only the `pro` flavor depends on. **Lite never contains Pro code.**
+- Shared code lives in the existing modules. Pro-only features go in the `com.jetoh.trackdeck.pro` package, in `src/pro/` source sets or in Pro-only modules that only the `pro` flavor depends on. **Lite never contains Pro code:** the build check `verifyNoProCodeInLite` enforces it.
 - There is no runtime switch between editions: the edition is fixed at build time.
 - Details are in spec `001-trackdeck-editions`.
 

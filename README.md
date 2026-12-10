@@ -1,53 +1,119 @@
-# Backing Tracks (Jetoh)
+# TrackDeck (by Jetoh)
 
-An offline Android app for loading backing tracks, arranging them into sets and playing them on stage. The scope is in [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), and the way we work is in [`CLAUDE.md`](CLAUDE.md).
+TrackDeck is an offline Android app for loading backing tracks, arranging them into sets and playing them on stage. It ships as two separate apps from one codebase:
+
+| App | Application ID | Accent |
+|---|---|---|
+| **TrackDeck Lite** (free) | `com.jetoh.trackdeck.lite` | amber |
+| **TrackDeck Pro** (paid) | `com.jetoh.trackdeck.pro` | violet |
+
+The scope is in [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), and the way we work is in [`CLAUDE.md`](CLAUDE.md).
 
 ## Prerequisites
-- **Docker Desktop.** On Apple Silicon, go to *Settings → General* and turn on **"Use Rosetta for x86_64/amd64 emulation"**. In *Resources*, set the memory to **at least 6 GB**. The build image is `linux/amd64` ([ADR-0002](docs/adr/0002-docker-build-amd64.md)).
-- **Android Studio**, to install and run the app on a device. It provides `adb`, the emulator and the debugger.
+- **Docker Desktop.** That's all the Mac needs to build, test and lint.
+  - On Apple Silicon, go to *Settings → General* and turn on **"Use Rosetta for x86_64/amd64 emulation"**. The build image is `linux/amd64` ([ADR-0002](docs/adr/0002-docker-build-amd64.md)).
+  - In *Resources*, set the memory to **at least 6 GB**.
+- **Android Studio** (optional), to run and debug the app on a device. It provides the emulator and debugger, and an `adb` that can use USB.
 
 ## Build, test, lint
 ```bash
-docker compose run --rm build   # debug APK → app/build/outputs/apk/debug/app-debug.apk
+docker compose run --rm build   # both editions → app/build/outputs/apk/{lite,pro}/debug/app-{lite,pro}-debug.apk
 docker compose run --rm test    # unit tests
-docker compose run --rm lint    # ktlint, detekt, Android Lint, architecture checks
+docker compose run --rm lint    # ktlint, detekt, Android Lint (both editions), architecture checks
 ```
-All three must pass before any commit. `scripts/verify-m0.sh` runs them and also proves the guard rails fail when a rule is broken. It takes about 3 minutes.
+All three must pass before any commit. `scripts/verify-guardrails.sh` runs them and also proves every guard rail fails when its rule is broken. It takes about 10–15 minutes on Apple Silicon.
 
 **The first run is slow.** It downloads the Android SDK, Gradle and all dependencies into cached Docker volumes. Measured on an Apple Silicon Mac:
 
-| Build | Time |
+| Build (both editions) | Time |
 |---|---|
-| Cold | about 5 min 20 s |
-| Warm, after `clean` | about 35 s |
+| Cold | about 5–6 min |
+| After changing one app file | about 45 s |
 | No change | about 20 s |
 
-To start completely fresh, run `docker compose down -v`, which deletes the caches.
+To start completely fresh, run `docker compose down -v`. It deletes the caches and your dev container GitHub sign-in.
 
-## Install on a phone
-1. Put `adb` on your PATH. Android Studio installs it in its SDK folder:
-   ```bash
-   echo 'export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"' >> ~/.zshrc && source ~/.zshrc
-   ```
-2. On the phone, go to *Settings → About phone* and tap **Build number** 7 times. Then go to *Settings → System → Developer options* and turn on **USB debugging**. Connect the phone by USB and accept the prompt.
-3. Build, then install:
-   ```bash
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
-   The debug build appears as **"Backing Tracks (debug)"** (`com.onbeat.backingtracks.debug`), so it can sit alongside a future release build.
+## Dev container
+Developer tools live in a container, so nothing else needs installing on the Mac. The `dev` stage of [`docker/Dockerfile`](docker/Dockerfile) is the build image plus `gh` (GitHub CLI) and `adb`, each pinned by version and checksum.
 
-For quick edit-and-run loops you can also open the project in Android Studio and press Run. Docker stays the check before committing.
+- **From a terminal:** `docker compose run --rm dev <command>`, for example `docker compose run --rm dev gh pr list`.
+- **In VS Code:** run *Dev Containers: Reopen in Container*. [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) uses the same `dev` service, which also works with the `devcontainer` CLI and GitHub Codespaces. Android Studio doesn't work in containers, so keep it on the Mac.
+
+**Sign in to GitHub once:**
+```bash
+docker compose run --rm dev gh auth login
+```
+Choose *GitHub.com*, then *HTTPS*, then *Paste an authentication token*.
+- **Token:** use a **fine-grained token** limited to this repository, with read and write access to Issues and Pull requests, and read access to Contents, Actions and Commit statuses.
+- **Where it's stored:** in the `gh-config` Docker volume, as a file. A container has no keychain.
+- **Signing out:** `docker volume rm backing-track-app_gh-config`.
+
+## Install on a phone or tablet
+1. On the device, go to *Settings → About* and tap **Build number** 7 times. Then turn on **USB debugging** in *Developer options*.
+2. Connect `adb`, in one of two ways:
+   - **USB, from the Mac:** put Android Studio's `adb` on your PATH, connect the cable, and accept the prompt on the device.
+     ```bash
+     echo 'export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"' >> ~/.zshrc && source ~/.zshrc
+     ```
+   - **Wi-Fi, from the dev container:** Docker Desktop on macOS can't pass USB to containers. Turn on *Developer options → Wireless debugging*, tap *Pair device with pairing code*, then run:
+     ```bash
+     docker compose run --rm dev bash -c 'adb pair <ip>:<pairing-port> && adb connect <ip>:<port> && adb devices'
+     ```
+     The pairing port and the connect port are different numbers, and both are shown on the device.
+3. Build, then install either edition, or both. They install side by side.
+   ```bash
+   adb install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk
+   adb install -r app/build/outputs/apk/pro/debug/app-pro-debug.apk
+   ```
+   They appear as **"TrackDeck Lite (debug)"** and **"TrackDeck Pro (debug)"** (`com.jetoh.trackdeck.lite.debug` and `.pro.debug`).
+
+   **Before spec 001**, the app was called "Backing Tracks" (`com.onbeat.backingtracks.debug`). It's a different app ID, so it isn't replaced. Remove it once:
+   ```bash
+   adb uninstall com.onbeat.backingtracks.debug
+   ```
+
+For quick edit-and-run loops, open the project in Android Studio, pick the `liteDebug` or `proDebug` build variant, and press Run. Docker stays the check before committing.
+
+## Pull requests
+All work happens on `feature/NNN-name` branches. Every task commit is pushed, and changes reach `main` only through a pull request:
+
+```bash
+docker compose run --rm dev gh pr create --base main --fill   # the template asks for spec, ACs and checklist
+docker compose run --rm dev gh pr edit --add-label spec:001,type:feature,edition:shared
+```
+
+Every PR needs **exactly one** label from each group in [`.github/labels.yml`](.github/labels.yml):
+
+| Group | Labels |
+|---|---|
+| Spec | `spec:000`, `spec:001`, … |
+| Type | `type:feature`, `type:fix`, `type:build`, `type:docs` |
+| Edition | `edition:lite`, `edition:pro`, `edition:shared` |
+
+After adding a new spec folder, create its label with `docker compose run --rm dev scripts/sync-labels.sh`.
+
+These five checks run on every PR, and all must be green before merging:
+
+| Check | Runs |
+|---|---|
+| `build`, `test`, `lint` | the same `docker compose run` commands as above |
+| `guardrails` | `scripts/verify-guardrails.sh` |
+| `labels` | the label rule |
+
+A green `build` attaches both debug APKs to the run, so you can install a PR's build without building locally. A failed check attaches its reports. The workflows are in [`.github/workflows/`](.github/workflows), and the details are in [ADR-0005](docs/adr/0005-ci-and-dev-container.md).
 
 ## Project layout
 ```
-app/              application shell (Hilt app, theme, navigation)
+app/              application shell (Hilt app, theme); src/lite, src/pro for per-edition resources and Pro-only code
 core/domain/      pure Kotlin domain: no Android allowed (checked by the build)
 core/data/        persistence and storage
 core/playback/    Media3 playback service
 feature/*/        library, sets and player UI
-build-logic/      Gradle convention plugins (shared build config)
-docker/           build image (Dockerfile, entrypoint)
+build-logic/      Gradle convention plugins (shared build config, editions, architecture checks)
+docker/           build and dev image (Dockerfile, entrypoint)
+.devcontainer/    dev container definition (uses the compose `dev` service)
+.github/          CI workflows, PR template, labels
 docs/             scope document and ADRs
 specs/            one folder per feature: spec → plan → tasks
-scripts/          verification scripts
+scripts/          verify-guardrails.sh, sync-labels.sh
 ```

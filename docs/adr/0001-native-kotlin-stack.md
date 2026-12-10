@@ -2,6 +2,7 @@
 
 - Status: Accepted (2026-12-09)
 - Scope: [PROJECT_SCOPE.md §6.1](../PROJECT_SCOPE.md)
+- Note (2026-12-10): the app was later named **TrackDeck** (by Jetoh), with Lite and Pro editions (spec 001, ADR-0004). This decision is unchanged.
 
 ## Context
 The app plays backing tracks live on stage. Its core risk is audio: low start latency (under 150 ms, NFR-1), no dropouts over a 2-hour show (NFR-2), and playback that survives screen-off, app switching, notifications and output-device changes (LIVE-1 to LIVE-5). Android comes first, and iOS may follow.

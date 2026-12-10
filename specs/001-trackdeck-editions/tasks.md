@@ -220,7 +220,7 @@ Rules:
 
 ## Phase 5: Docs, device, PR and sign-off
 
-- [ ] **T12: Docs.**
+- [x] **T12: Docs.**
   - `CLAUDE.md`:
     - new names and packages, the APK paths in "Definition of green", and the new script name;
     - the T1 gotcha (delete the `build/` folders after a package rename);
@@ -235,6 +235,22 @@ Rules:
   - `docs/PROJECT_SCOPE.md` §6.2/§6.4 and `specs/README.md` status: check they match what was built.
 
   *Done when:* green, and the T8 old-name search still passes. *(AC-12, AC-20 docs)*
+  *Result (2026-12-10):* green (`build`, `test` and `lint` all pass).
+  - **`CLAUDE.md`:**
+    - TrackDeck by Jetoh, with Lite and Pro;
+    - packages `com.jetoh.trackdeck.*`, and both APK paths in "Definition of green";
+    - `verify-guardrails.sh`, which CI also runs;
+    - a new **Editions** section;
+    - "Branches and commits" now covers pushing every task, merging only through a labelled PR with five green checks, and `gh` through the dev container;
+    - "Versions" now includes the dev tools and action SHAs;
+    - three new gotchas: delete `build/` after a package rename, bash 3.2 and `pipefail`/SIGPIPE, and no USB in containers on macOS.
+  - **`README.md`:** rewritten for both editions (IDs, accents, APK paths and labels), the dev container and `gh` sign-in, USB or Wi-Fi `adb`, removing the old `com.onbeat.backingtracks.debug`, and the PR flow, labels and five checks.
+  - **ADRs:**
+    - new ADR-0005 (CI and dev container, Proposed);
+    - ADR-0001 notes the TrackDeck name;
+    - the ADR-0003 versions were already added in T11.
+  - **Scope document:** §6.2 has the new lint command, the `dev` service and CI. §6.3 has the new folders and files. §6.4 has the Pro package rule and `verifyNoProCodeInLite`.
+  - **Searches:** the old-name search over code, CI and dev container files finds nothing. `verify-m0` is now only mentioned in the spec 000/001 history and ADRs.
 
 - [ ] **T13: On the tablet. ⏸**
   - `adb uninstall com.onbeat.backingtracks.debug`.
