@@ -49,7 +49,7 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
   - `.github/labeler.yml` has 11 areas and 26 globs, matching the spec's table. Ruby's YAML parser loads both files, and every labeler key has a label in `labels.yml`.
   - **Fixed on the way:** two label descriptions contained `: `, which isn't valid in plain YAML (`sync-labels.sh` reads the file with `awk`, so it didn't notice). They're reworded. The labeler keys are quoted (`'area:app':`) for safety.
 
-- [ ] **T3: Completeness check.**
+- [x] **T3: Completeness check.**
   - New `scripts/verify-areas.sh`: read the globs from `labeler.yml` with `awk`, and reject any containing `{`, `[`, `!` or `?`. Match every `git ls-files` path against them with `[[ == ]]`. Exit 1 listing unmapped files, or exit 0 with the count. Bash 3.2 compatible.
   - `verify-guardrails.sh`:
     - positive check: `verify-areas.sh` passes;
@@ -57,6 +57,11 @@ T1 comes first, so every later task's green bar is proved on the pinned JDK.
 
   *Tests:* both checks; `verify-guardrails.sh` ALL PASSED; `shellcheck` is clean.
   *Done when:* green, and both checks pass. *(AC-4)*
+  *Result (2026-12-10):* green. `verify-guardrails.sh`: ALL PASSED, 35 checks in 3 min 39 s, which includes build, test and lint.
+  - `verify-areas.sh`, on macOS bash 3.2: all 96 tracked files have an area (26 globs).
+  - The negative check: `UNMAPPED_PROBE` fails the check and is named in the output. The tree and index are restored.
+  - **Change from the plan:** globs are converted to regexes instead of compared with `[[ == ]]`. In bash, `*` also matches `/`, so `*.gradle.kts` would have "covered" `foo/build.gradle.kts`, which the labeler (minimatch) doesn't label. Now `**` matches anything and `*` matches anything except `/`, the same as the labeler. Checked by hand: a root `sub-probe.gradle.kts` is covered, and `foo/build.gradle.kts` is reported as unmapped.
+  - `shellcheck` is clean. One SC2016 is suppressed with a reason: the `$` in a sed pattern is a regex character, not an expansion.
 
 - [ ] **T4: Area labels workflow.**
   - New `.github/workflows/pr-areas.yml`, as in the plan:
