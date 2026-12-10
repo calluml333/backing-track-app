@@ -1,6 +1,6 @@
 # 001 – Plan
 
-Status: Approved (sections up to "ADRs raised"). The **Amendment A** section at the end is a draft, waiting for approval.
+Status: Approved, including the Amendment A section (approved 2026-12-10).
 Spec: [001 – TrackDeck Editions](spec.md) (Approved 2026-12-10; Amendment A approved 2026-12-10)
 
 ## Approach

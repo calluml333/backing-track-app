@@ -1,11 +1,11 @@
 # 001 – Tasks: TrackDeck Editions
 
-Status: Approved (2026-12-10). In progress.
-Plan: [plan.md](plan.md) (approved 2026-12-10)
+Status: Approved (2026-12-10). In progress. **T9–T16 revised for Amendment A on 2026-12-10, waiting for approval.**
+Plan: [plan.md](plan.md) (approved 2026-12-10, including Amendment A)
 
 Rules:
-- All work happens on `feature/001-trackdeck-editions`. **Nothing is committed directly to `main`.** The branch is merged only after spec 001 is signed off (T11) and you approve the merge.
-- Work in order. Each task ends with its **Done when** check passing, then one commit whose message starts with the task ID, for example `001-T3: …`.
+- All work happens on `feature/001-trackdeck-editions`. **Nothing is committed directly to `main`.** The branch is merged only through its pull request, after spec 001 is signed off (T16), every check is green, and you approve the merge.
+- Work in order. Each task ends with its **Done when** check passing, then one commit whose message starts with the task ID, for example `001-T3: …`. **Every task commit is pushed** to `origin` (from T6 onwards).
 - "Green" means `docker compose run --rm build`, `test` and `lint` all exit 0. **Every task ends green.**
 - A task marked ⏸ needs you.
 
@@ -111,7 +111,7 @@ Rules:
   If the scoped-artifacts API misbehaves, use the plan's fallback (scan the lite APK's dex files) and record it in the Result line.
   *Done when:* green, and the manual leak test above behaves as described. *(AC-7)*
 
-## Phase 3: Guard rails and docs
+## Phase 3: Guard rails
 
 - [ ] **T8: Verification script.**
   `git mv scripts/verify-m0.sh scripts/verify-guardrails.sh` and update it:
@@ -125,29 +125,106 @@ Rules:
 
   *Done when:* the script passes end to end. *(AC-2, AC-3, AC-4, AC-7, AC-8, AC-9, AC-10)*
 
-- [ ] **T9: Docs.**
-  - `CLAUDE.md`: new names and packages, the APK paths in "Definition of green", the new script name, and a new **Editions** section. That section says where Pro-only code goes, that Lite never contains Pro code, that there are no runtime edition switches, and that green and red are kept for playback status.
-  - `README.md`: building and installing each edition, and uninstalling the old `com.onbeat.backingtracks.debug` once.
-  - ADR-0001: a note about the name.
-  - `docs/PROJECT_SCOPE.md` §6.4 and `specs/README.md` status: check they match what was built.
+## Phase 4: Dev container and PR checks (Amendment A)
 
-  *Done when:* green, and the T8 old-name search still passes. *(AC-12)*
+- [ ] **T9: Dev container.**
+  - Split `docker/Dockerfile` into named stages: `build`, which is today's image unchanged apart from `USER_UID`/`USER_GID` coming from build arguments, and `dev` (`FROM build`).
+  - In `dev`, add:
+    - `gh` from its release tarball;
+    - `adb` from the `platform-tools` zip, unpacked to `/opt/platform-tools` and put on the `PATH`.
 
-- [ ] **T10: On the tablet. ⏸**
+    Each is pinned by exact version, URL and SHA-256 in `ARG`s. Look up the current stable versions and record them in ADR-0003.
+  - `docker-compose.yml`:
+    - add `target: build` and the UID/GID build args (`${HOST_UID:-1000}`, `${HOST_GID:-1000}`) to the existing services;
+    - add a `dev` service (image `jetoh/android-dev:local`) and a `gh-config` volume at `/home/builder/.config/gh`.
+  - Add `.devcontainer/devcontainer.json`, pointing at the compose `dev` service, with workspace `/workspace` and user `builder`.
+  - Check that `.dockerignore` keeps `.github/` and `.devcontainer/` from affecting the image cache.
+
+  *Tests:*
+  - `docker compose build dev`.
+  - `docker compose run --rm dev bash -c 'gh --version && adb version && git --version && id -un'` prints the pinned versions and `builder`.
+  - `docker compose run --rm build which gh adb` finds neither.
+
+  *Done when:* green, the tests above pass, and the image size of `build` hasn't grown. ⏸ **Then you sign in once:** `docker compose run --rm dev gh auth login`, with a fine-grained token for this repository only. Optionally, check that VS Code's "Reopen in Container" opens at `/workspace`. *(AC-19, AC-20)*
+
+- [ ] **T10: Labels and PR template.**
+  - Add `.github/labels.yml`:
+    - `spec:000` and `spec:001`;
+    - `type:feature`, `type:fix`, `type:build` and `type:docs`;
+    - `edition:lite` (amber `FFB300`), `edition:pro` (violet `A78BFA`) and `edition:shared` (grey).
+
+    Each label gets a colour and description.
+  - Add `scripts/sync-labels.sh`. It reads the file, adds a `spec:NNN` label for every `specs/NNN-*` folder, and runs `gh label create --force` for each, inside the dev container.
+  - Add `.github/pull_request_template.md`, which asks for the spec, the ACs covered, the labels, and a "green bar passed locally" checkbox.
+  - Run `docker compose run --rm dev scripts/sync-labels.sh`.
+
+  *Tests:* `gh label list` shows every label. Running the script a second time changes nothing.
+  *Done when:* green, and the labels exist on GitHub. *(AC-16 partial, AC-17)*
+
+- [ ] **T11: CI workflow.**
+  - Add `.github/workflows/pr-checks.yml`. It runs on `pull_request` into `main` (opened, synchronize, reopened, labeled, unlabeled, edited) and on `push` to `main`. It has five jobs, `build`, `test`, `lint`, `guardrails` and `labels`, on `ubuntu-24.04`, each with a 30-minute timeout.
+  - The first four jobs set `HOST_UID`/`HOST_GID`, build the `build` stage with Buildx and the GHA cache, restore the Gradle and SDK cache folders, and run the same compose service or script as on the Mac. They use the new `docker-compose.ci.yml` override, which mounts runner folders instead of named volumes. Only `build` saves the cache.
+  - Artifacts: on success, `build` uploads both APKs (kept 14 days). Every job, on failure, uploads `**/build/reports/**` (kept 7 days).
+  - `labels`: bash and `jq` over `github.event.pull_request.labels`, passed in through an environment variable. It requires exactly one `spec:*`, one `type:*` and one `edition:*`, and is skipped on pushes.
+  - Security:
+    - top-level `permissions: contents: read`;
+    - no secrets, and only the `pull_request` trigger;
+    - `concurrency` cancels superseded runs;
+    - every action is pinned by full commit SHA, with its version in a comment. Look up the current SHAs and record them in ADR-0003.
+
+  *Tests:* the workflow file passes `actionlint`, run once with `docker run --rm` and a pinned digest (nothing installed on the Mac). The real proof is in T14.
+  *Done when:* green locally and `actionlint` is clean. *(AC-13, AC-14, AC-15, AC-16 partial)*
+
+## Phase 5: Docs, device, PR and sign-off
+
+- [ ] **T12: Docs.**
+  - `CLAUDE.md`:
+    - new names and packages, the APK paths in "Definition of green", and the new script name;
+    - the T1 gotcha (delete the `build/` folders after a package rename);
+    - a new **Editions** section: where Pro-only code goes, that Lite never contains Pro code, that there are no runtime edition switches, and that green and red are kept for playback status;
+    - "Branches and commits" now says: push every task, and merge only through a labelled PR with green checks.
+  - `README.md`:
+    - building and installing each edition, and uninstalling the old `com.onbeat.backingtracks.debug` once;
+    - the dev container (VS Code, CLI, compose), the one-time `gh auth login` and the token advice;
+    - wireless `adb`;
+    - the PR flow and labels.
+  - New `docs/adr/0005-ci-and-dev-container.md`. ADR-0001 gets a note about the name.
+  - `docs/PROJECT_SCOPE.md` §6.2/§6.4 and `specs/README.md` status: check they match what was built.
+
+  *Done when:* green, and the T8 old-name search still passes. *(AC-12, AC-20 docs)*
+
+- [ ] **T13: On the tablet. ⏸**
   - `adb uninstall com.onbeat.backingtracks.debug`.
   - `adb install` both debug APKs.
   - Open each one and check the label, the icon colour, the edition name and the accent.
-  - Save a screenshot of the launcher showing both icons as `specs/001-trackdeck-editions/t10-device.png`.
+  - Save a screenshot of the launcher showing both icons as `specs/001-trackdeck-editions/t13-device.png`.
 
+  This uses the Mac's `adb` over USB, or the dev container's over Wi-Fi if you prefer.
   *Done when:* you confirm that both apps install side by side, open without crashing, and look right. *(AC-1, AC-5, AC-11)*
 
-- [ ] **T11: Fresh-clone verification and sign-off. ⏸**
+- [ ] **T14: Open spec 001's PR and prove the checks. ⏸**
+  1. Open the PR from `feature/001-trackdeck-editions` into `main` with `gh pr create`, using the template, with **no labels** at first. Expect `labels` to fail and list what's missing.
+  2. Add `spec:001`, `type:feature` and `edition:shared`, and expect `labels` to pass.
+  3. Briefly add a second `type:*` label, expect a failure, then remove it.
+  4. Push a throwaway commit with a failing unit test. Expect `test` to go red with its report attached, then revert it.
+  5. The final run is all green, with both APKs downloadable.
+
+  Record each check's run time, and look at caching if a cached run takes more than about 20 minutes.
+  *Done when:* all five checks are green on the PR. *(AC-13, AC-14, AC-15, AC-16, AC-17)*
+
+- [ ] **T15: Protect `main`. ⏸**
+  I show you the exact `gh api` ruleset command: require a PR, require the five checks, require the branch to be up to date, and block force-pushes and deletion. **I run it only after you approve.**
+  *Tests:* `gh api` shows the ruleset, and the PR page shows merging as blocked whenever a check isn't green.
+  *Done when:* the ruleset is active. *(AC-18)*
+
+- [ ] **T16: Fresh-clone verification, sign-off and merge. ⏸**
   - Clone the branch into the scratchpad.
   - Run `build`, `test`, `lint` and `scripts/verify-guardrails.sh` from cold. Record the times.
   - Fill in the acceptance checklist below.
-  - Set ADR-0004 to Accepted, and set the spec status to Implemented.
+  - Set ADR-0004 and ADR-0005 to Accepted, and set the spec status to Implemented.
+  - Push, wait for green checks, and **merge the PR only with your approval**.
 
-  *Done when:* every AC is met and you sign off. The merge into `main` happens only with your approval.
+  *Done when:* every AC is met, you sign off, and the PR is merged.
 
 ---
 
@@ -155,15 +232,23 @@ Rules:
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Names | T2, T5, T6, T10 | |
-| AC-2 Packages | T1, T2, T8 | |
+| AC-1 Names | T2, T5, T6, T13 | |
+| AC-2 Packages | T1, T1a, T2, T8 | |
 | AC-3 Flavor defined once | T4, T8 | |
 | AC-4 Application IDs | T4, T5, T8 | |
-| AC-5 Distinct icons | T5, T10 | |
+| AC-5 Distinct icons | T5, T13 | |
 | AC-6 Edition constant | T3, T4, T6 | |
 | AC-7 Pro leak check | T7, T8 | |
 | AC-8 Both APKs | T4, T8 | |
 | AC-9 Lint and INTERNET on all variants | T4, T8 | |
 | AC-10 Verification script | T8 | |
-| AC-11 Side by side on the tablet | T10 | |
-| AC-12 Docs | T9 | |
+| AC-11 Side by side on the tablet | T13 | |
+| AC-12 Docs | T12 | |
+| AC-13 CI runs the green bar | T11, T14 | |
+| AC-14 Guard rails in CI | T11, T14 | |
+| AC-15 APKs and reports as artifacts | T11, T14 | |
+| AC-16 Labels check | T10, T11, T14 | |
+| AC-17 PR template | T10, T14 | |
+| AC-18 `main` protected | T15 | |
+| AC-19 Dev container | T9 | |
+| AC-20 `dev` service and sign-in | T9, T12 | |
