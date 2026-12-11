@@ -59,7 +59,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green, and the schema diff is clean. *(AC-8, AC-15, AC-16, AC-19)*
   *Result:* done. 2 new `FileTrackStore` tests, and 4 new DAO device tests to run in T8 (find, update all three fields and nothing else, delete returning the row, every palette colour by name plus an unknown name reading as Default). `TrackUsage` is a one-line Hilt provider returning an empty list, rather than a `NoSetsYet` class. The use-case providers moved to their own Hilt object, `LibraryUseCases`, because `DataModule` passed detekt's function limit. ADR-0006 has its *Deleting a track* section. After the build, `git diff --exit-code core/data/schemas/` is clean: schema version 1 is unchanged (AC-19).
 
-- [ ] **T4: Library list changes.**
+- [x] **T4: Library list changes.**
   - `TrackRow` gains `note`. The row shows the note on one line under the title, with "…" (AC-10).
   - Rows are clickable, with the TalkBack action "Edit". The row description becomes "title, duration[, note][, flag]".
   - `TilePalette.kt`: the 7 named colours from the plan. `DEFAULT` stays the theme's `primaryContainer`. Each colour has a name string.
@@ -69,6 +69,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - **palette test** in `:feature:library`: white text on each named colour is at least 4.5:1; no colour has a green hue (90°–165°) or a saturated red one (within 20° of red with saturation over 40%); every colour has a name; the 7 named colours are all different (AC-6, AC-7).
 
   *Done when:* green. *(AC-6, AC-7, AC-10)*
+  *Result:* done, 18 new tests: 17 for the palette (contrast and hue for each of the 7 colours, distinct shades, distinct names) and 1 for notes in rows. The colour values had already moved to T1. Rows are clickable, and TalkBack announces the action as "Edit". `LibraryScreen` takes an `onOpenTrack` callback, which does nothing until T6 wires the edit screen. TalkBack's row text is now built by joining title, duration, note and flag with commas, replacing the two fixed-format strings.
 
 - [ ] **T5: Edit screen ViewModel.**
   `EditTrackViewModel`, as the plan describes: loads the track and its health, holds the draft in `SavedStateHandle`, and exposes `EditTrackUiState` and one-off events.

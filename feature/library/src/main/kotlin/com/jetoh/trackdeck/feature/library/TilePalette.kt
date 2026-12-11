@@ -1,5 +1,6 @@
 package com.jetoh.trackdeck.feature.library
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -21,6 +22,20 @@ internal val NamedTileColours: Map<TileColour, Color> =
         TileColour.BROWN to Color(0xFF5D4037),
         TileColour.SLATE to Color(0xFF455A64),
     )
+
+/** The colour's name, for the swatches and TalkBack (spec 003, AC-7). */
+@StringRes
+internal fun TileColour.nameRes(): Int =
+    when (this) {
+        TileColour.DEFAULT -> R.string.tile_colour_default
+        TileColour.BLUE -> R.string.tile_colour_blue
+        TileColour.CYAN -> R.string.tile_colour_cyan
+        TileColour.INDIGO -> R.string.tile_colour_indigo
+        TileColour.PURPLE -> R.string.tile_colour_purple
+        TileColour.PINK -> R.string.tile_colour_pink
+        TileColour.BROWN -> R.string.tile_colour_brown
+        TileColour.SLATE -> R.string.tile_colour_slate
+    }
 
 /**
  * A tile colour as drawn. [TileColour.DEFAULT] is the theme's `primaryContainer`, the edition's deep shade

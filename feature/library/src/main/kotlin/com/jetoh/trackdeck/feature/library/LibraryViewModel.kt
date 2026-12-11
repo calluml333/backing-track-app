@@ -39,6 +39,7 @@ class LibraryViewModel
                                 title = track.title,
                                 duration = formatDuration(track.durationMs),
                                 colour = track.colour,
+                                note = track.note,
                                 // Not in this start's check means imported since, and import just probed it.
                                 health = checked[track.id] ?: TrackHealth.OK,
                             )

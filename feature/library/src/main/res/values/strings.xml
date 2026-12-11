@@ -7,8 +7,18 @@
 
     <string name="library_flag_missing">File missing</string>
     <string name="library_flag_damaged">File damaged</string>
-    <string name="library_row_description">%1$s, %2$s</string>
-    <string name="library_row_description_flagged">%1$s, %2$s, %3$s</string>
+    <!-- TalkBack's name for tapping a row (spec 003, AC-1) -->
+    <string name="library_row_edit">Edit</string>
+
+    <!-- Tile colours (spec 003, AC-5, AC-7) -->
+    <string name="tile_colour_default">Default</string>
+    <string name="tile_colour_blue">Blue</string>
+    <string name="tile_colour_cyan">Cyan</string>
+    <string name="tile_colour_indigo">Indigo</string>
+    <string name="tile_colour_purple">Purple</string>
+    <string name="tile_colour_pink">Pink</string>
+    <string name="tile_colour_brown">Brown</string>
+    <string name="tile_colour_slate">Slate</string>
 
     <!-- Import progress (AC-2, AC-3a) -->
     <string name="import_progress">Importing %1$s of %2$s</string>

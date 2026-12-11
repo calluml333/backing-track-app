@@ -13,6 +13,8 @@ data class TrackRow(
     val duration: String,
     val colour: TileColour,
     val health: TrackHealth,
+    /** The track's one-line note, or `null` (spec 003, AC-10). */
+    val note: String? = null,
 )
 
 /** Everything the library screen shows (spec 002). */

@@ -143,6 +143,23 @@ class LibraryViewModelTest {
         }
 
     @Test
+    fun `a track's note and colour reach its row`() =
+        runTest {
+            library.value =
+                listOf(
+                    track("a", "Intro", 1_000).copy(note = "capo 2", colour = TileColour.BLUE),
+                    track("b", "Encore", 1_000),
+                )
+            collectState()
+
+            viewModel.state.value.tracks
+                .map { it.note } shouldContainExactly listOf("capo 2", null)
+            viewModel.state.value.tracks
+                .map { it.colour } shouldContainExactly
+                listOf(TileColour.BLUE, TileColour.DEFAULT)
+        }
+
+    @Test
     fun `flags update as the health check finishes`() =
         runTest {
             library.value = listOf(track("a", "Intro", 1_000))

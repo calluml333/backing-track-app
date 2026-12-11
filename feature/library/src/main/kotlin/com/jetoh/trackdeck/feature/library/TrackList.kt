@@ -1,6 +1,7 @@
 package com.jetoh.trackdeck.feature.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,41 +27,52 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
+import com.jetoh.trackdeck.core.domain.library.TrackId
 
 /** Stage-friendly touch targets: rows are at least this tall (NFR-7). */
 private val ROW_MIN_HEIGHT = 56.dp
 
 @Composable
-internal fun TrackList(tracks: List<TrackRow>) {
+internal fun TrackList(
+    tracks: List<TrackRow>,
+    onOpenTrack: (TrackId) -> Unit,
+) {
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
         items(tracks, key = { it.id.value }) { row ->
-            TrackListItem(row)
+            TrackListItem(row, onOpen = { onOpenTrack(row.id) })
             HorizontalDivider(color = MaterialTheme.colorScheme.surface)
         }
     }
 }
 
 @Composable
-private fun TrackListItem(row: TrackRow) {
+private fun TrackListItem(
+    row: TrackRow,
+    onOpen: () -> Unit,
+) {
     val flag = row.health.flagText()
-    val description =
-        if (flag == null) {
-            stringResource(R.string.library_row_description, row.title, row.duration)
-        } else {
-            stringResource(R.string.library_row_description_flagged, row.title, row.duration, flag)
-        }
+    // TalkBack reads one line per track: title, duration, note, flag (spec 002, AC-13; spec 003, AC-10).
+    val description = listOfNotNull(row.title, row.duration, row.note, flag).joinToString(", ")
+    val editLabel = stringResource(R.string.library_row_edit)
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = ROW_MIN_HEIGHT)
+                .clickable(onClickLabel = editLabel, onClick = onOpen)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                // TalkBack reads one line per track, flag included (AC-13).
-                .clearAndSetSemantics { contentDescription = description },
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    onClick(label = editLabel) {
+                        onOpen()
+                        true
+                    }
+                },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -76,6 +88,15 @@ private fun TrackListItem(row: TrackRow) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (row.note != null) {
+                Text(
+                    row.note,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (flag != null) FileFlag(flag)
         }
         Spacer(Modifier.width(16.dp))

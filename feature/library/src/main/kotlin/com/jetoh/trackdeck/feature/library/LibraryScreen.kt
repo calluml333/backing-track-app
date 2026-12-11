@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetoh.trackdeck.core.domain.library.ImportState
+import com.jetoh.trackdeck.core.domain.library.TrackId
 
 /** What the picker offers (AC-1). Some file managers label `.ogg` as `application/ogg` rather than audio. */
 private val PICKABLE_TYPES = arrayOf("audio/*", "application/ogg")
@@ -76,6 +77,7 @@ fun LibraryScreen(
     onResolveDuplicates: (importAnyway: Boolean) -> Unit,
     onDismissSummary: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTrack: (TrackId) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -107,7 +109,7 @@ fun LibraryScreen(
             when {
                 state.loading -> Unit
                 state.tracks.isEmpty() -> EmptyLibrary()
-                else -> TrackList(state.tracks)
+                else -> TrackList(state.tracks, onOpenTrack)
             }
         }
     }
