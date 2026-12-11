@@ -180,7 +180,8 @@ The domain comes first, because it carries the rules and most of the tests. Then
 
 ---
 
-- [ ] **T9: PR, sign-off and merge.** ⏸
+- [x] **T9: PR, sign-off and merge.** ⏸
+  *Result:* PR #6, all checks green; acceptance checklist filled in; spec signed off 2026-12-11; merged by auto-merge after your approval.
   - Open the PR with `spec:003`, `type:feature` and `edition:shared`.
   - All five checks green.
   - Fill in the acceptance checklist, set the spec to Implemented, and merge **only with your approval**.

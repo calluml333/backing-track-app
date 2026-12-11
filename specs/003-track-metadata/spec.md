@@ -1,6 +1,6 @@
 # 003 – Track metadata
 
-Status: Approved (AC-1 to AC-19, 2026-12-11). **Amendment A** (tile text colour and bright colours, AC-20 to AC-26) approved 2026-12-11.
+Status: **Implemented** (signed off 2026-12-11). Approved (AC-1 to AC-19, 2026-12-11). **Amendment A** (tile text colour and bright colours, AC-20 to AC-26) approved 2026-12-11.
 Requirements: LIB-5, LIB-6. Also NFR-6 (data survives updates), NFR-7 (accessibility), LIVE-5 (nothing heavy on the main thread).
 Edition: shared (Lite and Pro)
 
