@@ -1,6 +1,6 @@
 # 003 – Track metadata
 
-Status: Approved (2026-12-11)
+Status: Approved (AC-1 to AC-19, 2026-12-11). **Amendment A** (tile text colour and bright colours, AC-20 to AC-26): Draft.
 Requirements: LIB-5, LIB-6. Also NFR-6 (data survives updates), NFR-7 (accessibility), LIVE-5 (nothing heavy on the main thread).
 Edition: shared (Lite and Pro)
 
@@ -13,6 +13,8 @@ This spec finishes the library (milestone M1) by letting you **look after the tr
 Tile colours matter on stage because they let you find a song at a glance: all the ballads blue, the walk-on music purple, the songs with a click intro grey. The note is a one-line reminder that sits under the title.
 
 Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still shows the library as a list.
+
+**Amendment A (2026-12-11, from T8 on the tablet).** You asked for brighter tile colours, such as a yellow. White text is unreadable on bright colours, so each colour now comes with its own **text colour**: white on the deep shades, black on the bright ones. You can still switch a track's text to the other one. The amendment adds three bright colours, and needs the database's first schema change.
 
 ## User stories
 - As a performer, I want to fix a track's title, so "Mr_Brightside_FINAL_v3 (backing)" reads "Mr Brightside" on stage.
@@ -55,9 +57,20 @@ Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still 
 - **AC-18** (LIB-6) After deleting a track, importing the same file again works normally. It isn't treated as a duplicate (spec 002, AC-4a).
 
 **Data (NFR-6)**
-- **AC-19** (NFR-6) The database schema doesn't need to change: spec 002 already stores the title, the colour by name and the note. If the plan finds a change is needed after all, it comes with a migration and a migration test, as CLAUDE.md requires.
+- **AC-19** (NFR-6) ~~The database schema doesn't need to change.~~ **Changed by Amendment A:** the text colour is a new stored field, so the schema moves to **version 2**, through a migration (AC-25).
+
+**Text colour (Amendment A; LIB-5, NFR-7)**
+- **AC-20** (LIB-5, NFR-7) Every tile colour has a **default text colour**: **white** on Default and the deep shades, **black** on the bright ones (AC-23). The default text always meets WCAG AA contrast, 4.5:1 or better, tested in code.
+- **AC-21** (LIB-5) **Given** the edit screen, **then** under the colours I can choose the tile's text: **Automatic**, the colour's default and the starting choice, **White** or **Black**. The preview tile shows the result straight away. With Automatic, the text follows the colour if I change the colour later.
+- **AC-22** (NFR-7) **Given** I choose White or Black and the pairing is **below 4.5:1**, **then** the screen warns "Hard to read on stage", with an icon and words. I can still save it: the choice is yours.
+- **AC-23** (LIB-5) The palette gains **three bright colours: Yellow, Sky and Silver** (Q6), after the 8 deep ones, making 11. Black text on each is at least 4.5:1. None is green or red.
+- **AC-24** The text colour shows wherever a tile shows its title: today the edit screen's preview tile, and later the grid (spec 006). The library list's small colour block has no text, so it doesn't change.
+- **AC-25** (NFR-6) The text colour is stored by name, `null` meaning Automatic. The database moves from version 1 to **version 2** with a migration that adds the column, and every existing track is Automatic. The migration is proved by a `MigrationTestHelper` device test, and both schema versions are exported to the repo.
+- **AC-26** (NFR-7) TalkBack announces the text choice like the colours: "Black, selected". The warning in AC-22 is read too.
 
 ## Edge cases & failure modes
+- **(Amendment A) Choose Black, then change the colour to a deep one:** the text stays Black, as you chose, and the warning appears. Only Automatic follows the colour.
+- **(Amendment A) An older build opens a version 2 library:** it can't, because Android doesn't downgrade an installed app. A debug build installed over a newer one is the only way, and that's for development only.
 - **Title with emoji, accents or another script:** kept exactly as typed. Sorting stays case-insensitive.
 - **Title pasted with line breaks:** line breaks become spaces, because the title is one line.
 - **The same title on two tracks:** allowed. The list shows both, and the details on the edit screen tell them apart.
@@ -78,6 +91,7 @@ Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still 
 - **Replacing a track's audio file** while keeping its title, colour, note and, later, its place in sets. That would be the best fix for a flagged track once sets exist (Q5).
 - Reading titles from embedded tags (spec 002, Q2: filename only).
 - Custom colours outside the palette, tile images or artwork.
+- (Amendment A) A text colour other than black or white.
 - Longer notes, lyrics or chord charts (Pro, scope §3.2).
 - Trim (Pro).
 
@@ -87,3 +101,7 @@ Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still 
 3. ~~**Save button or saving as you type?**~~ **Resolved 2026-12-11: Save and Cancel** (AC-11). **Recommended:** a Save button with Cancel. Saving as you type would put a half-typed title in the library. Sets will save every change straight away (SET-7), but those changes are single actions, such as moving a track.
 4. ~~**Deleting several tracks at once.**~~ **Resolved 2026-12-11: later**, recorded against spec 006 in the spec index so it isn't lost. **Recommended:** not in this spec. One at a time is simplest and safest, and multi-select works better once the grid and sets exist. If clearing out a wrong import of many files is a real need now, it could be added here instead.
 5. ~~**Replacing a flagged track's file.**~~ **Resolved 2026-12-11: later**, recorded against spec 005 in the spec index. **Recommended:** later, with sets (spec 005 or after). Until then, delete and re-import gives the same result, because there are no sets to keep.
+6. **(Amendment A) Which bright colours?** **Recommended:** **Yellow** (`#FFD60A`, black text 14.9:1), **Sky** (`#7CC4FA`, 11.1:1) and **Silver** (`#C9CED6`, 13.3:1). A light **Sand** was considered and left out, because it's too close to Lite's amber. Yellow is close to Lite's amber accent too (50° against 42°). That's acceptable only if **spec 006 marks the active and cued tiles with more than a fill colour**, such as a border and a label, which NFR-7 asks for anyway. That requirement goes into spec 006.
+7. **(Amendment A) Warn, or block, a hard-to-read text choice?** **Resolved 2026-12-11: warn.** You asked for the switch to stay available. Blocking it would leave almost no colour with a usable second choice, because few colours read well with both black and white.
+8. **(Amendment A) Bright tiles on a dark stage screen.** Bright tiles are far brighter than the rest of the screen, which can cause glare in a dark room. **Recommended:** accept it. They're your choice per track, and the deep shades stay the default. Revisit with spec 007's stage settings if it's a problem in rehearsal.
+
