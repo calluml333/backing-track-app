@@ -130,6 +130,18 @@ interface TrackRepository {
 }
 
 /**
+ * What the player knows about a track, for deleting it (spec 004, AC-24). Implemented by the player, so delete
+ * doesn't depend on the whole of it.
+ */
+interface TrackInPlayback {
+    /** Playing or paused: deleting it would stop a song. */
+    fun isBusy(id: TrackId): Boolean
+
+    /** Unloads the track, or drops it from Up next, so it can be deleted. */
+    fun release(id: TrackId)
+}
+
+/**
  * Which sets use a track, for the delete confirmation (spec 003, AC-14). Sets arrive in spec 005; until then
  * the adapter always answers "none".
  */

@@ -14,7 +14,7 @@ The rules come first, in the domain, because they carry most of the tests. Then 
 
 ## Tasks
 
-- [ ] **T1: Playback rules in the domain.**
+- [x] **T1: Playback rules in the domain.**
   In a new package, `com.jetoh.trackdeck.core.domain.playback`:
   - `PlayerStatus`, `PlayerState`, `PlayerProblem`, `TapResult`;
   - the `PlaybackEngine` port, with its `EngineState`;
@@ -33,6 +33,11 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - delete: refused while playing or paused; a loaded idle track is released, then deleted.
 
   *Done when:* green. *(AC-1 to AC-3, AC-5 to AC-7, AC-22 to AC-24: the rules)*
+  *Result:* green: `PlayerTest` 24 tests, `DeleteTrackTest` +2.
+  - The engine reports the end and failures as events through a listener, rather than in its state, so the player reacts once to each.
+  - `Player.state` is a `Flow`, which the ViewModels hold as state.
+  - `TapResult.Refused` carries the title for the message, and a flagged track isn't cued either.
+  - Until T2 binds the player, `:core:data` provides a stand-in `TrackInPlayback` that's never busy. Until T4, the edit screen shows *InUse* as the delete-failed message.
 
 - [ ] **T2: The Media3 engine and the playback service.**
   - The `media3-session` dependency, at the pinned 1.11.1.
