@@ -89,10 +89,10 @@ class TrackDaoDeviceTest {
             repository.insert(original)
             repository.insert(track("b", "Other"))
 
-            repository.updateDetails(TrackId("a"), "Mr Brightside", TileColour.INDIGO, null) shouldBe true
+            repository.updateDetails(TrackId("a"), "Mr Brightside", TileColour.ORANGE, null) shouldBe true
 
             repository.find(TrackId("a")) shouldBe
-                original.copy(title = "Mr Brightside", colour = TileColour.INDIGO, note = null)
+                original.copy(title = "Mr Brightside", colour = TileColour.ORANGE, note = null)
             repository.find(TrackId("b"))?.title shouldBe "Other"
             repository.updateDetails(TrackId("nope"), "X", TileColour.BLUE, null) shouldBe false
         }

@@ -13,7 +13,7 @@ value class TrackId(
  * [DEFAULT] is drawn in the app's own deep shade (deep amber in Lite, deep violet in Pro; spec 002, AC-12a),
  * and the named colours look the same in both editions. New entries need no migration (AC-8, AC-19).
  */
-enum class TileColour { DEFAULT, BLUE, CYAN, INDIGO, PURPLE, PINK, BROWN, SLATE }
+enum class TileColour { DEFAULT, BLUE, CYAN, PURPLE, PINK, ORANGE, BROWN, SLATE }
 
 /**
  * A backing track in the library (scope §5, plus [sizeBytes] and [contentHash] from spec 002).

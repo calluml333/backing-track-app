@@ -14,11 +14,13 @@ import com.jetoh.trackdeck.core.domain.library.TileColour
  */
 internal val NamedTileColours: Map<TileColour, Color> =
     mapOf(
-        TileColour.BLUE to Color(0xFF1E5AA8),
+        // A deep blue: a lighter blue (#1E5AA8) was too close to it on the tablet, so it was dropped (T8).
+        TileColour.BLUE to Color(0xFF3949AB),
         TileColour.CYAN to Color(0xFF00687A),
-        TileColour.INDIGO to Color(0xFF3949AB),
         TileColour.PURPLE to Color(0xFF7B2FA0),
         TileColour.PINK to Color(0xFFA0287E),
+        // Deep enough for white text, and kept clear of red (stopped) and Lite's deep amber Default.
+        TileColour.ORANGE to Color(0xFFB34700),
         TileColour.BROWN to Color(0xFF5D4037),
         TileColour.SLATE to Color(0xFF455A64),
     )
@@ -30,9 +32,9 @@ internal fun TileColour.nameRes(): Int =
         TileColour.DEFAULT -> R.string.tile_colour_default
         TileColour.BLUE -> R.string.tile_colour_blue
         TileColour.CYAN -> R.string.tile_colour_cyan
-        TileColour.INDIGO -> R.string.tile_colour_indigo
         TileColour.PURPLE -> R.string.tile_colour_purple
         TileColour.PINK -> R.string.tile_colour_pink
+        TileColour.ORANGE -> R.string.tile_colour_orange
         TileColour.BROWN -> R.string.tile_colour_brown
         TileColour.SLATE -> R.string.tile_colour_slate
     }

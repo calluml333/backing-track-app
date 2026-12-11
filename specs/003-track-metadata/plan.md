@@ -22,7 +22,7 @@ No module rule changes.
 
 ```kotlin
 // The palette, in display order. DEFAULT stays first; stored by name, so new entries need no migration.
-enum class TileColour { DEFAULT, BLUE, CYAN, INDIGO, PURPLE, PINK, BROWN, SLATE }
+enum class TileColour { DEFAULT, BLUE, CYAN, PURPLE, PINK, ORANGE, BROWN, SLATE }   // changed in T8
 
 /** What the edit screen changes, already checked (AC-3, AC-9). */
 data class TrackDetails(val title: String, val colour: TileColour, val note: String?)
@@ -87,11 +87,11 @@ data class TrackDetails(val title: String, val colour: TileColour, val note: Str
 
 | Colour | Hex | Hue |
 |---|---|---|
-| Blue | `#1E5AA8` | about 214° |
+| Blue | `#3949AB` (was Indigo; the lighter `#1E5AA8` was dropped in T8) | about 232° |
 | Cyan | `#00687A` | about 189° |
-| Indigo | `#3949AB` | about 231° |
 | Purple | `#7B2FA0` | about 281° |
 | Pink | `#A0287E` | about 316° |
+| Orange (added in T8) | `#B34700` | about 24° |
 | Brown | `#5D4037` | about 16°, low saturation |
 | Slate | `#455A64` | about 200°, low saturation |
 

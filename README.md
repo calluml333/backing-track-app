@@ -110,7 +110,7 @@ Reports land in `core/*/build/reports/androidTests/connected/`. Gradle uses the 
 ## Using the app
 - **Import tracks:** tap **Import**, then pick one or more audio files: WAV, MP3, M4A/AAC, FLAC or OGG (Vorbis or Opus). TrackDeck copies each one into its own storage, so moving or deleting the original later doesn't matter. Files are checked by reading them, so a renamed text file is refused, and the summary says why. If a file is already in the library, you're asked once for the whole batch whether to skip it or import it anyway.
 - **Health check:** at every start, each track's file is checked in the background. A track whose file has gone or changed shows **File missing** or **File damaged**. Nothing is deleted automatically.
-- **Edit a track:** tap it in the library. You can change its title, pick a tile colour (Default, the app's own deep amber or violet, or Blue, Cyan, Indigo, Purple, Pink, Brown or Slate), and add a one-line note, such as "capo 2", which shows under the title. Changes are kept only when you tap **Save**. Leaving with unsaved changes asks first.
+- **Edit a track:** tap it in the library. You can change its title, pick a tile colour (Default, the app's own deep amber or violet, or Blue, Cyan, Purple, Pink, Orange, Brown or Slate), and add a one-line note, such as "capo 2", which shows under the title. Changes are kept only when you tap **Save**. Leaving with unsaved changes asks first.
 - **Delete a track:** on its edit screen, tap **Delete track** and confirm. TrackDeck removes the track and its own copy of the audio. The original file you imported isn't touched, so you can import it again. Tracks flagged **File missing** or **File damaged** can be deleted too.
 
 ## Pull requests

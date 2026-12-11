@@ -14,9 +14,9 @@
     <string name="tile_colour_default">Default</string>
     <string name="tile_colour_blue">Blue</string>
     <string name="tile_colour_cyan">Cyan</string>
-    <string name="tile_colour_indigo">Indigo</string>
     <string name="tile_colour_purple">Purple</string>
     <string name="tile_colour_pink">Pink</string>
+    <string name="tile_colour_orange">Orange</string>
     <string name="tile_colour_brown">Brown</string>
     <string name="tile_colour_slate">Slate</string>
 
