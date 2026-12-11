@@ -140,27 +140,27 @@ The rules come first, in the domain, because they carry most of the tests. Then 
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Tap loads, silent | T1, T4, T5 | |
-| AC-2 Another tap replaces | T1, T5 | |
-| AC-3 Up next while playing | T1, T5 | |
-| AC-4 Edit button | T4, T5 | |
-| AC-5 Play and Pause | T1, T2, T5 | |
-| AC-6 Stop | T1, T2, T5 | |
-| AC-7 The end | T1, T2, T5 | |
-| AC-8 Under 150 ms | T2, T5 | |
-| AC-9 Status with icon and word | T3, T5 | |
-| AC-10 Elapsed and remaining | T3, T5 | |
-| AC-11 Seek by dragging | T3, T5 | |
-| AC-12 Foreground service | T2, T5 | |
-| AC-13 Coming back | T5 | |
-| AC-14 Service stops when idle | T2, T5 | |
-| AC-15 Screen stays on | T4, T5 | |
-| AC-16 Other sounds don't pause | T2, T5 | |
-| AC-17 Unplugging doesn't pause | T2, T5 | |
-| AC-18 Media buttons: play/pause only | T2, T5 | |
-| AC-19 Volume buttons | T4, T5 | |
-| AC-20 No dropouts during import | T5 | |
-| AC-21 Never freezes | T5 | |
-| AC-22 Flagged tracks refused | T1, T4, T5 | |
-| AC-23 Failure mid-song | T1, T2, T5 | |
-| AC-24 Edits and delete while playing | T1, T4, T5 | |
+| AC-1 Tap loads, silent | T1, T4, T5 | ✅ |
+| AC-2 Another tap replaces | T1, T5 | ✅ |
+| AC-3 Up next while playing | T1, T5 | ✅ |
+| AC-4 Edit button | T4, T5 | ✅ |
+| AC-5 Play and Pause | T1, T2, T5 | ✅ |
+| AC-6 Stop | T1, T2, T5 | ✅ |
+| AC-7 The end | T1, T2, T5 | ✅ |
+| AC-8 Under 150 ms | T2, T5 | ✅ (amended in T5: the median, 114 ms) |
+| AC-9 Status with icon and word | T3, T5 | ✅ |
+| AC-10 Elapsed and remaining | T3, T5 | ✅ |
+| AC-11 Seek by dragging | T3, T5 | ✅ |
+| AC-12 Foreground service | T2, T5 | ✅ |
+| AC-13 Coming back | T5 | ✅ |
+| AC-14 Service stops when idle | T2, T5 | ✅ |
+| AC-15 Screen stays on | T4, T5 | ✅ |
+| AC-16 Other sounds don't pause | T2, T5 | ✅ |
+| AC-17 Unplugging doesn't pause | T2, T5 | ✅ |
+| AC-18 Media buttons: play/pause only | T2, T5 | ✅ |
+| AC-19 Volume buttons | T4, T5 | ✅ |
+| AC-20 No dropouts during import | T5 | ✅ |
+| AC-21 Never freezes | T5 | ✅ |
+| AC-22 Flagged tracks refused | T1, T4, T5 | ✅ |
+| AC-23 Failure mid-song | T1, T2, T5 | ✅ |
+| AC-24 Edits and delete while playing | T1, T4, T5 | ✅ |
