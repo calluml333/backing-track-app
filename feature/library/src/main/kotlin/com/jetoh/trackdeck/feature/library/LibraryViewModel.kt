@@ -7,12 +7,19 @@ import com.jetoh.trackdeck.core.domain.library.ImportController
 import com.jetoh.trackdeck.core.domain.library.LibraryHealthMonitor
 import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
+import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
+import com.jetoh.trackdeck.core.domain.playback.TapResult
+import com.jetoh.trackdeck.core.domain.playback.TrackLoader
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -28,7 +35,13 @@ class LibraryViewModel
         tracks: TrackRepository,
         health: LibraryHealthMonitor,
         private val importer: ImportController,
+        private val loader: TrackLoader,
     ) : ViewModel() {
+        private val messageChannel = Channel<LibraryMessage>(Channel.BUFFERED)
+
+        /** One-off messages for the snackbar. */
+        val messages: Flow<LibraryMessage> = messageChannel.receiveAsFlow()
+
         val state: StateFlow<LibraryUiState> =
             combine(tracks.observeAll(), health.health, importer.state) { library, checked, import ->
                 LibraryUiState(
@@ -60,4 +73,16 @@ class LibraryViewModel
         fun resolveDuplicates(importAnyway: Boolean) = importer.resolveDuplicates(importAnyway)
 
         fun dismissImportSummary() = importer.acknowledge()
+
+        /** A tap on a row loads the track, or cues it while another plays (spec 004, AC-1 to AC-3). */
+        fun load(id: TrackId) {
+            viewModelScope.launch {
+                val result = loader.tap(id)
+                if (result is TapResult.Refused) {
+                    messageChannel.send(
+                        LibraryMessage.CantPlay(result.title, result.health),
+                    )
+                }
+            }
+        }
     }

@@ -14,6 +14,7 @@ import com.jetoh.trackdeck.core.domain.library.SourceFiles
 import com.jetoh.trackdeck.core.domain.library.StorageSpace
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import com.jetoh.trackdeck.core.domain.library.TrackInPlayback
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
 import com.jetoh.trackdeck.core.domain.library.TrackUsage
 import com.jetoh.trackdeck.core.domain.library.UpdateTrackDetails
@@ -108,8 +109,9 @@ object LibraryUseCases {
     fun deleteTrack(
         tracks: TrackRepository,
         files: TrackFileStore,
+        playback: TrackInPlayback,
         usage: TrackUsage,
-    ): DeleteTrack = DeleteTrack(tracks, files, usage)
+    ): DeleteTrack = DeleteTrack(tracks, files, playback, usage)
 
     /** No track is in a set until sets exist (spec 005 replaces this; spec 003, AC-14). */
     @Provides

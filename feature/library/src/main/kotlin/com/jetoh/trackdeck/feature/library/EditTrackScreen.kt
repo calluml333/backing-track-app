@@ -56,6 +56,7 @@ fun EditTrackRoute(
                 is EditTrackEvent.Deleted -> onClose(event.title)
                 EditTrackEvent.SaveFailed -> snackbar.showSnackbar(resources.getString(R.string.edit_save_failed))
                 EditTrackEvent.DeleteFailed -> snackbar.showSnackbar(resources.getString(R.string.edit_delete_failed))
+                EditTrackEvent.DeleteInUse -> snackbar.showSnackbar(resources.getString(R.string.edit_delete_in_use))
             }
         }
     }

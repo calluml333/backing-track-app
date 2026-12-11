@@ -8,7 +8,10 @@
     <string name="library_flag_missing">File missing</string>
     <string name="library_flag_damaged">File damaged</string>
     <!-- TalkBack's name for tapping a row (spec 003, AC-1) -->
-    <string name="library_row_edit">Edit</string>
+    <string name="library_row_load">Load</string>
+    <string name="library_row_edit_named">Edit “%1$s”</string>
+    <string name="library_cant_play_missing">Can’t play “%1$s”: file missing</string>
+    <string name="library_cant_play_damaged">Can’t play “%1$s”: file damaged</string>
 
     <!-- Tile colours (spec 003, AC-5, AC-7) -->
     <string name="tile_colour_default">Default</string>
@@ -50,6 +53,7 @@
     <string name="edit_delete">Delete track</string>
     <string name="edit_save_failed">Couldn’t save the changes</string>
     <string name="edit_delete_failed">Couldn’t delete the track</string>
+    <string name="edit_delete_in_use">Stop the track before deleting it</string>
 
     <!-- Discard changes? (AC-11) -->
     <string name="discard_title">Discard changes?</string>

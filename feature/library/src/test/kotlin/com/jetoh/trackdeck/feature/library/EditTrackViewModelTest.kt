@@ -14,6 +14,7 @@ import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import com.jetoh.trackdeck.core.domain.library.TrackInPlayback
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
 import com.jetoh.trackdeck.core.domain.library.UpdateTrackDetails
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -124,6 +125,19 @@ class EditTrackViewModelTest {
     private val files = Files()
     private val health = MutableStateFlow(mapOf(TrackId("m") to TrackHealth.MISSING))
     private var sets = emptyList<String>()
+
+    /** The player, as delete sees it (spec 004, AC-24). */
+    private val playback =
+        object : TrackInPlayback {
+            var busy = emptySet<TrackId>()
+            val released = mutableListOf<TrackId>()
+
+            override fun isBusy(id: TrackId) = id in busy
+
+            override fun release(id: TrackId) {
+                released += id
+            }
+        }
     private var handle = SavedStateHandle()
 
     private fun viewModel() =
@@ -135,7 +149,7 @@ class EditTrackViewModelTest {
                     override val health = this@EditTrackViewModelTest.health
                 },
             updateDetails = UpdateTrackDetails(library),
-            deleteTrack = DeleteTrack(library, files) { sets },
+            deleteTrack = DeleteTrack(library, files, playback) { sets },
         )
 
     private fun opened() = viewModel().also { it.open(TrackId("m")) }
@@ -458,6 +472,23 @@ class EditTrackViewModelTest {
             }
             library.tracks.value.size shouldBe 1
             viewModel.state.value.deleting
+                .shouldBeFalse()
+        }
+
+    @Test
+    fun `a playing track isn't deleted, and the screen says to stop it first`() =
+        runTest {
+            val viewModel = opened()
+            playback.busy = setOf(TrackId("m"))
+            viewModel.events.test {
+                viewModel.answerDelete(delete = true)
+
+                awaitItem() shouldBe EditTrackEvent.DeleteInUse
+            }
+            library.tracks.value.size shouldBe 1
+            viewModel.state.value.deleting
+                .shouldBeFalse()
+            viewModel.state.value.gone
                 .shouldBeFalse()
         }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar (spec 004). -->
+    <string name="player_nothing_loaded">Tap a track to load it</string>
+    <string name="player_status_ready">Ready</string>
+    <string name="player_status_playing">Playing</string>
+    <string name="player_status_paused">Paused</string>
+    <string name="player_status_stopped">Stopped</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_stop">Stop</string>
+    <string name="player_position">Position</string>
+    <string name="player_position_state">%1$s of %2$s</string>
+    <string name="player_up_next">Up next: %1$s</string>
+    <string name="player_failed">Couldn’t play “%1$s”</string>
+</resources>

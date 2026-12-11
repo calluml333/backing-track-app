@@ -27,3 +27,12 @@ data class LibraryUiState(
     /** Only one import at a time: Import is disabled while one is running or waiting for an answer. */
     val canImport: Boolean get() = import is ImportState.Idle || import is ImportState.Finished
 }
+
+/** A one-off message from the library, shown in the snackbar. */
+sealed interface LibraryMessage {
+    /** A flagged track was tapped: "Can't play “…”: file missing" (spec 004, AC-22). */
+    data class CantPlay(
+        val title: String,
+        val health: TrackHealth,
+    ) : LibraryMessage
+}

@@ -143,6 +143,8 @@ class EditTrackViewModel
                         // Already gone: as far as you're concerned, it's deleted.
                         DeleteResult.NotFound -> EditTrackEvent.Deleted(state.value.saved.title)
 
+                        DeleteResult.InUse -> EditTrackEvent.DeleteInUse
+
                         null -> EditTrackEvent.DeleteFailed
                     }
                 mutableState.update { it.copy(deleting = false) }

@@ -22,7 +22,8 @@ class DeleteTrackTest {
             ),
         )
     private var sets: (TrackId) -> List<String> = { emptyList() }
-    private val delete = DeleteTrack(repository, store) { sets(it) }
+    private val playback = FakePlayback()
+    private val delete = DeleteTrack(repository, store, playback) { sets(it) }
 
     init {
         store.committed["keep.wav"] = "audio:1000"
@@ -118,4 +119,36 @@ class DeleteTrackTest {
             importer.state.value shouldBe ImportState.Finished(1, 0, emptyList(), cancelled = false)
             repository.tracks.value.map { it.title } shouldContainExactly listOf("Song", "Encore", "Encore")
         }
+
+    @Test
+    fun `a playing or paused track is never deleted`() =
+        runTest {
+            playback.busy = setOf(TrackId("gone"))
+
+            delete(TrackId("gone")) shouldBe DeleteResult.InUse
+
+            library() shouldContainExactly listOf("keep", "gone")
+            store.committed shouldContainKey "gone.mp3"
+            playback.released.shouldBeEmpty()
+        }
+
+    @Test
+    fun `a loaded track that is silent is unloaded, then deleted`() =
+        runTest {
+            delete(TrackId("gone")) shouldBe DeleteResult.Deleted("Encore")
+
+            playback.released shouldContainExactly listOf(TrackId("gone"))
+        }
+}
+
+/** The player, as delete sees it (spec 004, AC-24). */
+internal class FakePlayback : TrackInPlayback {
+    var busy = emptySet<TrackId>()
+    val released = mutableListOf<TrackId>()
+
+    override fun isBusy(id: TrackId) = id in busy
+
+    override fun release(id: TrackId) {
+        released += id
+    }
 }
