@@ -64,7 +64,7 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - `kotlinx-coroutines-android` was added, at the pinned coroutines version, for `Dispatchers.Main`.
   - The stand-in `TrackInPlayback` in `:core:data` is gone: the `Player` is bound instead.
 
-- [ ] **T3: The player bar.**
+- [x] **T3: The player bar.**
   In `:feature:player`, replacing `ModulePlaceholder.kt`:
   - `PlayerViewModel`;
   - `PlayerBar(state, actions)`: the title; the status icon and word; Play/Pause and Stop at 56 dp; elapsed and remaining time; the position slider (drag only, seek on release); "Up next: …"; the problem line;
@@ -77,6 +77,11 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - every control has a TalkBack name.
 
   *Done when:* green. *(AC-9 to AC-11)*
+  *Result:* green: `PlayerBarStateTest` (14) and `SeekDragTest` (6).
+  - The drag rule is plain data (`SeekDrag`), tested on the JVM. The bar starts a drag only on Compose's `DragInteraction.Start`, and keeps the thumb where the rule says, so a tap neither moves it nor seeks. Whether the tablet's touches match is checked in T5.
+  - The ViewModel is a thin pass-through. Its mapping (`toBar`), the status words and the button names are tested as plain functions, because the module has no Compose UI tests (none until a spec needs them).
+  - Material 3's `Slider(value, …)` is deprecated here, so it uses the `SliderState` version, whose range parameter is called `trackRange`.
+  - **Colours:** green `#4CAF50` and red `#FF6E6E`, 5.2:1 and 5.3:1 on the bar's background. `#EF5350` was tried first, but was only 4.1:1.
 
 - [ ] **T4: The library and the app.**
   - **Library:** tapping a row loads the track; a 56 dp **Edit** button on each row opens the edit screen; a refused tap shows "Can't play “…”: file missing" or "…: file damaged"; delete while busy shows "Stop the track before deleting it"; the `bottomBar` slot; the row's TalkBack action is "Load".
