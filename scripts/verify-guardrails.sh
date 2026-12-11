@@ -173,7 +173,11 @@ docker compose run --rm shell -c "
     \$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2 dump badging \$apk | grep -E '^package:|^application-label:'
     echo \"### \$e permissions\"
     \$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2 dump permissions \$apk
-  done" > "$LOG_DIR/aapt2.log" 2>&1
+    echo \"### \$e signer\"
+    \$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner verify --print-certs \$apk | grep 'certificate SHA-256 digest'
+  done
+  echo \"### debug key\"
+  keytool -list -v -keystore config/debug.keystore -storepass android | grep 'SHA256:'" > "$LOG_DIR/aapt2.log" 2>&1
 section() { awk -v h="### $1" '$0 == h {on=1; next} /^### / {on=0} on' "$LOG_DIR/aapt2.log"; }
 
 # No associative arrays: macOS ships bash 3.2.
@@ -186,6 +190,18 @@ for e in "${EDITIONS[@]}"; do
   check "001/AC-1" "$e launcher label is '$label'" \
     grep -qx "application-label:'$label'" <(section "$e badging")
   check "000/AC-12" "$e APK requests no INTERNET permission" no_internet "$e"
+done
+
+# 002 (ADR-0007): both debug APKs are signed with the committed debug key, so a new build can update the app.
+debug_key_digest() { section "debug key" | sed -E 's/.*SHA256: *//' | tr -d ': ' | tr 'A-F' 'a-f'; }
+signed_with_debug_key() {
+  local expected actual
+  expected=$(debug_key_digest)
+  actual=$(section "$1 signer" | sed -E 's/.*digest: *//' | tr -d ' ' | sort -u)
+  [[ -n "$expected" && "$actual" == "$expected" ]]
+}
+for e in "${EDITIONS[@]}"; do
+  check "002/ADR-7" "$e debug APK is signed with config/debug.keystore" signed_with_debug_key "$e"
 done
 
 # 001/AC-7: the Pro-only placeholder ships in Pro and never in Lite (searched in the APKs' dex files).

@@ -5,3 +5,8 @@ plugins {
 android {
     namespace = "com.jetoh.trackdeck.feature.library"
 }
+
+dependencies {
+    // rememberLauncherForActivityResult: opens the system file picker (LIB-1).
+    implementation(libs.androidx.activity.compose)
+}

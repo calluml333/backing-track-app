@@ -1,0 +1,28 @@
+# ADR-0006: Track storage and the import pipeline
+
+- Status: Proposed (2026-12-10). It will be Accepted when spec 002 is signed off.
+- Spec: [002 – Track import](../../specs/002-track-import/spec.md)
+
+## Context
+Tracks must keep working however the original files are moved or deleted (LIB-2). An import must never leave a broken track behind, whether the app is killed, the storage fills or the file is bad (spec 002, AC-6). It must also detect duplicates by content (AC-4c), and say what's wrong with a file (AC-4). Whatever imports must be playable by the player that spec 004 adds (Media3). And the logic must stay portable to iOS (scope §1, principle 5).
+
+## Decision
+1. **A private copy for every track.** Each track is copied byte for byte into `filesDir/tracks/<uuid>.<ext>`. The original is never referenced again. The app keeps no persistable URI permissions.
+2. **Stage, check, then commit.**
+   1. The copy is streamed into `<name>.part`, and the SHA-256 is calculated in the same pass.
+   2. The copy is checked.
+   3. It's moved into place with an atomic rename.
+   4. Only then is the database row inserted.
+
+   At every start, before anything else, cleanup deletes `.part` files and files that no row refers to. So a crash at any point leaves either a complete track or nothing.
+3. **Read audio with Media3** (`:core:playback`), not the platform's `MediaExtractor`. Media3 bundles the same extractors the player will use, so the result doesn't depend on the Android version, and "imported" means "playable".
+4. **The rules live in `:core:domain`, as plain Kotlin, behind ports.** Import steps, titles, sort order, duplicates and health rules are in the domain. Room, files, the Storage Access Framework, free space and Media3 are thin adapters. The import workflow is tested on the JVM in CI. Only the adapters need a device.
+5. **One app-wide import session** (a Hilt singleton on an application scope), so an import survives rotation and leaving the screen. Only one runs at a time, one file after another.
+6. **Health is held in memory, not stored.** It's recomputed at every start, in the background, after the library is shown.
+7. **Room from schema version 1**, with the schema exported to the repo, so every later change comes with a tested migration (NFR-6).
+
+## Consequences
+- Storage use doubles while the original still exists. That's accepted, and it's the point of LIB-2.
+- **Device tests**, for the probe across formats and for Room, **can't run in CI**, because there's no emulator in Docker. They run on the tablet over Wi-Fi from the dev container, in each spec's device task. The domain tests carry most of the coverage.
+- Detecting duplicates costs nothing extra: the hash comes from the copy that's happening anyway.
+- WorkManager was considered and rejected for now. An import needs the app open, because the picker is interactive. A killed import is cleaned up and simply re-run, so a background job would add complexity for little gain.

@@ -1,0 +1,48 @@
+<resources>
+    <!-- Library screen (spec 002). Counts are passed as text, so digits look the same on every device. -->
+    <string name="library_subtitle">by Jetoh · v%1$s</string>
+    <string name="library_import">Import</string>
+    <string name="library_empty_title">No tracks yet</string>
+    <string name="library_empty_body">Tap Import to add tracks from this device. TrackDeck keeps its own copy of each one.</string>
+
+    <string name="library_flag_missing">File missing</string>
+    <string name="library_flag_damaged">File damaged</string>
+    <string name="library_row_description">%1$s, %2$s</string>
+    <string name="library_row_description_flagged">%1$s, %2$s, %3$s</string>
+
+    <!-- Import progress (AC-2, AC-3a) -->
+    <string name="import_progress">Importing %1$s of %2$s</string>
+    <string name="import_cancelling">Cancelling after this file…</string>
+    <string name="import_cancel">Cancel</string>
+
+    <!-- Duplicates (AC-4a) -->
+    <plurals name="import_duplicates_title">
+        <item quantity="one">%1$s file is already in your library</item>
+        <item quantity="other">%1$s files are already in your library</item>
+    </plurals>
+    <string name="import_duplicate_item">%1$s (as “%2$s”)</string>
+    <string name="import_skip_duplicates">Skip duplicates</string>
+    <string name="import_anyway">Import anyway</string>
+
+    <!-- Summary (AC-4) -->
+    <plurals name="import_done">
+        <item quantity="one">Imported %1$s track</item>
+        <item quantity="other">Imported %1$s tracks</item>
+    </plurals>
+    <string name="import_cancelled">Import cancelled</string>
+    <plurals name="import_failed_title">
+        <item quantity="one">%1$s file couldn’t be imported</item>
+        <item quantity="other">%1$s files couldn’t be imported</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$s duplicate skipped</item>
+        <item quantity="other">%1$s duplicates skipped</item>
+    </plurals>
+    <string name="import_failure_item">%1$s: %2$s</string>
+    <string name="import_unknown_file">A file</string>
+    <string name="import_reason_unsupported">not a supported audio format</string>
+    <string name="import_reason_damaged">file is damaged or unreadable</string>
+    <string name="import_reason_no_space">not enough storage space</string>
+    <string name="import_reason_unreadable">couldn’t read the file</string>
+    <string name="import_ok">OK</string>
+</resources>

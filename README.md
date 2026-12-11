@@ -18,7 +18,8 @@ The scope is in [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md), and the way we
 ## Build, test, lint
 ```bash
 docker compose run --rm build   # both editions → app/build/outputs/apk/{lite,pro}/debug/app-{lite,pro}-debug.apk
-docker compose run --rm test    # unit tests
+                                # (also compiles the device tests, without running them)
+docker compose run --rm test    # unit tests (JVM, every module)
 docker compose run --rm lint    # ktlint, detekt, Android Lint (both editions), architecture checks
 ```
 All three must pass before any commit. `scripts/verify-guardrails.sh` runs them and also proves every guard rail fails when its rule is broken. It takes about 10–15 minutes on Apple Silicon.
@@ -95,6 +96,22 @@ For quick edit-and-run loops, open the project in Android Studio, pick the `lite
 
 **Android Studio's Gradle JDK:** in *Settings → Build, Execution, Deployment → Build Tools → Gradle*, set **Gradle JDK** to a JDK 21, such as the bundled JetBrains Runtime 21. If Studio offers *Daemon JVM criteria*, decline. That option writes `gradle/gradle-daemon-jvm.properties`, which would switch every build, Docker included, to another JDK. The build blocks that: Gradle never downloads a JDK, so a sync with that file fails with "Toolchain auto-provisioning is not enabled". Delete the file and set the Gradle JDK as above.
 
+## Device tests
+A few tests need a real Android device, because they check Android itself: Media3 reading each audio format (`core/playback/src/androidTest`) and the Room database against its saved schema (`core/data/src/androidTest`). **CI can't run them**, because there's no emulator in Docker. CI does compile them on every PR. Run them on the tablet in each spec's device task, and whenever you change audio reading or the database.
+
+Connect over Wi-Fi as in [Install on a phone or tablet](#install-on-a-phone-or-tablet), then, in the same command:
+```bash
+docker compose run --rm dev bash -c 'adb connect <ip>:<port> && ./gradlew :core:playback:connectedDebugAndroidTest :core:data:connectedDebugAndroidTest --console=plain'
+```
+Reports land in `core/*/build/reports/androidTests/connected/`. Gradle uses the `adb` in the SDK volume, and `adb connect` uses the dev image's. Both are 37.0.3 today. If Gradle ever reports "adb server version doesn't match" and loses the device, connect with `/opt/android-sdk/platform-tools/adb connect …` instead.
+
+**Test audio files.** The probe's fixtures (one second of tone in each format, plus files that must be rejected) are committed under `core/playback/src/androidTest/assets/fixtures/`. Regenerate them with `scripts/make-audio-fixtures.sh`, which uses an `ffmpeg` image pinned by digest.
+
+## Using the app
+- **Import tracks:** tap **Import**, then pick one or more audio files: WAV, MP3, M4A/AAC, FLAC or OGG (Vorbis or Opus). TrackDeck copies each one into its own storage, so moving or deleting the original later doesn't matter. Files are checked by reading them, so a renamed text file is refused, and the summary says why. If a file is already in the library, you're asked once for the whole batch whether to skip it or import it anyway.
+- **Health check:** at every start, each track's file is checked in the background. A track whose file has gone or changed shows **File missing** or **File damaged**. Nothing is deleted automatically.
+- To remove test imports until spec 003 adds deleting, clear the app's storage in Android's app settings.
+
 ## Pull requests
 All work happens on `feature/NNN-name` branches. Every task commit is pushed, and changes reach `main` only through a pull request:
 
@@ -143,8 +160,8 @@ A green `build` attaches both debug APKs to the run, so you can install a PR's b
 ```
 app/              application shell (Hilt app, theme); src/lite, src/pro for per-edition resources and Pro-only code
 core/domain/      pure Kotlin domain: no Android allowed (checked by the build)
-core/data/        persistence and storage
-core/playback/    Media3 playback service
+core/data/        Room database (schemas/ holds every exported version), private track files, picker access
+core/playback/    Media3: reading audio files now, the playback service later
 feature/*/        library, sets and player UI
 build-logic/      Gradle convention plugins (shared build config, editions, architecture checks)
 docker/           build and dev image (Dockerfile, entrypoint)
@@ -152,5 +169,5 @@ docker/           build and dev image (Dockerfile, entrypoint)
 .github/          CI workflows, PR template, labels
 docs/             scope document and ADRs
 specs/            one folder per feature: spec → plan → tasks
-scripts/          verify-guardrails.sh, sync-labels.sh
+scripts/          verify-guardrails.sh, verify-areas.sh, sync-labels.sh, make-audio-fixtures.sh
 ```

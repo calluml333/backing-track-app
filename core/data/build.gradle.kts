@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.jetoh.android.library)
     alias(libs.plugins.jetoh.hilt)
+    alias(libs.plugins.jetoh.room)
 }
 
 android {
@@ -9,4 +10,5 @@ android {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(libs.androidx.core.ktx)
 }

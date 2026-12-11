@@ -14,9 +14,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 configureCompose(this)
                 defaultConfig.targetSdk = libs.intVersionOf("android-targetSdk")
                 buildTypes.getByName("debug").applicationIdSuffix = ".debug"
+                configureDebugSigning(this)
                 configureEditions()
                 configureAndroidLint(this)
             }
+            configureUnitTests()
             registerVerifyNoInternetPermission()
             registerVerifyNoProCodeInLite()
         }

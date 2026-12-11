@@ -60,6 +60,7 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 | `:feature:*` | `:core:*` | Compose UI and ViewModels. **Features never depend on each other.** |
 | `:app` | everything | Wires the app together: navigation, the Hilt application, the theme. |
 
+- **Rules in the domain, behind ports; adapters stay thin** (ADR-0006). Use cases and their interfaces ("ports", such as `TrackRepository` or `AudioProbe`) live in `:core:domain`. Android code in `:core:data` and `:core:playback` implements a port and binds it with Hilt in its own module. Logic that can be tested on the JVM belongs in the domain.
 - Shared build config lives in the `build-logic/` convention plugins (`jetoh.android.application`, `jetoh.android.library`, `jetoh.android.feature`, `jetoh.jvm.library`, `jetoh.hilt`, `jetoh.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
 - Packages and namespaces are `com.jetoh.trackdeck.<module>`, and `:app` is `com.jetoh.trackdeck`.
 - The theme lives in `:app` for now. Add `:core:designsystem` with a spec change when a second module needs it.
@@ -78,7 +79,9 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 - No wildcard imports. Prefer immutable data, `val`, and `Flow`/`StateFlow` for state.
 - **Never block the main thread.** Imports, file input/output, database work and decoding run on background dispatchers (LIVE-5).
 - Don't format user-visible text with `String.format`, because it follows the device locale. Use locale-independent formatting, as `formatDuration` does.
-- Tests in JVM modules use JUnit 5 with Kotest assertions. Name tests after the behaviour, in backticks.
+- **Local unit tests**, in every module, including Android ones, use JUnit 5 with Kotest assertions, plus Turbine and kotlinx-coroutines-test for Flows (`UnitTests.kt`). Name tests after the behaviour, in backticks.
+- **Device tests** (`src/androidTest`, JUnit 4, as AndroidX Test requires) are for what only Android can prove: real audio decoding, Room against its schema. CI compiles them but can't run them (no emulator). Run them on the tablet in each spec's device task (README, *Device tests*).
+- **Room:** apply `jetoh.room`. Every schema version is exported to `schemas/` and committed. A schema change needs a migration and a `MigrationTestHelper` device test.
 
 ## Gotchas found so far
 - Android API levels now have minor versions. Compose needs `compileSdk` **37.1 or later**, configured as `release(37) { minorApiLevel = 2 }` in the convention plugin.
@@ -88,3 +91,6 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 - **After moving or renaming packages, delete the modules' `build/` folders** (`rm -rf app/build core/*/build feature/*/build`). Otherwise Hilt's generated sources keep the old package and `hiltJavaCompile` fails with "Could not find class file for …".
 - Shell scripts must run on macOS's bash 3.2 as well as Linux: no associative arrays, and no `grep -q` at the end of a pipe under `pipefail` (it causes SIGPIPE, exit 141).
 - Docker Desktop on macOS can't pass USB devices to containers. `adb` in the dev container reaches a phone only over Wi-Fi.
+- In coroutine tests, `advanceUntilIdle()` ignores work in `backgroundScope`. Use `runCurrent()` for app-scope sessions that run there.
+- The guard rails reject the old app name "Backing Tracks" (any case) in code and resources. In user-facing text, say "tracks".
+- Media3's metadata and extractor APIs are `@UnstableApi`. Opt in where they're used, with a comment, as `Media3AudioProbe` does.

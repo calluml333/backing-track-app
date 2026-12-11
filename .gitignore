@@ -18,6 +18,8 @@ captures/
 # Signing material: never commit
 *.jks
 *.keystore
+# The shared debug key is committed on purpose, so every debug build can update the installed app (ADR-0007).
+!config/debug.keystore
 keystore.properties
 
 # OS
