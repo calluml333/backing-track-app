@@ -181,7 +181,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
 ---
 
 - [x] **T9: PR, sign-off and merge.** ⏸
-  *Result:* PR #6, all checks green; acceptance checklist filled in; spec signed off 2026-12-11; merged by auto-merge after your approval.
+  *Result:* PR #6, all checks green; acceptance checklist filled in; spec signed off 2026-12-11; merged after your approval, once the checks on the sign-off commit passed (`2a15dc6`). Auto-merge couldn't be used: it's turned off in the repository's settings.
   - Open the PR with `spec:003`, `type:feature` and `edition:shared`.
   - All five checks green.
   - Fill in the acceptance checklist, set the spec to Implemented, and merge **only with your approval**.
