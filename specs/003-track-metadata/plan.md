@@ -1,6 +1,6 @@
 # 003 – Track metadata: plan
 
-Status: Approved (2026-12-11)
+Status: Approved (2026-12-11). **Amendment A** (tile text colour): Draft.
 Spec: [spec.md](spec.md), approved 2026-12-11
 Decisions: [ADR-0006](../../docs/adr/0006-track-storage-and-import.md) gets a short section on deleting (see *ADRs*). No new ADR.
 
@@ -127,3 +127,69 @@ None expected. `FlowRow` is in Compose Foundation, which the feature module alre
 ## ADRs
 - **ADR-0006** (Accepted) gains a short section, *Deleting a track*: the row goes first, then the file, and leftover files are removed by the startup cleanup. That's the mirror of import's file-first, row-second order. Spec 005 adds deleting the track's set entries in the same transaction as the row.
 - No new ADR. The navigation decision is deferred to spec 005, so nothing is decided here.
+
+---
+
+## Amendment A: tile text colour and bright colours
+Spec: AC-20 to AC-26, approved 2026-12-11. It reverses AC-19: the schema moves to version 2.
+
+### Data model
+**Domain:**
+
+```kotlin
+enum class TileColour { DEFAULT, BLUE, CYAN, PURPLE, PINK, ORANGE, BROWN, SLATE, YELLOW, SKY, SILVER }
+enum class TileText { WHITE, BLACK }
+
+data class Track(/* … */ val textColour: TileText? = null)   // null = Automatic (AC-21)
+
+/** The colour's own text colour (AC-20): black on the bright colours, white on everything else. */
+val TileColour.defaultText: TileText
+/** What a tile actually uses: the track's choice, or its colour's default. */
+fun Track.tileText(): TileText = textColour ?: colour.defaultText
+```
+
+`defaultText` is a domain rule, a `when` over `TileColour`, so it's tested on the JVM, and spec 006's grid reads the same rule.
+
+**Room: schema version 2** (AC-25):
+- `TrackEntity` gains `@ColumnInfo(name = "text_colour") val textColour: String?`, the enum name, or `null` for Automatic. An unknown name reads as Automatic, like colours.
+- `TrackDatabase(version = 2, autoMigrations = [AutoMigration(from = 1, to = 2)])`. Room generates the migration from the exported `1.json` and `2.json`. Adding a nullable column needs no custom code, so every existing track becomes Automatic.
+- `2.json` is exported and committed. `1.json` stays unchanged.
+
+### Ports and use cases
+- `TrackRepository.updateDetails` gains `textColour: TileText?`. The DAO's `UPDATE` sets all four fields in one statement (AC-11 still holds).
+- `UpdateTrackDetails(id, title, colour, textColour, note)` passes it through. There's no new rule: any text choice can be saved, because the warning only advises (AC-22).
+
+### Edit screen
+- **Draft:** `TrackDraft` gains `text: TileText?`, saved by `DraftStore` like the other fields. `hasChanges` compares it too.
+- **Text chooser** (AC-21, AC-26): below the colour swatches, three options in a radio group: *Automatic*, *White*, *Black*. Each is at least 48 dp tall, with a TalkBack name such as "Black, selected". Automatic shows which colour it resolves to: "Automatic (black)".
+- **Preview tile:** draws its title in `draft.text ?: draft.colour.defaultText`.
+- **Warning** (AC-22): when the resolved pairing is below 4.5:1, a line under the chooser shows the warning icon and "Hard to read on stage". TalkBack reads it, and it doesn't block Save. The check needs the drawn colour, and Default comes from the theme, so it's done in the feature: `contrast(background: Color, text: Color): Double`, the WCAG formula, moves from the tests into `TilePalette.kt`, and the tests use the same function.
+
+### Palette
+| Colour | Hex | Text | Contrast |
+|---|---|---|---|
+| Yellow | `#FFD60A` | black | 14.9:1 |
+| Sky | `#7CC4FA` | black | 11.1:1 |
+| Silver | `#C9CED6` | black | 13.3:1 |
+
+The existing 8 keep white text. The palette test's rule becomes: **each colour's default text is at least 4.5:1**, and the colour is never green or red.
+
+### Tests
+| Where | Covers |
+|---|---|
+| Domain JVM | **AC-20**: the default text for every colour. `tileText()` with and without a choice. **AC-21**: with Automatic, changing the colour changes the text. `UpdateTrackDetails` saves the text colour in the same single write. |
+| `:core:data` JVM | `TrackEntity`: the text colour round-trips, `null` stays Automatic, and an unknown name reads as Automatic. |
+| `:feature:library` JVM | The palette test, now with each colour's default text (**AC-20**, **AC-23**). `contrast()`: known values (white on black is 21:1). The warning appears exactly when the pairing is below 4.5:1, such as Black on Blue, and not for any default (**AC-22**). ViewModel: picking a text colour is a change, it's saved, and it survives in `SavedStateHandle`. |
+| **Device tests** | **AC-25**: `MigrationTestHelper` creates a version 1 database with a track, migrates it to version 2, validates it against `2.json`, and reads the track back with every field intact and Automatic text. Version 2 also matches its exported schema. The DAO's update writes the text colour. |
+| **Manual, on the tablet** | The three bright colours with black text, in both editions. Switching White and Black, the warning, TalkBack names, and that the library survives the update from version 1. |
+
+### Risks
+| Risk | Mitigation |
+|---|---|
+| **The first migration runs on your tablet's real library** (about 200 test tracks). | The migration device test runs first, in a test database. The update is installed over the existing app, so the real migration is checked too. |
+| Yellow tiles look like Lite's highlighted tile in spec 006. | Recorded against spec 006: active and cued tiles are marked with more than a fill colour (spec 003, Q6). |
+| Room's auto-migration behaves unexpectedly. | The `MigrationTestHelper` test proves it. If it fails, the plan falls back to a hand-written `Migration(1, 2)` (`ALTER TABLE tracks ADD COLUMN text_colour TEXT`). |
+
+### ADRs
+- **ADR-0006** gets one line: the first schema change uses a Room auto-migration, with a `MigrationTestHelper` test for each version step. No new ADR.
+
