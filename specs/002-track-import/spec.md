@@ -1,6 +1,6 @@
 # 002 – Track import
 
-Status: Approved (2026-12-10)
+Status: **Implemented** (signed off 2026-12-11, merged in PR #3). Approved (2026-12-10).
 Requirements: LIB-1, LIB-2, LIB-3, LIB-4, LIB-7. Also NFR-3 (cold start), NFR-6 (data survives updates), NFR-8 (no network), LIVE-5 (nothing heavy on the main thread).
 Edition: shared (Lite and Pro)
 

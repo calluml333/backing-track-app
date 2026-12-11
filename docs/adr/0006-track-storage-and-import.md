@@ -1,6 +1,6 @@
 # ADR-0006: Track storage and the import pipeline
 
-- Status: Proposed (2026-12-10). It will be Accepted when spec 002 is signed off.
+- Status: **Accepted** (2026-12-11), when spec 002 was signed off. Proposed 2026-12-10.
 - Spec: [002 – Track import](../../specs/002-track-import/spec.md)
 
 ## Context

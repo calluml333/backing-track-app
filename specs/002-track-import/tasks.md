@@ -1,6 +1,6 @@
 # 002 – Track import: tasks
 
-Status: Approved (2026-12-10)
+Status: Approved (2026-12-10). **Done** (2026-12-11).
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
 
 **Rules for every task:**
@@ -205,12 +205,13 @@ The domain comes first, because it carries the rules and most of the tests. The 
   - The message after an import with no failures never appeared, because returning to idle removed the effect that showed it. It's now shown from the screen's scope (`9e4c00d`).
   - Every Docker or CI build was signed with a new throwaway debug key, so a new build could only be installed by uninstalling, which erases the library. Every debug build now uses a committed debug key, with a guard-rail check (**ADR-0007**, `220a51f`).
 
-- [ ] **T12: PR, sign-off and merge.** ⏸
+- [x] **T12: PR, sign-off and merge.** ⏸
   - Open the PR with `spec:002`, `type:feature` and `edition:shared`. `areas` should add `app`, `domain`, `data`, `playback`, `library`, `build`, `docs` and `ci`, as touched.
   - All five checks green.
   - Fill in the acceptance checklist, set ADR-0006 to Accepted and the spec to Implemented, and merge **only with your approval**.
 
   *Done when:* every AC is met, you sign off, and the PR is merged.
+  *Result:* done. [PR #3](https://github.com/calluml333/trackdeck/pull/3) was merged on 2026-12-11 as `7e10dc2`, with all five required checks green (and `areas`). AC-17 is met because `guardrails` passed on the PR. ADR-0006 is Accepted. The statuses are recorded here, in a docs-only follow-up PR, because `main` only takes changes through a pull request.
 
 ---
 
@@ -239,4 +240,4 @@ The domain comes first, because it carries the rules and most of the tests. The 
 | AC-14 Under 2 s with 200 tracks | T9, T11 | ✅ about 1.23 s |
 | AC-15 Flags never delete; clear when fixed | T4, T11 | ✅ |
 | AC-16 Room v1, schema exported | T7, T11 | ✅ |
-| AC-17 No network | T9 (guard rails) | |
+| AC-17 No network | T9 (guard rails) | ✅ (`guardrails` green on PR #3) |
