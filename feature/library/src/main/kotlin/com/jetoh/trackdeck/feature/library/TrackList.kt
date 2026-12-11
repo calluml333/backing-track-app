@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.jetoh.trackdeck.core.designsystem.TrackRowContent
+import com.jetoh.trackdeck.core.designsystem.flagText
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -80,32 +82,13 @@ private fun TrackListItem(
                     },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .background(tileColour(row.colour), RoundedCornerShape(8.dp)),
+            TrackRowContent(
+                title = row.title,
+                duration = row.duration,
+                colour = row.colour,
+                note = row.note,
+                flag = flag,
             )
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    row.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (row.note != null) {
-                    Text(
-                        row.note,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (flag != null) FileFlag(flag)
-            }
-            Spacer(Modifier.width(16.dp))
-            Text(row.duration, style = MaterialTheme.typography.titleMedium)
         }
         IconButton(onClick = onEdit, modifier = Modifier.padding(horizontal = 4.dp).size(EDIT_BUTTON_SIZE)) {
             Icon(
@@ -118,25 +101,3 @@ private fun TrackListItem(
 
 /** The Edit button is at least this big to tap (spec 004, AC-4; NFR-7). */
 private val EDIT_BUTTON_SIZE = 56.dp
-
-/** "File missing" or "File damaged": an icon and words, never colour alone (NFR-7). */
-@Composable
-private fun FileFlag(text: String) {
-    Row(
-        modifier =
-            Modifier
-                .padding(top = 4.dp)
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(4.dp))
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_file_problem),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-    }
-}

@@ -35,6 +35,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.jetoh.trackdeck.core.designsystem.flagText
+import com.jetoh.trackdeck.core.designsystem.isHardToRead
+import com.jetoh.trackdeck.core.designsystem.tileColour
+import com.jetoh.trackdeck.core.designsystem.toColor
 import com.jetoh.trackdeck.core.domain.library.MAX_NOTE_LENGTH
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
@@ -219,12 +223,3 @@ private fun formatImportDate(importedAt: Instant): String {
                 .atZone(ZoneId.systemDefault()),
         )
 }
-
-/** "File missing" or "File damaged", or `null` when the file is fine. */
-@Composable
-internal fun TrackHealth.flagText(): String? =
-    when (this) {
-        TrackHealth.MISSING -> stringResource(R.string.library_flag_missing)
-        TrackHealth.DAMAGED -> stringResource(R.string.library_flag_damaged)
-        TrackHealth.OK, TrackHealth.CHECKING -> null
-    }

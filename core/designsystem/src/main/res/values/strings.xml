@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flag_file_missing">File missing</string>
+    <string name="flag_file_damaged">File damaged</string>
+</resources>

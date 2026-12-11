@@ -26,9 +26,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.jetoh.trackdeck.core.designsystem.flagText
+import com.jetoh.trackdeck.core.designsystem.isHardToRead
+import com.jetoh.trackdeck.core.designsystem.tileColour
+import com.jetoh.trackdeck.core.designsystem.toColor
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.defaultText
+import com.jetoh.trackdeck.core.designsystem.R as DesignR
 
 /**
  * The tile's text colour: Automatic (the colour's own), White or Black, with a warning when the result is hard
@@ -96,7 +101,7 @@ private fun HardToReadWarning() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(R.drawable.ic_file_problem),
+            painterResource(DesignR.drawable.ic_file_problem),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(20.dp),

@@ -24,6 +24,11 @@
       - any-glob-to-any-file:
           - 'core/playback/**'
 
+'area:designsystem':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'core/designsystem/**'
+
 'area:library':
   - changed-files:
       - any-glob-to-any-file:

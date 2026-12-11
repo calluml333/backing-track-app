@@ -14,7 +14,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
 
 ## Tasks
 
-- [ ] **T1: The design system module.**
+- [x] **T1: The design system module.**
   - A new `:core:designsystem` module (namespace `com.jetoh.trackdeck.core.designsystem`), depending on `:core:domain` and Compose.
   - It takes `tileColour` and the file-problem flag from `:feature:library`, and `PlaybackColours` from `:feature:player`, moved unchanged.
   - A new `TrackRowContent`: the tile, title, note, flag and length, with an optional position number. The library's rows use it.
@@ -22,6 +22,10 @@ The shared look moves first, while nothing new depends on it. Then come the rule
 
   *Tests:* the palette and contrast tests move with the code. Every existing test and preview passes unchanged.
   *Done when:* green, `verify-guardrails.sh` passes (`verify-areas.sh` included), and the library and player bar look the same in the previews. *(No AC: the spec's shared-look line)*
+  *Result:* green; `verify-guardrails.sh` 37 passed. `TilePaletteTest` moved with the palette; the colour-name test stayed in the library as `TileColourNamesTest`, because the names' strings belong to the edit screen.
+  - Moved unchanged, now public: the palette and contrast functions, `PlaybackColours`, the file flag (`flagText`, `FileFlag`), its icon, and its two strings (renamed `flag_file_missing` and `flag_file_damaged`). The library's rows draw through the new `TrackRowContent`.
+  - The module uses the `jetoh.android.feature` convention, as planned. That also brings Hilt and the ViewModel libraries it doesn't use; a Compose-only convention can come later if they get in the way.
+  - The previews can't be looked at in Docker, so "they look the same" is checked on the tablet in T6.
 
 - [ ] **T2: Set rules in the domain.**
   In a new package, `com.jetoh.trackdeck.core.domain.sets`:

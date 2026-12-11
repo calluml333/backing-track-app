@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jetoh.trackdeck.core.designsystem.PlaybackColours
 import com.jetoh.trackdeck.core.domain.playback.PlayerStatus
 
 /** Controls are at least this big, for the stage (spec 004, AC-9; NFR-7). */
@@ -198,13 +199,4 @@ private fun TimeText(text: String) {
 @Composable
 private fun NoteLine(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/**
- * The only green and red in the app: playing and stopped (CLAUDE.md). Never an accent or tile colour. Both
- * meet WCAG AA on the bar (5.2:1 and 5.3:1), and always come with an icon and a word.
- */
-internal object PlaybackColours {
-    val Playing = Color(0xFF4CAF50)
-    val Stopped = Color(0xFFFF6E6E)
 }
