@@ -24,12 +24,15 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE id = :id")
     suspend fun find(id: String): TrackEntity?
 
-    /** Title, colour and note in one statement, so a save is never half done (spec 003, AC-11). */
-    @Query("UPDATE tracks SET title = :title, colour = :colour, note = :note WHERE id = :id")
+    /** Title, colour, text colour and note in one statement, so a save is never half done (spec 003, AC-11). */
+    @Query(
+        "UPDATE tracks SET title = :title, colour = :colour, text_colour = :textColour, note = :note WHERE id = :id",
+    )
     suspend fun updateDetails(
         id: String,
         title: String,
         colour: String,
+        textColour: String?,
         note: String?,
     ): Int
 

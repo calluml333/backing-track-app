@@ -202,24 +202,22 @@ internal class FakeRepository(
         id: TrackId,
         title: String,
         colour: TileColour,
+        textColour: TileText?,
         note: String?,
     ): Boolean {
         world.maybeFail(FakeWorld.EditStep.UPDATE)
         if (tracks.value.none { it.id == id }) return false
         detailWrites++
-        tracks.update { list ->
-            list.map {
-                if (it.id ==
-                    id
-                ) {
-                    it.copy(title = title, colour = colour, note = note)
-                } else {
-                    it
-                }
-            }
-        }
+        tracks.update { list -> list.map { if (it.id == id) it.withDetails(title, colour, textColour, note) else it } }
         return true
     }
+
+    private fun Track.withDetails(
+        title: String,
+        colour: TileColour,
+        textColour: TileText?,
+        note: String?,
+    ) = copy(title = title, colour = colour, textColour = textColour, note = note)
 
     override suspend fun delete(id: TrackId): Track? {
         world.maybeFail(FakeWorld.EditStep.DELETE_ROW)

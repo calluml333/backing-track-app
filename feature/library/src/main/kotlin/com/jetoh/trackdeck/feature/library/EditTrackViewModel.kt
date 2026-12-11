@@ -102,7 +102,7 @@ class EditTrackViewModel
             mutableState.update { it.copy(saving = true) }
             viewModelScope.launch {
                 val result =
-                    attempt { updateDetails(id, current.draft.title, current.draft.colour, current.draft.note) }
+                    attempt { updateDetails(id, current.draft.title, current.draft.colour, null, current.draft.note) }
                 mutableState.update { it.copy(saving = false) }
                 if (result ==
                     UpdateResult.Saved

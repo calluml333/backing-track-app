@@ -132,7 +132,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
 
 ### Amendment A: tile text colour (AC-20 to AC-26)
 
-- [ ] **T10: Text colour in the domain and the database (schema version 2).**
+- [x] **T10: Text colour in the domain and the database (schema version 2).**
   These go together, because the repository's new parameter needs the new column to compile.
   - Domain: `TileColour` gains `YELLOW, SKY, SILVER` after `SLATE`; `TileText { WHITE, BLACK }`; `Track.textColour: TileText? = null`; `TileColour.defaultText`; `Track.tileText()`.
   - `TrackRepository.updateDetails` and `UpdateTrackDetails` take `textColour`. The fakes follow.
@@ -146,6 +146,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - device tests, run in T12: **migration 1 → 2** with `MigrationTestHelper` (a version 1 track survives with every field, and Automatic text); version 2 matches `2.json`; the DAO update writes the text colour (AC-25).
 
   *Done when:* green, `git diff core/data/schemas/…/1.json` is empty, and `2.json` is committed. *(AC-20, AC-21, AC-23, AC-25)*
+  *Result:* green. `1.json` unchanged, `2.json` exported with `text_colour`. Room's auto-migration compiled first time; the migration device test runs in T12. Two plan details: the palette test switched to each colour's default text here, not in T11, because the bright colours would fail the white-text rule; and `TrackTextTest`'s palette size moved from 8 to 11. Until T11, saving writes Automatic text.
 
 - [ ] **T11: Text colour on the edit screen.**
   - `TrackDraft.text`, saved by `DraftStore`, and part of `hasChanges`.

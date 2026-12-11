@@ -2,6 +2,8 @@ package com.jetoh.trackdeck.feature.library
 
 import androidx.compose.ui.graphics.Color
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
+import com.jetoh.trackdeck.core.domain.library.defaultText
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
@@ -26,7 +28,14 @@ class TilePaletteTest {
         return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
     }
 
-    private fun contrastWithWhite(colour: Color): Double = 1.05 / (colour.relativeLuminance() + 0.05)
+    private fun contrastWith(
+        text: TileText,
+        colour: Color,
+    ): Double =
+        when (text) {
+            TileText.WHITE -> 1.05 / (colour.relativeLuminance() + 0.05)
+            TileText.BLACK -> (colour.relativeLuminance() + 0.05) / 0.05
+        }
 
     /** Hue in degrees and HSL saturation, 0 to 1. */
     private fun Color.hueAndSaturation(): Pair<Double, Double> {
@@ -52,8 +61,8 @@ class TilePaletteTest {
 
     @ParameterizedTest
     @EnumSource(TileColour::class, names = ["DEFAULT"], mode = EnumSource.Mode.EXCLUDE)
-    fun `white tile titles meet WCAG AA contrast on every colour`(colour: TileColour) {
-        contrastWithWhite(NamedTileColours.getValue(colour)) shouldBeGreaterThanOrEqual 4.5
+    fun `each colour's default text meets WCAG AA contrast`(colour: TileColour) {
+        contrastWith(colour.defaultText, NamedTileColours.getValue(colour)) shouldBeGreaterThanOrEqual 4.5
     }
 
     @ParameterizedTest

@@ -68,6 +68,6 @@ class TrackTextTest {
     @Test
     fun `the default colour comes first in the palette`() {
         TileColour.entries.first() shouldBe TileColour.DEFAULT
-        TileColour.entries.size shouldBe 8
+        TileColour.entries.size shouldBe 11 // 8 deep colours, then 3 bright ones (Amendment A, AC-23)
     }
 }

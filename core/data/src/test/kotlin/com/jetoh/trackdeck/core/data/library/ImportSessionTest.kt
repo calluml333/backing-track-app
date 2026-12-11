@@ -12,6 +12,7 @@ import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.StageResult
 import com.jetoh.trackdeck.core.domain.library.StagedFile
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -79,6 +80,7 @@ class ImportSessionTest {
             id: TrackId,
             title: String,
             colour: TileColour,
+            textColour: TileText?,
             note: String?,
         ) = false
 

@@ -1,6 +1,7 @@
 package com.jetoh.trackdeck.core.data.library
 
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
@@ -32,8 +33,9 @@ class RoomTrackRepository
             id: TrackId,
             title: String,
             colour: TileColour,
+            textColour: TileText?,
             note: String?,
-        ): Boolean = dao.updateDetails(id.value, title, colour.name, note) > 0
+        ): Boolean = dao.updateDetails(id.value, title, colour.name, textColour?.name, note) > 0
 
         override suspend fun delete(id: TrackId): Track? = dao.delete(id.value)?.toTrack()
     }

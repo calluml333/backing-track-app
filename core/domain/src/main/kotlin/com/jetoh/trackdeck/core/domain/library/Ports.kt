@@ -114,13 +114,14 @@ interface TrackRepository {
     suspend fun find(id: TrackId): Track?
 
     /**
-     * Saves a track's title, colour and note together, in one write (spec 003, AC-11). Returns `false` if
-     * there's no such track.
+     * Saves a track's title, colour, text colour and note together, in one write (spec 003, AC-11). Returns
+     * `false` if there's no such track.
      */
     suspend fun updateDetails(
         id: TrackId,
         title: String,
         colour: TileColour,
+        textColour: TileText?,
         note: String?,
     ): Boolean
 

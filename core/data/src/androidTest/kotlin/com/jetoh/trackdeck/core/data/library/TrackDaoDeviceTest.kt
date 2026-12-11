@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import io.kotest.matchers.shouldBe
@@ -89,12 +90,18 @@ class TrackDaoDeviceTest {
             repository.insert(original)
             repository.insert(track("b", "Other"))
 
-            repository.updateDetails(TrackId("a"), "Mr Brightside", TileColour.ORANGE, null) shouldBe true
+            repository.updateDetails(TrackId("a"), "Mr Brightside", TileColour.YELLOW, TileText.WHITE, null) shouldBe
+                true
 
             repository.find(TrackId("a")) shouldBe
-                original.copy(title = "Mr Brightside", colour = TileColour.ORANGE, note = null)
+                original.copy(
+                    title = "Mr Brightside",
+                    colour = TileColour.YELLOW,
+                    textColour = TileText.WHITE,
+                    note = null,
+                )
             repository.find(TrackId("b"))?.title shouldBe "Other"
-            repository.updateDetails(TrackId("nope"), "X", TileColour.BLUE, null) shouldBe false
+            repository.updateDetails(TrackId("nope"), "X", TileColour.BLUE, null, null) shouldBe false
         }
 
     @Test

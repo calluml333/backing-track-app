@@ -19,6 +19,9 @@
     <string name="tile_colour_orange">Orange</string>
     <string name="tile_colour_brown">Brown</string>
     <string name="tile_colour_slate">Slate</string>
+    <string name="tile_colour_yellow">Yellow</string>
+    <string name="tile_colour_sky">Sky</string>
+    <string name="tile_colour_silver">Silver</string>
 
     <!-- Edit screen (spec 003) -->
     <string name="edit_title">Edit track</string>

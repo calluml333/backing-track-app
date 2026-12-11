@@ -1,6 +1,7 @@
 package com.jetoh.trackdeck.core.data.library
 
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import io.kotest.matchers.shouldBe
@@ -22,6 +23,7 @@ class TrackEntityTest {
             trimEndMs = 220_000,
             colour = TileColour.DEFAULT,
             note = "Capo 2",
+            textColour = TileText.BLACK,
         )
 
     @Test
@@ -31,7 +33,7 @@ class TrackEntityTest {
 
     @Test
     fun `optional fields survive as null`() {
-        val plain = track.copy(trimEndMs = null, note = null)
+        val plain = track.copy(trimEndMs = null, note = null, textColour = null)
         plain.toEntity().toTrack() shouldBe plain
     }
 
@@ -39,6 +41,7 @@ class TrackEntityTest {
     fun `columns hold plain values`() {
         val row = track.toEntity()
         row.colour shouldBe "DEFAULT"
+        row.textColour shouldBe "BLACK"
         row.importedAtEpochMs shouldBe 1_797_000_000_123
     }
 
@@ -49,5 +52,19 @@ class TrackEntityTest {
             .copy(colour = "TEAL")
             .toTrack()
             .colour shouldBe TileColour.DEFAULT
+    }
+
+    @Test
+    fun `Automatic text is stored as null`() {
+        track.copy(textColour = null).toEntity().textColour shouldBe null
+    }
+
+    @Test
+    fun `a text colour this version doesn't know reads as Automatic`() {
+        track
+            .toEntity()
+            .copy(textColour = "GREY")
+            .toTrack()
+            .textColour shouldBe null
     }
 }

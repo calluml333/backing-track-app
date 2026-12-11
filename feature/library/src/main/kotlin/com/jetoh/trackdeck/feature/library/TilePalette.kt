@@ -23,6 +23,10 @@ internal val NamedTileColours: Map<TileColour, Color> =
         TileColour.ORANGE to Color(0xFFB34700),
         TileColour.BROWN to Color(0xFF5D4037),
         TileColour.SLATE to Color(0xFF455A64),
+        // Bright colours, with black text (spec 003, AC-23).
+        TileColour.YELLOW to Color(0xFFFFD60A),
+        TileColour.SKY to Color(0xFF7CC4FA),
+        TileColour.SILVER to Color(0xFFC9CED6),
     )
 
 /** The colour's name, for the swatches and TalkBack (spec 003, AC-7). */
@@ -37,6 +41,9 @@ internal fun TileColour.nameRes(): Int =
         TileColour.ORANGE -> R.string.tile_colour_orange
         TileColour.BROWN -> R.string.tile_colour_brown
         TileColour.SLATE -> R.string.tile_colour_slate
+        TileColour.YELLOW -> R.string.tile_colour_yellow
+        TileColour.SKY -> R.string.tile_colour_sky
+        TileColour.SILVER -> R.string.tile_colour_silver
     }
 
 /**

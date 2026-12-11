@@ -7,6 +7,7 @@ import com.jetoh.trackdeck.core.domain.library.ImportState
 import com.jetoh.trackdeck.core.domain.library.LibraryHealthMonitor
 import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -76,6 +77,7 @@ class LibraryViewModelTest {
                         id: TrackId,
                         title: String,
                         colour: TileColour,
+                        textColour: TileText?,
                         note: String?,
                     ) = false
 

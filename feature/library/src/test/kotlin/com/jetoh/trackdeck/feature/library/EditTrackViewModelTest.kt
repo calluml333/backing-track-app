@@ -9,6 +9,7 @@ import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.StageResult
 import com.jetoh.trackdeck.core.domain.library.StagedFile
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
@@ -58,6 +59,7 @@ class EditTrackViewModelTest {
             id: TrackId,
             title: String,
             colour: TileColour,
+            textColour: TileText?,
             note: String?,
         ): Boolean {
             check(!failWrites) { "disk error" }
@@ -66,7 +68,7 @@ class EditTrackViewModelTest {
                     if (it.id ==
                         id
                     ) {
-                        it.copy(title = title, colour = colour, note = note)
+                        it.copy(title = title, colour = colour, textColour = textColour, note = note)
                     } else {
                         it
                     }
