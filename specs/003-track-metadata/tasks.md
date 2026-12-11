@@ -1,0 +1,147 @@
+# 003 – Track metadata: tasks
+
+Status: Draft
+Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
+
+**Rules for every task:**
+- Work on `feature/003-track-metadata`, and check the branch before committing, because Android Studio shares this folder.
+- Make one commit per task, starting with its ID (`003-T3: …`), only when green, and push it straight away.
+- Green means `docker compose run --rm build`, `test` and `lint` pass. Also run `scripts/verify-guardrails.sh` for any task that touches build logic or a guard rail.
+- Tests are named after the behaviour, in backticks. JUnit 5 and Kotest for JVM tests, Turbine for Flows.
+- Merge only through the PR, after T9's sign-off and your approval.
+
+The domain comes first, because it carries the rules and most of the tests. Then the adapters, the screen, and the device checks.
+
+## Tasks
+
+- [ ] **T1: Domain text rules and the palette.**
+  In `com.jetoh.trackdeck.core.domain.library`:
+  - `TileColour` gains `BLUE, CYAN, INDIGO, PURPLE, PINK, BROWN, SLATE`, after `DEFAULT`;
+  - `TrackText.kt`: `cleanTitle`, `cleanNote`, `MAX_TITLE_LENGTH = 100` and `MAX_NOTE_LENGTH = 200`;
+  - `formatFileSize(bytes)` next to `formatDuration`, without `String.format`.
+
+  *Tests:*
+  - titles: blank, spaces only, leading and trailing spaces, line breaks become spaces, over 100 characters is cut, emoji and accents kept;
+  - notes: blank and spaces-only are no note, line breaks, over 200 characters is cut;
+  - file sizes: 0 B, 999 B, 850 KB, 4.2 MB, 1.1 GB, and the boundaries between units;
+  - `DEFAULT` is still the first colour.
+
+  *Done when:* green. *(AC-3, AC-5, AC-9, and AC-1's details)*
+
+- [ ] **T2: Ports and use cases for saving and deleting.**
+  - `TrackRepository` gains `find`, `updateDetails` and `delete`. `TrackFileStore` gains `delete`. New port: `TrackUsage`.
+  - The spec 002 fakes get the new methods, each able to fail on request.
+  - `UpdateTrackDetails` and `DeleteTrack`, as the plan describes.
+
+  *Tests:*
+  - saving writes title, colour and note together; an invalid title writes nothing; a missing track is `NotFound` (AC-11, AC-3);
+  - a rename re-sorts the library (AC-2);
+  - deleting removes the row, then the file (AC-15); a file that's missing or fails to delete still deletes the track (AC-16, AC-17);
+  - a simulated crash between the row and the file: `CleanUpTrackFiles` removes the leftover file at the next start (AC-16);
+  - the delete confirmation's sets come from `TrackUsage` (AC-14);
+  - after a delete, `ImportTracks` imports the same file again without a duplicate question (AC-18).
+
+  *Done when:* green. *(AC-2, AC-3, AC-11, AC-14 to AC-18)*
+
+- [ ] **T3: Adapters.**
+  - `TrackDao`: find by id, update title, colour and note in one `UPDATE`, delete by id. `RoomTrackRepository` implements the new methods.
+  - `FileTrackStore.delete` with `Files.deleteIfExists`.
+  - `NoSetsYet` implements `TrackUsage`, bound in `DataBindings`. Hilt provides `UpdateTrackDetails` and `DeleteTrack`.
+  - **ADR-0006:** add the *Deleting a track* section.
+
+  *Tests:*
+  - `FileTrackStore`: delete removes the file, a missing file is fine, other files are untouched;
+  - device tests, added to `TrackDaoDeviceTest` and run in T8: find, update (all three fields), delete, and an unknown colour name reads as Default;
+  - **the schema is unchanged:** after the build, `git diff --exit-code core/data/schemas/` is clean (AC-19).
+
+  *Done when:* green, and the schema diff is clean. *(AC-8, AC-15, AC-16, AC-19)*
+
+- [ ] **T4: Library list changes.**
+  - `TrackRow` gains `note`. The row shows the note on one line under the title, with "…" (AC-10).
+  - Rows are clickable, with the TalkBack action "Edit". The row description becomes "title, duration[, note][, flag]".
+  - `TilePalette.kt`: the 7 named colours from the plan. `DEFAULT` stays the theme's `primaryContainer`. Each colour has a name string.
+
+  *Tests:*
+  - `LibraryViewModel`: the note reaches the row; no note gives `null`;
+  - **palette test** in `:feature:library`: white text on each named colour is at least 4.5:1; no colour has a green hue (90°–165°) or a saturated red one (within 20° of red with saturation over 40%); every colour has a name; the 7 named colours are all different (AC-6, AC-7).
+
+  *Done when:* green. *(AC-6, AC-7, AC-10)*
+
+- [ ] **T5: Edit screen ViewModel.**
+  `EditTrackViewModel`, as the plan describes: loads the track and its health, holds the draft in `SavedStateHandle`, and exposes `EditTrackUiState` and one-off events.
+
+  *Tests* (fakes, Turbine):
+  - the screen opens with the track's title, colour, note and details, and its health flag (AC-1, AC-17);
+  - `canSave` is false while the title is blank, and true once something valid has changed (AC-3);
+  - `hasChanges` drives Cancel: without changes it closes, with changes it asks (AC-11);
+  - Save sends `Saved`; a failing save sends `SaveFailed` and keeps the draft (AC-12);
+  - the draft comes back from `SavedStateHandle` (rotation, process death);
+  - Delete asks first, carrying the sets; confirming sends `Deleted(title)` (AC-13, AC-14).
+
+  *Done when:* green. *(AC-1, AC-3, AC-11 to AC-14, AC-17)*
+
+- [ ] **T6: Edit screen UI.**
+  - `EditTrackScreen` as a full-screen dialog: top bar with Cancel and Save; the preview tile; title, colour swatches (48 dp, tick, TalkBack name and "selected"), note with a counter; read-only details; **Delete track**, outlined, not red.
+  - The **Discard changes?** and **Delete "…"?** dialogs. A snackbar in the library after a delete.
+  - The library route opens the screen for a tapped row, keeping its id with `rememberSaveable`.
+  - Icons: a tick and a bin, as vector drawables. Strings in `strings.xml`, with plurals for the set count.
+  - Previews in `:app` for both editions: a plain track, a flagged one, and the delete confirmation.
+
+  *Tests:* green, including lint's accessibility checks. The behaviour is in T5's tests. The look is checked on the device in T8.
+  *Done when:* green. *(AC-1, AC-5, AC-7, AC-9, AC-11, AC-13)*
+
+- [ ] **T7: Docs.**
+  - README *Using the app*: editing, colours, notes and deleting.
+  - `specs/README.md`: the status.
+  - `CLAUDE.md`, only if this spec turns up a new gotcha.
+
+  *Done when:* green. *(supports all)*
+
+- [ ] **T8: On the tablet.** ⏸
+  1. **Device tests** from the dev container over Wi-Fi: all of `:core:data` and `:core:playback` pass, including T3's new DAO tests.
+  2. **Manual checks**, on both editions:
+     - tap a track: the edit screen shows its details (AC-1);
+     - rename it, and see the list re-sort (AC-2); try a blank title (AC-3);
+     - **every colour**, side by side in both editions, looking for anything that reads as green, red or the edition's amber or violet (AC-5, AC-6);
+     - TalkBack on the swatches and on a row with a note (AC-7, AC-10);
+     - a long note in the list (AC-10);
+     - Cancel with and without changes; rotate with unsaved edits (AC-11);
+     - delete a track, and check with `adb shell run-as` that its private file is gone (AC-13, AC-15);
+     - delete a flagged track (AC-17);
+     - re-import the deleted file (AC-18).
+  3. Screenshots in `specs/003-track-metadata/screenshots/`.
+
+  *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-18 on the device)*
+
+- [ ] **T9: PR, sign-off and merge.** ⏸
+  - Open the PR with `spec:003`, `type:feature` and `edition:shared`.
+  - All five checks green.
+  - Fill in the acceptance checklist, set the spec to Implemented, and merge **only with your approval**.
+
+  *Done when:* every AC is met, you sign off, and the PR is merged.
+
+---
+
+## Acceptance checklist
+
+| AC | Covered by | Met |
+|---|---|---|
+| AC-1 Tap opens the edit screen | T5, T6, T8 | |
+| AC-2 Rename re-sorts | T2, T8 | |
+| AC-3 Title rules | T1, T2, T5, T8 | |
+| AC-4 Original name kept | T5, T8 | |
+| AC-5 Palette of 8 | T1, T6, T8 | |
+| AC-6 Contrast; never green or red | T4, T8 | |
+| AC-7 Not colour alone; 48 dp | T4, T6, T8 | |
+| AC-8 Stored by name; unknown is Default | T3 | |
+| AC-9 Note rules | T1, T6 | |
+| AC-10 Note in the list | T4, T8 | |
+| AC-11 Save and Cancel; Discard | T2, T5, T8 | |
+| AC-12 Off the main thread; failed save | T5 | |
+| AC-13 Delete confirmation | T5, T6, T8 | |
+| AC-14 Sets listed | T2, T5 | |
+| AC-15 File removed | T2, T3, T8 | |
+| AC-16 Crash-safe delete | T2 | |
+| AC-17 Flagged tracks | T2, T5, T8 | |
+| AC-18 Re-import after delete | T2, T8 | |
+| AC-19 No schema change | T3 | |

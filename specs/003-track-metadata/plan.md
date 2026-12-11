@@ -1,6 +1,6 @@
 # 003 – Track metadata: plan
 
-Status: Draft
+Status: Approved (2026-12-11)
 Spec: [spec.md](spec.md), approved 2026-12-11
 Decisions: [ADR-0006](../../docs/adr/0006-track-storage-and-import.md) gets a short section on deleting (see *ADRs*). No new ADR.
 
