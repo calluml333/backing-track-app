@@ -193,29 +193,29 @@ The domain comes first, because it carries the rules and most of the tests. Then
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Tap opens the edit screen | T5, T6, T8 | |
-| AC-2 Rename re-sorts | T2, T8 | |
-| AC-3 Title rules | T1, T2, T5, T8 | |
-| AC-4 Original name kept | T5, T8 | |
-| AC-5 Palette of 8 | T1, T6, T8 | |
-| AC-6 Contrast; never green or red | T4, T8 | |
-| AC-7 Not colour alone; 48 dp | T4, T6, T8 | |
-| AC-8 Stored by name; unknown is Default | T3 | |
-| AC-9 Note rules | T1, T6 | |
-| AC-10 Note in the list | T4, T8 | |
-| AC-11 Save and Cancel; Discard | T2, T5, T8 | |
-| AC-12 Off the main thread; failed save | T5 | |
-| AC-13 Delete confirmation | T5, T6, T8 | |
-| AC-14 Sets listed | T2, T5 | |
-| AC-15 File removed | T2, T3, T8 | |
-| AC-16 Crash-safe delete | T2 | |
-| AC-17 Flagged tracks | T2, T5, T8 | |
-| AC-18 Re-import after delete | T2, T8 | |
-| AC-19 ~~No schema change~~ Schema v2 (Amendment A) | T3, T10 | |
-| AC-20 Default text per colour | T10, T11 | |
-| AC-21 Automatic, White or Black | T10, T11, T12 | |
-| AC-22 Hard-to-read warning | T11, T12 | |
-| AC-23 Yellow, Sky, Silver | T10, T11, T12 | |
-| AC-24 Text shows on tiles | T11, T12 | |
-| AC-25 Migration 1 → 2 | T10, T12 | |
-| AC-26 TalkBack names | T11, T12 | |
+| AC-1 Tap opens the edit screen | T5, T6, T8 || ✅ |
+| AC-2 Rename re-sorts | T2, T8 || ✅ |
+| AC-3 Title rules | T1, T2, T5, T8 || ✅ |
+| AC-4 Original name kept | T5, T8 || ✅ |
+| AC-5 Palette (8, now 11) | T1, T6, T8 || ✅ Now 11 colours (T8 change, Amendment A) |
+| AC-6 Contrast; never green or red | T4, T8 || ✅ |
+| AC-7 Not colour alone; 48 dp | T4, T6, T8 || ✅ |
+| AC-8 Stored by name; unknown is Default | T3 || ✅ |
+| AC-9 Note rules | T1, T6 || ✅ |
+| AC-10 Note in the list | T4, T8 || ✅ |
+| AC-11 Save and Cancel; Discard | T2, T5, T8 || ✅ |
+| AC-12 Off the main thread; failed save | T5 || ✅ |
+| AC-13 Delete confirmation | T5, T6, T8 || ✅ |
+| AC-14 Sets listed | T2, T5 || ✅ In unit tests. Real sets come with spec 005; until then none are listed |
+| AC-15 File removed | T2, T3, T8 || ✅ |
+| AC-16 Crash-safe delete | T2 || ✅ |
+| AC-17 Flagged tracks | T2, T5, T8 || ✅ |
+| AC-18 Re-import after delete | T2, T8 || ✅ |
+| AC-19 ~~No schema change~~ Schema v2 (Amendment A) | T3, T10 || ✅ Version 2, as amended |
+| AC-20 Default text per colour | T10, T11 || ✅ |
+| AC-21 Automatic, White or Black | T10, T11, T12 || ✅ |
+| AC-22 Hard-to-read warning | T11, T12 || ✅ |
+| AC-23 Yellow, Sky, Silver | T10, T11, T12 || ✅ |
+| AC-24 Text shows on tiles | T11, T12 || ✅ On the preview tile. The grid follows in spec 006 |
+| AC-25 Migration 1 → 2 | T10, T12 || ✅ |
+| AC-26 TalkBack names | T11, T12 || ✅ |
