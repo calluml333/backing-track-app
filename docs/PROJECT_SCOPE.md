@@ -92,6 +92,8 @@ Everything in this section ships in **TrackDeck Lite** and is also part of **Tra
 - **LIVE-4** Unplugging headphones or an audio interface does **not** auto-pause, which is the opposite of the Android default. This is configurable.
 - **LIVE-5** The UI never blocks the audio thread. Import, waveform work, and database writes run off the main thread.
 
+  *iOS note (2026-12-11, spec 004):* iOS always interrupts audio for phone calls and Siri, and swiping an app away ends it. Apps can't prevent either, so on iOS LIVE-1 and LIVE-3 hold for everything else. The iOS spec handles an interruption by pausing, never resuming by itself. See [spec 004's plan](../specs/004-playback-service/plan.md#ios-parity-for-the-later-ios-port-nothing-built-now).
+
 **Settings**
 - **SETT-1** Keep screen awake, stop protection, and the behaviour when an output device disconnects.
 - **SETT-2** App colour: choose the app's accent from a fixed set of colours. The choice recolours the accent (title, buttons) and the deep shade of tiles left on Default, keeping them matched. Each edition starts in its own colour (Lite amber, Pro violet), so a fresh install shows which app it is. Green and red are never offered, because they mean playing and stopped. *(Added 2026-12-11, during spec 003.)*

@@ -138,6 +138,36 @@ It reaches the player through a small port, `TrackInPlayback { fun isBusy(id); f
 | The custom slider gesture fights Material's `Slider`. | It's a thin `pointerInput` layer, with a fallback: a plain `Slider` that ignores taps by checking the drag distance. |
 | `onTaskRemoved`'s default differs between Media3 versions. | Overridden explicitly, and checked on the tablet. |
 
+## iOS parity (for the later iOS port; nothing built now)
+The aim is the **same behaviour on both platforms**, wherever iOS allows it. This is from Apple's AVFoundation documentation as I know it. The iOS spec must confirm each point on a real device.
+
+**Shared by design:**
+- The **rules** (`Player`, tap → load, cue or refuse, the end, delete while busy) are plain Kotlin in `:core:domain`, so an iOS app reuses them unchanged (scope §1, *portable core*).
+- `PlaybackEngine` uses only domain types and a file path, with no Media3 types. So an AVFoundation engine (`AVAudioPlayer` or `AVAudioEngine`) can implement it.
+
+| Spec 004 | Android | iOS | Same? |
+|---|---|---|---|
+| Load, then play; under 150 ms (AC-1, AC-8) | `prepare()`, then `play()` | `prepareToPlay()`, then `play()` | ✅ |
+| Plays with the screen off or in another app (AC-12) | Foreground service | The `audio` background mode | ✅ |
+| **Swiping the app away** keeps playing (AC-12) | Yes | **No:** iOS ends the app, and the sound stops | ❌ iOS can't |
+| Screen stays on (AC-15) | `FLAG_KEEP_SCREEN_ON` | `isIdleTimerDisabled` | ✅ |
+| Volume buttons (AC-19) | `STREAM_MUSIC` | Always the media volume | ✅ |
+| **Other apps' sound** doesn't pause it (AC-16) | Audio focus ignored | The `.playback` session with `.mixWithOthers` | ✅, with a catch (below) |
+| **A phone call** doesn't pause it (AC-16) | Carries on | **No:** iOS always interrupts audio for a call, and Siri too | ❌ iOS can't |
+| Unplugging doesn't pause (AC-17) | Noisy handling off | iOS pauses on unplug, but the app can resume straight away on the route change | ≈ a brief gap, possibly |
+| Media buttons: play/pause only (AC-18) | Session command filter | `MPRemoteCommandCenter`: only play and pause enabled | ✅, but see the catch |
+| Lock-screen controls and notification (AC-12) | Media notification | *Now Playing* on the lock screen | ✅, but see the catch |
+
+**The catch on iOS.** With `.mixWithOthers`, other apps can't interrupt TrackDeck, but iOS then **doesn't show it on the lock screen and ignores media buttons**. So iOS has to choose between:
+- **never interrupted by other apps**, with no lock-screen or headphone controls; or
+- **lock-screen and headphone controls**, accepting that another app starting audio interrupts TrackDeck.
+
+On stage I'd choose the first, which matches Android's priority (LIVE-3). The iOS spec decides.
+
+**What iOS will need from the shared rules:** an **interrupted** event, for when a call or Siri stops the sound. The `Player` would show it as Paused, with "Interrupted by a call", and **wouldn't resume by itself**, so you decide when the song continues. That's a small addition to `PlaybackEngine`, made with the iOS spec. It isn't added now, because Android never needs it (CLAUDE.md: *nothing speculative*).
+
+**Recorded in the scope:** §3.1 gets a note that, on iOS, phone calls and swiping the app away stop playback, which the platform doesn't allow apps to prevent.
+
 ## ADRs
-- **ADR-0008 (new): Playback engine.** One app-wide `ExoPlayer` behind the `PlaybackEngine` port, shown to Android through a `MediaSessionService`. It ignores audio focus and becoming-noisy, and outside controllers are limited to play/pause.
+- **ADR-0008 (new): Playback engine.** One app-wide `ExoPlayer` behind the `PlaybackEngine` port, shown to Android through a `MediaSessionService`. It ignores audio focus and becoming-noisy, and outside controllers are limited to play/pause. It includes the iOS parity table above, so the iOS port starts from the same decisions.
 - **ADR-0006:** one line saying delete now asks the player first (AC-24).
