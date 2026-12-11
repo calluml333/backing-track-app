@@ -45,7 +45,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(AC-2, AC-3, AC-11, AC-14 to AC-18)*
   *Result:* done, 14 new tests. **Moved forward from T3:** the Room and file implementations of the new port methods (`TrackDao.find`, `updateDetails`, `deleteById`, a `@Transaction` `delete` that returns the removed row, and `FileTrackStore.delete`), because Kotlin won't compile the adapters without them. T3 keeps their tests, `TrackUsage`'s adapter, the Hilt wiring and the ADR. The fakes' edit and delete steps fail through a separate `EditStep` list, so the import tests' "a failure at any step" still covers only import steps. `DeleteTrack` reuses import's best-effort helper for the file, now `internal`.
 
-- [ ] **T3: Adapters.**
+- [x] **T3: Adapters.**
   - `TrackDao`: find by id, update title, colour and note in one `UPDATE`, delete by id. `RoomTrackRepository` implements the new methods.
   - `FileTrackStore.delete` with `Files.deleteIfExists`.
   - `NoSetsYet` implements `TrackUsage`, bound in `DataBindings`. Hilt provides `UpdateTrackDetails` and `DeleteTrack`.
@@ -57,6 +57,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - **the schema is unchanged:** after the build, `git diff --exit-code core/data/schemas/` is clean (AC-19).
 
   *Done when:* green, and the schema diff is clean. *(AC-8, AC-15, AC-16, AC-19)*
+  *Result:* done. 2 new `FileTrackStore` tests, and 4 new DAO device tests to run in T8 (find, update all three fields and nothing else, delete returning the row, every palette colour by name plus an unknown name reading as Default). `TrackUsage` is a one-line Hilt provider returning an empty list, rather than a `NoSetsYet` class. The use-case providers moved to their own Hilt object, `LibraryUseCases`, because `DataModule` passed detekt's function limit. ADR-0006 has its *Deleting a track* section. After the build, `git diff --exit-code core/data/schemas/` is clean: schema version 1 is unchanged (AC-19).
 
 - [ ] **T4: Library list changes.**
   - `TrackRow` gains `note`. The row shows the note on one line under the title, with "…" (AC-10).
