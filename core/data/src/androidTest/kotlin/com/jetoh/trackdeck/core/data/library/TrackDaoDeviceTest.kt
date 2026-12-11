@@ -47,7 +47,7 @@ class TrackDaoDeviceTest {
 
     @Test
     fun storesAndReadsBackEveryField() =
-        runBlocking {
+        runBlocking<Unit> {
             val original = track("a", "Intro")
             repository.insert(original)
 
@@ -56,7 +56,7 @@ class TrackDaoDeviceTest {
 
     @Test
     fun observesTracksInLibraryOrder() =
-        runBlocking {
+        runBlocking<Unit> {
             repository.insert(track("1", "charlie"))
             repository.insert(track("2", "Alpha"))
             repository.insert(track("3", "bravo"))
@@ -66,7 +66,7 @@ class TrackDaoDeviceTest {
 
     @Test
     fun findsATrackByContentHash() =
-        runBlocking {
+        runBlocking<Unit> {
             repository.insert(track("a", "Intro", hash = "abc"))
 
             repository.findByHash("abc")?.title shouldBe "Intro"
