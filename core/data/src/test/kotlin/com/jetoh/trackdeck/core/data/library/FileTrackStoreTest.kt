@@ -203,6 +203,29 @@ class FileTrackStoreTest {
         }
 
     @Test
+    fun `deleting a track's file removes only that file`() =
+        runTest {
+            val store = store()
+            store.commit(stageOk(store, source("k", byteArrayOf(1)), "kept.wav"))
+            store.commit(stageOk(store, source("g", byteArrayOf(2)), "gone.mp3"))
+
+            store.delete("gone.mp3")
+
+            files() shouldContainExactlyInAnyOrder listOf("kept.wav")
+        }
+
+    @Test
+    fun `deleting a file that is already missing is harmless`() =
+        runTest {
+            val store = store()
+            store.commit(stageOk(store, source("k", byteArrayOf(1)), "kept.wav"))
+
+            store.delete("never-there.mp3")
+
+            files() shouldContainExactlyInAnyOrder listOf("kept.wav")
+        }
+
+    @Test
     fun `cleanup of a library that never imported anything is harmless`() =
         runTest {
             store().cleanUp(keep = emptySet())

@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.jetoh.trackdeck.core.domain.library.AudioProbe
 import com.jetoh.trackdeck.core.domain.library.CheckLibraryHealth
 import com.jetoh.trackdeck.core.domain.library.CleanUpTrackFiles
+import com.jetoh.trackdeck.core.domain.library.DeleteTrack
 import com.jetoh.trackdeck.core.domain.library.IdGenerator
 import com.jetoh.trackdeck.core.domain.library.ImportController
 import com.jetoh.trackdeck.core.domain.library.ImportTracks
@@ -14,6 +15,8 @@ import com.jetoh.trackdeck.core.domain.library.StorageSpace
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
+import com.jetoh.trackdeck.core.domain.library.TrackUsage
+import com.jetoh.trackdeck.core.domain.library.UpdateTrackDetails
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -66,7 +69,12 @@ object DataModule {
 
     @Provides
     fun clock(): Clock = Clock.System
+}
 
+/** Provides the library's use cases, built from the ports (ADR-0006). */
+@Module
+@InstallIn(SingletonComponent::class)
+object LibraryUseCases {
     @Provides
     @Singleton
     fun importTracks(
@@ -92,6 +100,20 @@ object DataModule {
         files: TrackFileStore,
         probe: AudioProbe,
     ): CheckLibraryHealth = CheckLibraryHealth(tracks, files, probe)
+
+    @Provides
+    fun updateTrackDetails(tracks: TrackRepository): UpdateTrackDetails = UpdateTrackDetails(tracks)
+
+    @Provides
+    fun deleteTrack(
+        tracks: TrackRepository,
+        files: TrackFileStore,
+        usage: TrackUsage,
+    ): DeleteTrack = DeleteTrack(tracks, files, usage)
+
+    /** No track is in a set until sets exist (spec 005 replaces this; spec 003, AC-14). */
+    @Provides
+    fun trackUsage(): TrackUsage = TrackUsage { emptyList() }
 }
 
 /** Binds this module's adapters and sessions to the domain's ports (ADR-0006). */

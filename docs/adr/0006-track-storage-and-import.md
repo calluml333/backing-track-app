@@ -26,3 +26,12 @@ Tracks must keep working however the original files are moved or deleted (LIB-2)
 - **Device tests**, for the probe across formats and for Room, **can't run in CI**, because there's no emulator in Docker. They run on the tablet over Wi-Fi from the dev container, in each spec's device task. The domain tests carry most of the coverage.
 - Detecting duplicates costs nothing extra: the hash comes from the copy that's happening anyway.
 - WorkManager was considered and rejected for now. An import needs the app open, because the picker is interactive. A killed import is cleaned up and simply re-run, so a background job would add complexity for little gain.
+
+## Deleting a track (added by spec 003)
+- **Row first, then file.** Deleting is import in reverse. The database row is removed first, then the private file, as a best effort. A file that is already missing, or can't be deleted, doesn't stop the delete. No row refers to it any more, so the startup cleanup in decision 2 removes it. That means a track is never in the library without its file because of a delete (spec 003, AC-16).
+- **The original picked file is never touched**, matching decision 1.
+- **Sets.** A `TrackUsage` port tells the delete confirmation which sets use a track (AC-14). It answers "none" until spec 005, which supplies the real answer and removes the track's set entries in the same transaction as its row.
+- **No schema change.** The title, colour (stored by name) and note were already in schema version 1. New colours are new names in the same column, and a name an older version doesn't know reads as the default.
+
+## Schema changes (added by spec 003, Amendment A)
+The first change, version 1 → 2 (a nullable `text_colour` column), uses a Room **auto-migration**, generated from the committed `1.json` and `2.json`. Each version step gets a `MigrationTestHelper` device test that migrates a real row and reads it back. A change Room can't generate safely, such as a rename or a split, gets a hand-written `Migration` instead, with the same test.

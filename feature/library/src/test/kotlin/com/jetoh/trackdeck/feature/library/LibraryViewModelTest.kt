@@ -7,6 +7,7 @@ import com.jetoh.trackdeck.core.domain.library.ImportState
 import com.jetoh.trackdeck.core.domain.library.LibraryHealthMonitor
 import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -69,6 +70,18 @@ class LibraryViewModelTest {
                     override suspend fun insert(track: Track) = Unit
 
                     override suspend fun findByHash(sha256: String): Track? = null
+
+                    override suspend fun find(id: TrackId): Track? = null
+
+                    override suspend fun updateDetails(
+                        id: TrackId,
+                        title: String,
+                        colour: TileColour,
+                        textColour: TileText?,
+                        note: String?,
+                    ) = false
+
+                    override suspend fun delete(id: TrackId): Track? = null
                 },
             health =
                 object : LibraryHealthMonitor {
@@ -129,6 +142,23 @@ class LibraryViewModelTest {
                     // Imported after the check started: import just probed it, so it isn't flagged.
                     TrackRow(TrackId("c"), "New", "0:00", TileColour.DEFAULT, TrackHealth.OK),
                 )
+        }
+
+    @Test
+    fun `a track's note and colour reach its row`() =
+        runTest {
+            library.value =
+                listOf(
+                    track("a", "Intro", 1_000).copy(note = "capo 2", colour = TileColour.BLUE),
+                    track("b", "Encore", 1_000),
+                )
+            collectState()
+
+            viewModel.state.value.tracks
+                .map { it.note } shouldContainExactly listOf("capo 2", null)
+            viewModel.state.value.tracks
+                .map { it.colour } shouldContainExactly
+                listOf(TileColour.BLUE, TileColour.DEFAULT)
         }
 
     @Test

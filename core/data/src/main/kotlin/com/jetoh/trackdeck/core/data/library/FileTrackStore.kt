@@ -93,6 +93,10 @@ class FileTrackStore(
         }
     }
 
+    override suspend fun delete(fileName: String) {
+        withContext(io) { Files.deleteIfExists(File(root, fileName).toPath()) }
+    }
+
     private fun partFile(fileName: String) = File(root, fileName + PART_SUFFIX)
 
     /** Copies [source] into [part], returning its size and SHA-256 (lower-case hex). */

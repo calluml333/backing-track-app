@@ -9,10 +9,29 @@ value class TrackId(
 )
 
 /**
- * A tile colour. Stored by name, never as a hex value, so each edition draws [DEFAULT] in its own shade
- * (deep amber in Lite, deep violet in Pro; spec 002, AC-12a). Spec 003 adds the rest of the palette.
+ * A tile colour, in the order the palette shows them (spec 003, AC-5, AC-23). Stored by name, never as a hex
+ * value: [DEFAULT] is drawn in the app's own deep shade (deep amber in Lite, deep violet in Pro; spec 002,
+ * AC-12a), and the named colours look the same in both editions. New entries need no migration (AC-8).
+ * The deep shades come first, then the bright ones, which take black text ([defaultText]).
  */
-enum class TileColour { DEFAULT, }
+enum class TileColour { DEFAULT, BLUE, CYAN, PURPLE, PINK, ORANGE, BROWN, SLATE, YELLOW, SKY, SILVER }
+
+/** The colour of a tile's title (spec 003, Amendment A). */
+enum class TileText { WHITE, BLACK }
+
+/**
+ * The colour's own text colour (AC-20): black on the bright colours, white on the deep ones and on Default.
+ * Each pairing meets WCAG AA contrast, which the palette test checks.
+ */
+val TileColour.defaultText: TileText
+    get() =
+        when (this) {
+            TileColour.YELLOW, TileColour.SKY, TileColour.SILVER -> TileText.BLACK
+
+            TileColour.DEFAULT, TileColour.BLUE, TileColour.CYAN, TileColour.PURPLE, TileColour.PINK,
+            TileColour.ORANGE, TileColour.BROWN, TileColour.SLATE,
+            -> TileText.WHITE
+        }
 
 /**
  * A backing track in the library (scope §5, plus [sizeBytes] and [contentHash] from spec 002).
@@ -21,6 +40,8 @@ enum class TileColour { DEFAULT, }
  * @property originalName the picked file's display name, kept for messages such as the duplicate question.
  * @property sizeBytes the private copy's size at import; the health check compares against it (AC-13).
  * @property contentHash SHA-256 of the file's bytes, lower-case hex; finds duplicates (AC-4c).
+ * @property textColour the title's colour as chosen on the edit screen, or `null` for Automatic: the colour's
+ *   [defaultText] (spec 003, AC-21).
  */
 data class Track(
     val id: TrackId,
@@ -35,7 +56,11 @@ data class Track(
     val trimEndMs: Long? = null,
     val colour: TileColour = TileColour.DEFAULT,
     val note: String? = null,
+    val textColour: TileText? = null,
 )
+
+/** The colour a tile's title is drawn in: the track's own choice, or its colour's default (spec 003, AC-21). */
+fun Track.tileText(): TileText = textColour ?: colour.defaultText
 
 /** The result of the startup health check for one track (LIB-7). Held in memory, never stored. */
 enum class TrackHealth { CHECKING, OK, MISSING, DAMAGED }
