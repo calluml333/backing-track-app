@@ -27,6 +27,7 @@ Every feature lives in `specs/NNN-feature-name/` and goes through four stages:
   - exactly one `spec:*`, one `type:*` and one `edition:*` label (`.github/labels.yml`);
   - all five checks green: `build`, `test`, `lint`, `guardrails` and `labels`;
   - the spec signed off, and the user's approval for the merge.
+- **Auto-merge** ("merge when ready") is allowed on the repository, but **turn it on for a PR only after the user approves that merge**. It merges once every required check passes. If a check fails for an outside reason (for example Maven Central's "429 Too Many Requests"), rerun the failed job: `gh run rerun <run-id> --failed`.
 - GitHub tasks (`gh pr create`, labels) run in the dev container: `docker compose run --rm dev gh …`. After adding a spec folder, run `docker compose run --rm dev scripts/sync-labels.sh` to create its `spec:NNN` label.
 - `area:*` labels are set automatically from `.github/labeler.yml`. **When you add a module or a top-level folder, give it an area:** add it to `.github/labeler.yml` and `.github/labels.yml`, then run `sync-labels.sh`. `scripts/verify-areas.sh` (in `guardrails`) fails until you do.
 
