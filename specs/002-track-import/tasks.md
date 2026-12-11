@@ -173,7 +173,7 @@ The domain comes first, because it carries the rules and most of the tests. The 
   *Done when:* green. *(supports all)*
   *Result:* done. The README has *Device tests* (the Wi-Fi command, the report location, the two-`adb` note, regenerating fixtures) and *Using the app*. `CLAUDE.md` has the ports-and-adapters rule, local unit tests and device tests, Room migrations, and three new gotchas: `backgroundScope` and `advanceUntilIdle`, the old-name guard rail, and Media3's `@UnstableApi`. Scope §5 adds `sizeBytes` and `contentHash`. The device-test command was checked in the dev container without a device: Gradle finds `adb` in the SDK volume (also 37.0.3) and fails only with "No connected devices".
 
-- [ ] **T11: On the tablet.** ⏸
+- [x] **T11: On the tablet.** ⏸
   1. **Device tests**, from the dev container over Wi-Fi: `:core:playback` and `:core:data` `connectedDebugAndroidTest`. Every fixture and DAO test passes.
   2. **Manual checks** on both editions:
      - pick several files from Downloads, and see progress, then the list (AC-1, AC-2);
@@ -189,6 +189,21 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
   Screenshots go in `specs/002-track-import/`.
   *Done when:* everything passes, and you confirm. *(AC-1, AC-3, AC-5, AC-8, AC-9, AC-13 to AC-16)*
+  *Result:* done on the Galaxy Tab (Android 16), 2026-12-11. Screenshots are in [`screenshots/`](screenshots/).
+  1. **Device tests:** 15 of 15 pass. The probe (11) reads WAV, MP3, M4A, FLAC, OGG Vorbis, OGG Opus and `misnamed.wav` as about 1 s of audio; refuses `text-as.mp3` and `tune.mid` as unsupported, and `truncated.wav` and `empty.mp3` as damaged. Room (4) round-trips every field, orders, finds by hash, and matches the v1 schema. The first run failed because the DAO tests returned a value (`= runBlocking { … }`), which JUnit 4 rejects; fixed.
+  2. **Manual checks**, all as expected:
+     - an 11-file batch gave one duplicate question, four refusals with the right reasons, and the list in order with deep amber blocks;
+     - a cancelled picker changed nothing; Import anyway added a second copy; deleting an original left the track alone; Pro showed deep violet;
+     - a WAV from Google Drive imported (the cloud edge case);
+     - cancel during a 200-file batch kept 12 tracks and no `.part` file; re-importing all 200 asked once about those 12 and imported 188.
+
+     Within a batch, whichever identical file comes first is imported, and the later one is the duplicate. Files copied with `adb push` need a media rescan (`content call --uri content://media --method scan_volume --arg external_primary`) before the picker shows them. In one run a file was missing because it wasn't selected in the picker.
+  3. **Health flags:** deleting one private copy and truncating another showed "File missing" and "File damaged" after a restart, read by the accessibility tree as "tone, 0:01, File missing". Both tracks stayed. Restoring the files cleared the flags at the next start.
+  4. **200 tracks:** five cold starts (`am start -W`) took 1,227 to 1,243 ms, against 1,256 ms with 7 tracks, in a debug build. The health check settled with no flags.
+
+  **Two bugs found and fixed:**
+  - The message after an import with no failures never appeared, because returning to idle removed the effect that showed it. It's now shown from the screen's scope (`9e4c00d`).
+  - Every Docker or CI build was signed with a new throwaway debug key, so a new build could only be installed by uninstalling, which erases the library. Every debug build now uses a committed debug key, with a guard-rail check (**ADR-0007**, `220a51f`).
 
 - [ ] **T12: PR, sign-off and merge.** ⏸
   - Open the PR with `spec:002`, `type:feature` and `edition:shared`. `areas` should add `app`, `domain`, `data`, `playback`, `library`, `build`, `docs` and `ci`, as touched.
@@ -203,25 +218,25 @@ The domain comes first, because it carries the rules and most of the tests. The 
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 Picker, multi-select, no permission | T8, T11 | |
-| AC-2 Progress; usable UI | T3, T7, T8, T11 | |
-| AC-3 Cancel picker | T11 | |
-| AC-3a Cancel import | T3, T8, T11 | |
-| AC-4 Partial failures with reasons | T3, T8, T11 | |
-| AC-4a Ask about duplicates | T3, T8, T11 | |
-| AC-4b Duplicates within a batch | T3 | |
-| AC-4c Content fingerprint | T3, T5 | |
-| AC-5 Private copy | T5, T11 | |
-| AC-6 No half-imports | T3, T4, T5 | |
-| AC-7 No space | T3, T5 | |
-| AC-8 Formats | T6, T11 | |
-| AC-9 Reject by content | T3, T6, T11 | |
-| AC-10 Title and duration | T2, T6 | |
-| AC-11 List, sort, format | T2, T8, T11 | |
-| AC-12 Stored fields | T2, T3, T7 | |
-| AC-12a Edition tile shade | T3, T9, T11 | |
-| AC-13 Health flags | T4, T8, T11 | |
-| AC-14 Under 2 s with 200 tracks | T9, T11 | |
-| AC-15 Flags never delete; clear when fixed | T4, T11 | |
-| AC-16 Room v1, schema exported | T7, T11 | |
+| AC-1 Picker, multi-select, no permission | T8, T11 | ✅ |
+| AC-2 Progress; usable UI | T3, T7, T8, T11 | ✅ |
+| AC-3 Cancel picker | T11 | ✅ |
+| AC-3a Cancel import | T3, T8, T11 | ✅ |
+| AC-4 Partial failures with reasons | T3, T8, T11 | ✅ |
+| AC-4a Ask about duplicates | T3, T8, T11 | ✅ |
+| AC-4b Duplicates within a batch | T3 | ✅ |
+| AC-4c Content fingerprint | T3, T5 | ✅ |
+| AC-5 Private copy | T5, T11 | ✅ |
+| AC-6 No half-imports | T3, T4, T5 | ✅ |
+| AC-7 No space | T3, T5 | ✅ (JVM tests only; not forced on the device) |
+| AC-8 Formats | T6, T11 | ✅ |
+| AC-9 Reject by content | T3, T6, T11 | ✅ |
+| AC-10 Title and duration | T2, T6 | ✅ |
+| AC-11 List, sort, format | T2, T8, T11 | ✅ |
+| AC-12 Stored fields | T2, T3, T7 | ✅ |
+| AC-12a Edition tile shade | T3, T9, T11 | ✅ |
+| AC-13 Health flags | T4, T8, T11 | ✅ |
+| AC-14 Under 2 s with 200 tracks | T9, T11 | ✅ about 1.23 s |
+| AC-15 Flags never delete; clear when fixed | T4, T11 | ✅ |
+| AC-16 Room v1, schema exported | T7, T11 | ✅ |
 | AC-17 No network | T9 (guard rails) | |
