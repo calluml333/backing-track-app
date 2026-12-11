@@ -27,7 +27,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - The module uses the `jetoh.android.feature` convention, as planned. That also brings Hilt and the ViewModel libraries it doesn't use; a Compose-only convention can come later if they get in the way.
   - The previews can't be looked at in Docker, so "they look the same" is checked on the tablet in T6.
 
-- [ ] **T2: Set rules in the domain.**
+- [x] **T2: Set rules in the domain.**
   In a new package, `com.jetoh.trackdeck.core.domain.sets`:
   - `SetId`, `TrackSet`, `SetEntry`, `SetDetail` (with `totalMs`) and `SetSummary`;
   - the `SetRepository` port, which extends `TrackUsage`;
@@ -47,6 +47,13 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - `SetDetail.totalMs` adds the lengths.
 
   *Done when:* green. *(AC-1 to AC-4, AC-7, AC-14, AC-17, AC-19 to AC-22: the rules)*
+  *Result:* green. `SetNamesTest` 4, `ManageSetsTest` 6, `ChooseSetTest` 3, `StepThroughSetTest` 9 and `SetDetailTest` 1; `PlayerTest` unchanged and passing.
+  - **Changes from the plan:**
+    - `ChooseSet` and `StepThroughSet` depend on a small `PlaybackCursor` port (the loaded track, Up next, playing or paused, `tap`, `cancelUpNext`), which `Player` implements, rather than on `Player`. That keeps their tests free of an engine. `Player.isMidSong()` became `Cursor.midSong`.
+    - The port has `all()` instead of `names()`, so renaming a set can ignore its own name, and no `find()`, which nothing needed.
+  - **Previous back onto the playing song** drops Up next rather than tapping the song: a tap on it would change nothing.
+  - **Outside the set,** a loaded track or none, both buttons go to the first playable track, as the spec says.
+  - To stay inside detekt's limits, `Player`'s session state moved out of the class, unchanged.
 
 - [ ] **T3: Storing sets.**
   - `SetEntity`, `SetEntryEntity` and `ActiveSetEntity` with the keys, indexes and foreign keys from the plan; `SetDao`; and `RoomSetRepository`.

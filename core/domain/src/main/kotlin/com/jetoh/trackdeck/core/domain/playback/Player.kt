@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -74,16 +75,7 @@ class Player(
     private val files: TrackFileStore,
     private val scope: CoroutineScope,
 ) : TrackInPlayback,
-    TrackLoader {
-    /** What the player itself remembers; the rest comes from the engine and the library. */
-    private data class Session(
-        val loaded: TrackId? = null,
-        val upNext: TrackId? = null,
-        /** Stopped, or played to the end, since it was loaded (AC-9: "Stopped", not "Ready"). */
-        val stopped: Boolean = false,
-        val failed: Boolean = false,
-    )
-
+    PlaybackCursor {
     private val session = MutableStateFlow(Session())
 
     init {
@@ -115,6 +107,13 @@ class Player(
             )
         }
 
+    override fun cursor(): Cursor = session.value.cursor(engine.state.value.phase)
+
+    override val cursorChanges: Flow<Cursor> =
+        combine(session, engine.state) { session, engine -> session.cursor(engine.phase) }.distinctUntilChanged()
+
+    override fun cancelUpNext() = session.update { it.copy(upNext = null) }
+
     /** A tap on a track in the library (AC-1 to AC-3, AC-22). */
     override suspend fun tap(id: TrackId): TapResult {
         val current = session.value
@@ -123,7 +122,7 @@ class Player(
         return when {
             track == null || id == current.loaded || id == current.upNext -> TapResult.Unchanged
             flag != null -> TapResult.Refused(track.title, flag)
-            isPlaying() -> TapResult.Cued.also { session.update { it.copy(upNext = id) } }
+            isPlaying -> TapResult.Cued.also { session.update { it.copy(upNext = id) } }
             else -> TapResult.Loaded.also { load(track) }
         }
     }
@@ -163,7 +162,7 @@ class Player(
         }
     }
 
-    private fun isPlaying() = engine.state.value.phase == EnginePhase.PLAYING
+    private val isPlaying get() = engine.state.value.phase == EnginePhase.PLAYING
 
     private fun load(track: Track) {
         engine.load(files.pathOf(track.fileName), track.title)
@@ -181,8 +180,25 @@ class Player(
             session.update { it.copy(upNext = null, stopped = true) }
         }
     }
+}
 
-    private fun Session.status(phase: EnginePhase): PlayerStatus =
+/** What the player itself remembers; the rest comes from the engine and the library. */
+private data class Session(
+    val loaded: TrackId? = null,
+    val upNext: TrackId? = null,
+    /** Stopped, or played to the end, since it was loaded (AC-9: "Stopped", not "Ready"). */
+    val stopped: Boolean = false,
+    val failed: Boolean = false,
+) {
+    fun cursor(phase: EnginePhase) =
+        Cursor(
+            loaded = loaded,
+            upNext = upNext,
+            playing = phase == EnginePhase.PLAYING,
+            paused = phase == EnginePhase.PAUSED,
+        )
+
+    fun status(phase: EnginePhase): PlayerStatus =
         when {
             phase == EnginePhase.PLAYING -> PlayerStatus.PLAYING
             phase == EnginePhase.PAUSED -> PlayerStatus.PAUSED
