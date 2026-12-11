@@ -1,6 +1,6 @@
 # 003 – Track metadata: tasks
 
-Status: Draft
+Status: Approved (2026-12-11)
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
 
 **Rules for every task:**

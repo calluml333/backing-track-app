@@ -19,7 +19,7 @@ Pro features get their own specs after Lite v1 ships (scope §3.2).
 | 000 | project-setup | M0, Docker, NFR-4, NFR-8 | Implemented; M0 signed off and merged 2026-12-09 |
 | 001 | trackdeck-editions | Rename to TrackDeck; Lite/Pro flavors (§1 Editions, §6.4) | Implemented (2026-12-10), merged in PR #1. Includes Amendment A (PR checks, dev container) |
 | 002 | track-import | LIB-1 to LIB-4, LIB-7 | Implemented (2026-12-11), merged in PR #3. Also added ADR-0007 (shared debug signing key) |
-| 003 | track-metadata | LIB-5, LIB-6 | In progress: plan approved; tasks drafted, awaiting approval |
+| 003 | track-metadata | LIB-5, LIB-6 | In progress: tasks approved; implementing |
 | 004 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Not started |
 | 005 | sets | SET-1, SET-2, SET-4 to SET-8 | Not started. Also consider: replacing a flagged track's file, keeping its sets (003 Q5) |
 | 006 | grid-ordering | SET-3, PLAY-1, PLAY-7, PLAY-8 | Not started. Also: deleting several tracks at once (003 Q4) |
