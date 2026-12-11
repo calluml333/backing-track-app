@@ -1,6 +1,6 @@
 # 005 – Sets
 
-Status: Draft
+Status: Approved (2026-12-11)
 Requirements: SET-1, SET-2, SET-4 to SET-8, and PLAY-3's Next and Previous (held over from spec 004, Q7). Also NFR-6 (the database's next schema version, with a migration) and NFR-7 (accessibility).
 Edition: shared (Lite and Pro)
 
@@ -79,9 +79,11 @@ This spec adds **sets**: named, ordered lists of tracks from the library, one pe
 - The same track twice in one set: not in v1 (SET-2).
 
 ## Open questions
-1. **Where sets live on screen.** **Recommended:** the main screen shows the active set. A **Sets** button opens the list of sets, and a **Library** button opens the library as it is today. That answers scope §9 Q4: the main screen is a set, and the library is a separate screen that can still load a track. Alternative: tabs along the top for Set, Sets and Library.
-2. **Switching sets mid-song** (SET-8). **Recommended: not allowed while playing or paused** (AC-17). It's the simplest rule to trust on stage. Alternative: allow it with a confirmation, keeping the song playing, with Up next cleared.
-3. **Next and Previous in this spec?** **Recommended: yes** (AC-19 to AC-22), since the set's order exists now, and they never interrupt a song. Alternative: leave them for spec 006 with end actions.
-4. **Unique set names?** **Recommended: yes** (AC-1). Two sets called "Friday" are easy to mix up on stage. Alternative: allow duplicates.
-5. **Undo when removing a track** (AC-8). **Recommended: yes, through the snackbar**, because removing is one tap and saves straight away (SET-7). Alternative: ask "Remove “…”?" first, which is slower on a long set.
-6. **Replacing a flagged track's file, keeping its sets** (003 Q5). **Recommended: a later spec.** It touches import, and this spec is already a full milestone step.
+All resolved 2026-12-11: the user approved the spec with every recommendation.
+
+1. ~~**Where sets live on screen.**~~ **Resolved 2026-12-11: as recommended.** **Recommended:** the main screen shows the active set. A **Sets** button opens the list of sets, and a **Library** button opens the library as it is today. That answers scope §9 Q4: the main screen is a set, and the library is a separate screen that can still load a track. Alternative: tabs along the top for Set, Sets and Library.
+2. ~~**Switching sets mid-song**~~ **Resolved 2026-12-11: as recommended.** (SET-8). **Recommended: not allowed while playing or paused** (AC-17). It's the simplest rule to trust on stage. Alternative: allow it with a confirmation, keeping the song playing, with Up next cleared.
+3. ~~**Next and Previous in this spec?**~~ **Resolved 2026-12-11: as recommended.** **Recommended: yes** (AC-19 to AC-22), since the set's order exists now, and they never interrupt a song. Alternative: leave them for spec 006 with end actions.
+4. ~~**Unique set names?**~~ **Resolved 2026-12-11: as recommended.** **Recommended: yes** (AC-1). Two sets called "Friday" are easy to mix up on stage. Alternative: allow duplicates.
+5. ~~**Undo when removing a track**~~ **Resolved 2026-12-11: as recommended.** (AC-8). **Recommended: yes, through the snackbar**, because removing is one tap and saves straight away (SET-7). Alternative: ask "Remove “…”?" first, which is slower on a long set.
+6. ~~**Replacing a flagged track's file, keeping its sets**~~ **Resolved 2026-12-11: as recommended.** (003 Q5). **Recommended: a later spec.** It touches import, and this spec is already a full milestone step.
