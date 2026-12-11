@@ -13,6 +13,7 @@ This spec adds **sets**: named, ordered lists of tracks from the library, one pe
 - **Saved straight away:** every change to a set is kept the moment it's made. There's no Save button, so nothing can be lost (SET-7).
 - **Next and Previous** in the player bar move through the active set. They change what's loaded, or what's Up next while a song plays, and never interrupt a playing song (PLAY-3).
 - **A song is never stopped by a set change:** you can't switch sets while a track is playing or paused (SET-8).
+- **Shared look** *(added with the plan, 2026-12-11)*: the tile colours, the track row and the playback colours move to a new `:core:designsystem` module, shared by the library, the sets and the player bar (CLAUDE.md). Nothing a performer sees changes.
 
 ## User stories
 - As a performer, I want a set for each show, in running order, so I can play the night from top to bottom without hunting through the library.

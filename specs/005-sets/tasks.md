@@ -1,0 +1,135 @@
+# 005 – Sets: tasks
+
+Status: Draft
+Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: 0009 (written in T3)
+
+**Rules for every task:**
+- Work on `feature/005-sets`, and check the branch before committing, because Android Studio shares this folder.
+- Make one commit per task, starting with its ID (`005-T2: …`), only when green, and push it straight away.
+- Green means `docker compose run --rm build`, `test` and `lint` pass. Also run `scripts/verify-guardrails.sh` for a task that adds a module or touches build logic or a guard rail (T1).
+- Tests are named after the behaviour, in backticks. JUnit 5 and Kotest for JVM tests, Turbine for Flows. Device tests are JUnit 4.
+- Merge only through the PR, after T7's sign-off and your approval.
+
+The shared look moves first, while nothing new depends on it. Then come the rules, the storage, the screens, Next and Previous with the app's navigation, and the tablet.
+
+## Tasks
+
+- [ ] **T1: The design system module.**
+  - A new `:core:designsystem` module (namespace `com.jetoh.trackdeck.core.designsystem`), depending on `:core:domain` and Compose.
+  - It takes `tileColour` and the file-problem flag from `:feature:library`, and `PlaybackColours` from `:feature:player`, moved unchanged.
+  - A new `TrackRowContent`: the tile, title, note, flag and length, with an optional position number. The library's rows use it.
+  - `area:designsystem` goes into `.github/labeler.yml` and `.github/labels.yml`, then `sync-labels.sh`. CLAUDE.md's architecture table gains a row.
+
+  *Tests:* the palette and contrast tests move with the code. Every existing test and preview passes unchanged.
+  *Done when:* green, `verify-guardrails.sh` passes (`verify-areas.sh` included), and the library and player bar look the same in the previews. *(No AC: the spec's shared-look line)*
+
+- [ ] **T2: Set rules in the domain.**
+  In a new package, `com.jetoh.trackdeck.core.domain.sets`:
+  - `SetId`, `TrackSet`, `SetEntry`, `SetDetail` (with `totalMs`) and `SetSummary`;
+  - the `SetRepository` port, which extends `TrackUsage`;
+  - `SetNames`, `ManageSets`, `ChooseSet` and `StepThroughSet`, as in the plan;
+  - `Player.isMidSong()`.
+
+  *Tests (against an in-memory fake repository):*
+  - `SetNames`: blank refused; trimmed; duplicates found ignoring case; "(copy)", "(copy 2)", "(copy 3)";
+  - `ManageSets`: create makes the set active; rename; duplicate copies the tracks in order; a taken name is refused; a repository error becomes `Failed`;
+  - `ChooseSet`: refused while playing or paused; allowed when ready, stopped or empty;
+  - `StepThroughSet`:
+    - when idle, Next loads the next track and Previous the one before;
+    - while playing, Next cues it, a second Next moves Up next on, and Previous moves it back;
+    - flagged tracks are skipped, and their titles returned;
+    - at either end nothing happens, and `canGoForward` or `canGoBack` is false;
+    - with a loaded track outside the set, it starts from the top;
+  - `SetDetail.totalMs` adds the lengths.
+
+  *Done when:* green. *(AC-1 to AC-4, AC-7, AC-14, AC-17, AC-19 to AC-22: the rules)*
+
+- [ ] **T3: Storing sets.**
+  - `SetEntity`, `SetEntryEntity` and `ActiveSetEntity` with the keys, indexes and foreign keys from the plan; `SetDao`; and `RoomSetRepository`.
+  - Schema version 3, with `AutoMigration(2, 3)`; `3.json` is exported and committed.
+  - Hilt: `SetRepository` and `TrackUsage` are bound to `RoomSetRepository`, replacing the empty `TrackUsage`. The domain's set use cases are provided.
+  - **ADR-0009** (sets, the active set, and the design system module), plus a line in ADR-0006 that deleting a track now removes it from its sets.
+
+  *Tests:*
+  - JVM: the entity mapping (names, the name key, positions);
+  - device tests, run in T6:
+    - create, rename and the unique name key;
+    - add appends and skips members, and the primary key refuses a second copy;
+    - remove, then restore, puts it back in its place;
+    - duplicate copies entries, and the copies are independent;
+    - deleting a set cascades to its entries and clears the active set, but keeps the tracks;
+    - deleting a track removes it from every set;
+    - the active set survives closing and reopening the database;
+    - `MigrationTestHelper` 2 → 3 keeps the tracks.
+
+  *Done when:* green, and the device tests compile. *(AC-4, AC-6 to AC-8, AC-10, AC-13, AC-16, AC-24)*
+
+- [ ] **T4: The set screens.**
+  In `:feature:sets`, replacing `ModulePlaceholder.kt`:
+  - `SetScreen` with its empty state, `SetsScreen` with the name dialog and each set's menu, and `AddTracksScreen`;
+  - `SetViewModel`, `SetsViewModel` and `AddTracksViewModel`;
+  - remove with Undo; "Stop the track to change sets"; "Couldn't save the change";
+  - the strings, the TalkBack names, and previews in `:app`.
+
+  *Tests (ViewModels, against fakes):*
+  - Set: rows numbered with total time; tapping a row loads it; remove then Undo; the empty state;
+  - Sets: sorted, with counts, totals and "Active"; a refused choice gives the message; create and rename show errors inline; delete;
+  - Add tracks: members ticked and disabled; adds in the ticked order; flagged tracks keep their flag.
+
+  *Done when:* green. *(AC-1 to AC-6, AC-8, AC-9, AC-11, AC-12, AC-14, AC-17, AC-18)*
+
+- [ ] **T5: Next, Previous and the app.**
+  - The player bar gains Previous and Next (56 dp, named for TalkBack), driven by `StepThroughSet`. The skip message goes on the bar's own line.
+  - `MainActivity`: the four screens (`Set`, `Sets`, `Library` and `AddTracks`), with back to the set screen, and the player bar at the bottom of every one. `LibraryRoute` gets a back arrow.
+  - The README: using sets, and Next and Previous.
+
+  *Tests:* Player VM: the buttons are enabled from `StepThroughSet`'s state, and the skip message is shown.
+  *Done when:* green. *(AC-15, AC-19 to AC-23)*
+
+- [ ] **T6: On the tablet.** ⏸
+  1. Back up both editions' databases. Update both editions in place, so the library migrates, and compare the tracks with the backup.
+  2. **Device tests:** all pass.
+  3. **Manual checks, both editions:**
+     - create, rename, duplicate and delete sets, including duplicate and blank names;
+     - add tracks, including flagged ones; remove one, and Undo;
+     - the total time; restart, and the same set is active;
+     - switching sets refused mid-song, and allowed when stopped; editing the set mid-song leaves the music alone;
+     - Next and Previous between songs and during a song, skipping a flagged track, at the ends; `adb` MEDIA_NEXT does nothing;
+     - deleting a track that's in two sets;
+     - a 200-track set scrolls smoothly;
+     - the library and player bar look unchanged after T1.
+  4. Screenshots in `screenshots/`, and TalkBack's text from the accessibility tree.
+
+  *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-24 on the device)*
+
+- [ ] **T7: PR, sign-off and merge.** ⏸
+  The PR is labelled `spec:005`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.
+
+## Acceptance checklist
+
+| AC | Covered by | Met |
+|---|---|---|
+| AC-1 New set | T2, T4, T6 | |
+| AC-2 Rename | T2, T4, T6 | |
+| AC-3 Duplicate | T2, T3, T6 | |
+| AC-4 Delete a set | T2, T3, T4, T6 | |
+| AC-5 Sets list | T4, T6 | |
+| AC-6 Add tracks | T3, T4, T6 | |
+| AC-7 Once per set | T2, T3 | |
+| AC-8 Remove with Undo | T3, T4, T6 | |
+| AC-9 Flagged tracks in sets | T4, T6 | |
+| AC-10 Deleting a track in sets | T3, T6 | |
+| AC-11 Main screen shows the set | T4, T6 | |
+| AC-12 No active set | T4, T6 | |
+| AC-13 Remembered across restarts | T3, T6 | |
+| AC-14 Total time | T2, T4, T6 | |
+| AC-15 Library reachable | T5, T6 | |
+| AC-16 Saved straight away | T3, T6 | |
+| AC-17 No switching mid-song | T2, T4, T6 | |
+| AC-18 Edits don't touch playback | T4, T6 | |
+| AC-19 Previous and Next buttons | T5, T6 | |
+| AC-20 Next loads when idle | T2, T6 | |
+| AC-21 Next cues while playing | T2, T6 | |
+| AC-22 Skipping and the ends | T2, T5, T6 | |
+| AC-23 Media buttons unchanged | T6 | |
+| AC-24 Schema 3 migration | T3, T6 | |

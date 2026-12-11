@@ -1,6 +1,6 @@
 # 005 – Sets: plan
 
-Status: Draft
+Status: Approved (2026-12-11)
 Spec: [spec.md](spec.md) (approved 2026-12-11)
 
 ## Approach
@@ -130,4 +130,4 @@ Everything in this spec is data and screens, so iOS can match it exactly: the sa
   - the new `:core:designsystem` module.
 
 ## Change to the spec
-Approving this plan adds a line to the spec's summary: *"The tile colours, the track row and the playback colours move to a new `:core:designsystem` module, shared by the library, the sets and the player bar (CLAUDE.md)."* Nothing a performer sees changes.
+Approved with the plan on 2026-12-11. Approving this plan adds a line to the spec's summary: *"The tile colours, the track row and the playback colours move to a new `:core:designsystem` module, shared by the library, the sets and the player bar (CLAUDE.md)."* Nothing a performer sees changes.
