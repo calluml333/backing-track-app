@@ -21,7 +21,7 @@ Pro features get their own specs after Lite v1 ships (scope §3.2).
 | 002 | track-import | LIB-1 to LIB-4, LIB-7 | Implemented (2026-12-11), merged in PR #3. Also added ADR-0007 (shared debug signing key) |
 | 003 | track-metadata | LIB-5, LIB-6 | Implemented (signed off 2026-12-11) |
 | 004 | playback-service | PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1 | Implemented (signed off 2026-12-11) |
-| 005 | sets | SET-1, SET-2, SET-4 to SET-8, PLAY-3 (Next and Previous) | In progress: spec approved; planning. Replacing a flagged track's file (003 Q5) is a later spec (005 Q6) |
+| 005 | sets | SET-1, SET-2, SET-4 to SET-8, PLAY-3 (Next and Previous) | In progress: spec approved; plan drafted, awaiting approval. Replacing a flagged track's file (003 Q5) is a later spec (005 Q6) |
 | 006 | grid-ordering | SET-3, PLAY-1, PLAY-7, PLAY-8 | Not started. Also: deleting several tracks at once (003 Q4); mark active and cued tiles with more than a fill colour, because Yellow tiles are close to Lite's accent (003 Q6) |
 | 007 | stage-mode-settings | PLAY-6, SETT-1, SETT-2, NFR-5, NFR-7 | Not started |
 
