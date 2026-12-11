@@ -150,6 +150,7 @@ class EditTrackViewModelTest {
             val state = opened().state.value
 
             state.loading.shouldBeFalse()
+            state.trackId shouldBe TrackId("m")
             state.draft shouldBe TrackDraft("Mr_Brightside_FINAL_v3", TileColour.DEFAULT, "capo 2")
             state.facts shouldBe
                 TrackFacts(
@@ -312,6 +313,41 @@ class EditTrackViewModelTest {
 
             restored.draft shouldBe TrackDraft("Mr Brightside", TileColour.CYAN, "drummer counts in")
             restored.hasChanges.shouldBeTrue()
+        }
+
+    @Test
+    fun `after saving, opening the track again shows what was saved, with no changes`() =
+        runTest {
+            val viewModel = opened()
+            viewModel.editTitle("Mr Brightside")
+            viewModel.events.test {
+                viewModel.save()
+                awaitItem() shouldBe EditTrackEvent.Saved
+            }
+
+            viewModel.open(TrackId("m"))
+
+            viewModel.state.value.draft.title shouldBe "Mr Brightside"
+            viewModel.state.value.hasChanges
+                .shouldBeFalse()
+        }
+
+    @Test
+    fun `a discarded draft doesn't come back`() =
+        runTest {
+            val viewModel = opened()
+            viewModel.pickColour(TileColour.PINK)
+            viewModel.events.test {
+                viewModel.requestClose()
+                viewModel.answerDiscard(discard = true)
+                awaitItem() shouldBe EditTrackEvent.Closed
+            }
+
+            viewModel.open(TrackId("m"))
+
+            viewModel.state.value.draft.colour shouldBe TileColour.DEFAULT
+            opened()
+                .state.value.draft.colour shouldBe TileColour.DEFAULT
         }
 
     @Test

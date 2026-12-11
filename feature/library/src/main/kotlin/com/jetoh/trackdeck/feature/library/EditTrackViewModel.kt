@@ -53,10 +53,13 @@ class EditTrackViewModel
 
         private var trackId: TrackId? = null
 
-        /** Shows [id]. Opening the same track again, as after rotation, keeps the draft. */
+        /**
+         * Shows [id], freshly read. An unsaved draft for it comes back, as after rotation or Android stopping the
+         * app; once the screen closes, the draft is gone.
+         */
         fun open(id: TrackId) {
-            if (trackId == id) return
             trackId = id
+            mutableState.value = EditTrackUiState(trackId = id)
             viewModelScope.launch {
                 val track = tracks.find(id)
                 if (track == null) {
@@ -82,14 +85,14 @@ class EditTrackViewModel
             if (state.value.hasChanges) {
                 mutableState.update { it.copy(askingToDiscard = true) }
             } else {
-                eventChannel.trySend(EditTrackEvent.Closed)
+                close(EditTrackEvent.Closed)
             }
         }
 
         /** The answer to "Discard changes?": discard and close, or keep editing (AC-11). */
         fun answerDiscard(discard: Boolean) {
             mutableState.update { it.copy(askingToDiscard = false) }
-            if (discard) eventChannel.trySend(EditTrackEvent.Closed)
+            if (discard) close(EditTrackEvent.Closed)
         }
 
         fun save() {
@@ -101,7 +104,13 @@ class EditTrackViewModel
                 val result =
                     attempt { updateDetails(id, current.draft.title, current.draft.colour, current.draft.note) }
                 mutableState.update { it.copy(saving = false) }
-                eventChannel.send(if (result == UpdateResult.Saved) EditTrackEvent.Saved else EditTrackEvent.SaveFailed)
+                if (result ==
+                    UpdateResult.Saved
+                ) {
+                    close(EditTrackEvent.Saved)
+                } else {
+                    eventChannel.send(EditTrackEvent.SaveFailed)
+                }
             }
         }
 
@@ -130,8 +139,14 @@ class EditTrackViewModel
                         null -> EditTrackEvent.DeleteFailed
                     }
                 mutableState.update { it.copy(deleting = false) }
-                eventChannel.send(event)
+                if (event is EditTrackEvent.Deleted) close(event) else eventChannel.send(event)
             }
+        }
+
+        /** Leaves the screen: the draft is no longer needed, so it won't come back next time. */
+        private fun close(event: EditTrackEvent) {
+            drafts.clear()
+            eventChannel.trySend(event)
         }
 
         private fun editDraft(change: (TrackDraft) -> TrackDraft) {
@@ -162,6 +177,10 @@ private class DraftStore(
         handle[KEY_TITLE] = draft.title
         handle[KEY_COLOUR] = draft.colour.name
         handle[KEY_NOTE] = draft.note
+    }
+
+    fun clear() {
+        listOf(KEY_TRACK, KEY_TITLE, KEY_COLOUR, KEY_NOTE).forEach { handle.remove<String>(it) }
     }
 
     /** The draft for [id], or `null` if there's none, or it belongs to another track. */

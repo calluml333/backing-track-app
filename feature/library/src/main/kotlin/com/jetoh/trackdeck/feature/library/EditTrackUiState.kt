@@ -2,6 +2,7 @@ package com.jetoh.trackdeck.feature.library
 
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
+import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.cleanNote
 import com.jetoh.trackdeck.core.domain.library.cleanTitle
 import kotlin.time.Instant
@@ -26,6 +27,8 @@ data class TrackFacts(
 
 /** The edit screen's state (spec 003). */
 data class EditTrackUiState(
+    /** The track this state is for, so a screen never shows another track's state, even for a frame. */
+    val trackId: TrackId? = null,
     /** `true` until the track has been read. */
     val loading: Boolean = true,
     /** The track wasn't found: it was deleted, so the screen closes. */
@@ -71,3 +74,15 @@ sealed interface EditTrackEvent {
     /** Close without saving: nothing had changed, or you chose Discard. */
     data object Closed : EditTrackEvent
 }
+
+/** What the edit screen can ask for. Plain callbacks, so previews need no ViewModel. */
+class EditTrackActions(
+    val onTitle: (String) -> Unit = {},
+    val onColour: (TileColour) -> Unit = {},
+    val onNote: (String) -> Unit = {},
+    val onSave: () -> Unit = {},
+    val onClose: () -> Unit = {},
+    val onAnswerDiscard: (discard: Boolean) -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onAnswerDelete: (delete: Boolean) -> Unit = {},
+)

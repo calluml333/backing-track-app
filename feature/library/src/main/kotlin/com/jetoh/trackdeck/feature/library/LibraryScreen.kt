@@ -23,10 +23,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetoh.trackdeck.core.domain.library.ImportState
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import kotlinx.coroutines.launch
 
 /** What the picker offers (AC-1). Some file managers label `.ogg` as `application/ogg` rather than audio. */
 private val PICKABLE_TYPES = arrayOf("audio/*", "application/ogg")
@@ -48,6 +53,11 @@ fun LibraryRoute(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // The open track survives rotation and Android stopping the app; its draft is in its ViewModel.
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             viewModel.import(uris.map { it.toString() })
@@ -61,7 +71,18 @@ fun LibraryRoute(
         onResolveDuplicates = viewModel::resolveDuplicates,
         onDismissSummary = viewModel::dismissImportSummary,
         modifier = modifier,
+        // Tapping a track opens its edit screen (spec 003, AC-1).
+        onOpenTrack = { editing = it.value },
+        snackbar = snackbar,
     )
+    editing?.let { id ->
+        EditTrackRoute(TrackId(id)) { deletedTitle ->
+            editing = null
+            if (deletedTitle != null) {
+                scope.launch { snackbar.showSnackbar(resources.getString(R.string.library_deleted, deletedTitle)) }
+            }
+        }
+    }
 }
 
 /** The library: a list of tracks, the import progress, and the import dialogs (spec 002). */
@@ -78,8 +99,8 @@ fun LibraryScreen(
     onDismissSummary: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenTrack: (TrackId) -> Unit = {},
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier,

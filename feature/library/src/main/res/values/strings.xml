@@ -20,6 +20,44 @@
     <string name="tile_colour_brown">Brown</string>
     <string name="tile_colour_slate">Slate</string>
 
+    <!-- Edit screen (spec 003) -->
+    <string name="edit_title">Edit track</string>
+    <string name="edit_close">Close</string>
+    <string name="edit_save">Save</string>
+    <string name="edit_field_title">Title</string>
+    <string name="edit_title_required">Enter a title</string>
+    <string name="edit_field_colour">Tile colour</string>
+    <string name="edit_colour_selected">%1$s, selected</string>
+    <string name="edit_field_note">Note</string>
+    <string name="edit_note_hint">A short reminder, like “capo 2”</string>
+    <string name="edit_note_count">%1$s / %2$s</string>
+    <string name="edit_details">Details</string>
+    <string name="edit_detail_duration">Length</string>
+    <string name="edit_detail_original">Original file</string>
+    <string name="edit_detail_size">Size</string>
+    <string name="edit_detail_imported">Imported</string>
+    <string name="edit_detail_file">File</string>
+    <string name="edit_detail_file_ok">OK</string>
+    <string name="edit_delete">Delete track</string>
+    <string name="edit_save_failed">Couldn’t save the changes</string>
+    <string name="edit_delete_failed">Couldn’t delete the track</string>
+
+    <!-- Discard changes? (AC-11) -->
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_confirm">Discard</string>
+    <string name="discard_keep">Keep editing</string>
+
+    <!-- Delete confirmation (AC-13, AC-14) -->
+    <string name="delete_title">Delete “%1$s”?</string>
+    <string name="delete_body">The track and its audio copy will be removed from TrackDeck. The original file isn’t affected.</string>
+    <plurals name="delete_sets">
+        <item quantity="one">It will also be removed from %1$s set: %2$s.</item>
+        <item quantity="other">It will also be removed from %1$s sets: %2$s.</item>
+    </plurals>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
+    <string name="library_deleted">Deleted “%1$s”</string>
+
     <!-- Import progress (AC-2, AC-3a) -->
     <string name="import_progress">Importing %1$s of %2$s</string>
     <string name="import_cancelling">Cancelling after this file…</string>

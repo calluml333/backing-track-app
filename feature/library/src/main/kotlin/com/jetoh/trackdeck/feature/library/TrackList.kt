@@ -125,11 +125,3 @@ private fun FileFlag(text: String) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
-
-@Composable
-private fun TrackHealth.flagText(): String? =
-    when (this) {
-        TrackHealth.MISSING -> stringResource(R.string.library_flag_missing)
-        TrackHealth.DAMAGED -> stringResource(R.string.library_flag_damaged)
-        TrackHealth.OK, TrackHealth.CHECKING -> null
-    }

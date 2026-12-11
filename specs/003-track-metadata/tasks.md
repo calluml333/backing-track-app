@@ -85,7 +85,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(AC-1, AC-3, AC-11 to AC-14, AC-17)*
   *Result:* done, 17 tests. `hasChanges` compares the *cleaned* title and note, so spaces alone don't count as a change, and don't trigger "Discard changes?". Typing stops at 100 and 200 characters. Each dialog is answered with one call (`answerDiscard(discard)`, `answerDelete(delete)`), the same way `resolveDuplicates(importAnyway)` works, and the draft is kept by a small `DraftStore`, keyed by the track, so a draft for one track is never restored on another. These changes keep the ViewModel within detekt's function limit. A save or delete that throws is shown as one message, "Couldn't save the changes" or "Couldn't delete the track", with the edits kept.
 
-- [ ] **T6: Edit screen UI.**
+- [x] **T6: Edit screen UI.**
   - `EditTrackScreen` as a full-screen dialog: top bar with Cancel and Save; the preview tile; title, colour swatches (48 dp, tick, TalkBack name and "selected"), note with a counter; read-only details; **Delete track**, outlined, not red.
   - The **Discard changes?** and **Delete "…"?** dialogs. A snackbar in the library after a delete.
   - The library route opens the screen for a tapped row, keeping its id with `rememberSaveable`.
@@ -94,6 +94,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
 
   *Tests:* green, including lint's accessibility checks. The behaviour is in T5's tests. The look is checked on the device in T8.
   *Done when:* green. *(AC-1, AC-5, AC-7, AC-9, AC-11, AC-13)*
+  *Result:* done. The screen is split into `EditTrackScreen.kt` (route and layout), `EditTrackFields.kt` (tile preview, fields, swatches, details, Delete) and `EditTrackDialogs.kt`, to stay within detekt's limits. Swatches are 48 dp radio buttons, announced as "Blue, selected". Strings are read with `LocalResources`, as lint requires. **A bug found while wiring it, and fixed:** a ViewModel keyed per track stays alive with the activity, so reopening a track after saving showed stale state. Now one ViewModel serves the edit screen, `open()` always reloads the track, the draft is cleared when the screen closes (save, discard or delete), and the state carries its track id, so another track's state is never drawn, even for a frame. 2 new ViewModel tests cover it (19 in all). Previews in `:app`: the library with colours and notes, plus edit screens for Lite, Pro (flagged, blank title) and the delete confirmation.
 
 - [ ] **T7: Docs.**
   - README *Using the app*: editing, colours, notes and deleting.
