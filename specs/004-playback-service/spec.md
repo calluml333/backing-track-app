@@ -1,6 +1,6 @@
 # 004 – Playback service
 
-Status: Approved (2026-12-11)
+Status: **Implemented** (signed off 2026-12-11). Approved 2026-12-11; AC-8 amended in T5.
 Requirements: PLAY-2 to PLAY-5, LIVE-1 to LIVE-5, NFR-1. Also NFR-7 (accessibility), and the start of NFR-2 (no dropouts; the 2-hour soak test is spec 007).
 Edition: shared (Lite and Pro)
 

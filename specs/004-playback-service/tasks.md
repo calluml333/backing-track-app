@@ -133,8 +133,9 @@ The rules come first, in the domain, because they carry most of the tests. Then 
     - each pencil reads "Edit “Title”".
   - **A note for the next device task:** wireless debugging on this tablet switches itself off often, and the port changes each time.
 
-- [ ] **T6: PR, sign-off and merge.** ⏸
+- [x] **T6: PR, sign-off and merge.**
   The PR is labelled `spec:004`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.
+  *Result:* PR #7; all checks green. Signed off and merge approved by the user on 2026-12-11.
 
 ## Acceptance checklist
 
