@@ -1,6 +1,6 @@
 # 003 – Track metadata
 
-Status: Draft
+Status: Approved (2026-12-11)
 Requirements: LIB-5, LIB-6. Also NFR-6 (data survives updates), NFR-7 (accessibility), LIVE-5 (nothing heavy on the main thread).
 Edition: shared (Lite and Pro)
 
