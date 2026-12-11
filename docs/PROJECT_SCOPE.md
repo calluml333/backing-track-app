@@ -94,6 +94,7 @@ Everything in this section ships in **TrackDeck Lite** and is also part of **Tra
 
 **Settings**
 - **SETT-1** Keep screen awake, stop protection, and the behaviour when an output device disconnects.
+- **SETT-2** App colour: choose the app's accent from a fixed set of colours. The choice recolours the accent (title, buttons) and the deep shade of tiles left on Default, keeping them matched. Each edition starts in its own colour (Lite amber, Pro violet), so a fresh install shows which app it is. Green and red are never offered, because they mean playing and stopped. *(Added 2026-12-11, during spec 003.)*
 
 ### 3.2 TrackDeck Pro (planned: design for it, don't build it yet)
 These features are **Pro only**. They are not built until Lite v1 has shipped, but Lite's architecture must not make them hard to add:
@@ -195,7 +196,7 @@ Exact versions and the reasons for them are in [ADR-0003](adr/0003-version-pinni
 **Theme:** the Material 3 always-dark theme lives in `:app` until a second module needs it. At that point a spec adds `:core:designsystem`.
 
 **Colour roles (decided 2026-12-10):**
-- Edition accent: amber `#FFB300` for Lite and violet `#A78BFA` for Pro.
+- Edition accent: amber `#FFB300` for Lite and violet `#A78BFA` for Pro. These are each edition's **starting** colour: SETT-2 lets you choose another.
 - **Green means playing and red means stopped**, in both editions. Nothing else uses them, so status is never confused with branding.
 - The track tile palette (LIB-5) must stay clearly distinct from the status green and red. Spec 003 defines that palette.
 
@@ -267,7 +268,7 @@ See `specs/README.md` for the templates.
 | M1 | **Library** | `002-track-import`, `003-track-metadata` | LIB-1 to LIB-7 |
 | M2 | **Playback engine** | `004-playback-service` | PLAY-2 to PLAY-5 and LIVE-1 to LIVE-5 on a single track, plus a latency measurement for NFR-1. |
 | M3 | **Sets & Grid** | `005-sets`, `006-grid-ordering` | SET-1 to SET-8, PLAY-1, PLAY-7, PLAY-8 |
-| M4 | **Stage-ready polish** | `007-stage-mode-settings` | PLAY-6, SETT-1, NFR-5, NFR-7, and a 2-hour soak test (NFR-2). |
+| M4 | **Stage-ready polish** | `007-stage-mode-settings` | PLAY-6, SETT-1, SETT-2, NFR-5, NFR-7, and a 2-hour soak test (NFR-2). |
 | M5 | **TrackDeck Lite v1 release** | — | Internal testing track on Play Console, and use at a real rehearsal. |
 
 **TrackDeck Pro** milestones get planned after M5. The first is likely export and import (so users can move from Lite) followed by channel routing.

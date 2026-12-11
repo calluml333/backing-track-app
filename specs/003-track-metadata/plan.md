@@ -97,6 +97,8 @@ data class TrackDetails(val title: String, val colour: TileColour, val note: Str
 
 The swatch names are strings ("Blue", "Cyan" …), used for TalkBack.
 
+**Ready for the app colour setting (SETT-2, spec 007).** `DEFAULT` is drawn from the theme's `primaryContainer`, never from a fixed hex value. So when spec 007 lets you choose the app's colour, Default tiles follow it with no change to this spec's code. The 7 named colours stay fixed. Spec 007 must keep its own accent choices distinct from them, and its contrast test covers both.
+
 ## Build changes
 None expected. `FlowRow` is in Compose Foundation, which the feature module already has. The tick and bin icons are small vector drawables, like `ic_file_problem.xml`, so no icon library is added.
 
