@@ -18,11 +18,14 @@ import androidx.compose.ui.unit.dp
 import com.jetoh.trackdeck.core.domain.library.ImportFailure
 import com.jetoh.trackdeck.core.domain.library.ImportFailureReason
 import com.jetoh.trackdeck.core.domain.library.ImportState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ImportDialogs(
     import: ImportState,
     snackbar: SnackbarHostState,
+    scope: CoroutineScope,
     onResolveDuplicates: (importAnyway: Boolean) -> Unit,
     onCancelImport: () -> Unit,
     onDismissSummary: () -> Unit,
@@ -34,7 +37,7 @@ internal fun ImportDialogs(
 
         is ImportState.Finished -> {
             if (import.failures.isEmpty()) {
-                QuietSummary(import, snackbar, onDismissSummary)
+                QuietSummary(import, snackbar, scope, onDismissSummary)
             } else {
                 FailuresDialog(import, onDismissSummary)
             }
@@ -75,17 +78,21 @@ private fun DuplicatesDialog(
     )
 }
 
-/** A batch with no failures: a short message, and back to idle. */
+/**
+ * A batch with no failures: a short message, and back to idle. The message is shown from the screen's
+ * [scope]: returning to idle removes this composable, which would cancel a message shown from its own effect.
+ */
 @Composable
 private fun QuietSummary(
     finished: ImportState.Finished,
     snackbar: SnackbarHostState,
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
 ) {
     val message = summaryLines(finished).joinToString(". ")
     LaunchedEffect(finished) {
+        scope.launch { snackbar.showSnackbar(message) }
         onDismiss()
-        snackbar.showSnackbar(message)
     }
 }
 

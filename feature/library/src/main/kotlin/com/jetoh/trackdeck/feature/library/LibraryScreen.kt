@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -77,6 +78,7 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -109,7 +111,7 @@ fun LibraryScreen(
             }
         }
     }
-    ImportDialogs(state.import, snackbar, onResolveDuplicates, onCancelImport, onDismissSummary)
+    ImportDialogs(state.import, snackbar, scope, onResolveDuplicates, onCancelImport, onDismissSummary)
 }
 
 @Composable
