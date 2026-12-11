@@ -1,6 +1,6 @@
 # 003 – Track metadata: tasks
 
-Status: Approved (2026-12-11)
+Status: Approved (T1–T9, 2026-12-11). **Amendment A** tasks (T10–T12): Draft.
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/adr/0006-track-storage-and-import.md)
 
 **Rules for every task:**
@@ -8,7 +8,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0006](../../docs/a
 - Make one commit per task, starting with its ID (`003-T3: …`), only when green, and push it straight away.
 - Green means `docker compose run --rm build`, `test` and `lint` pass. Also run `scripts/verify-guardrails.sh` for any task that touches build logic or a guard rail.
 - Tests are named after the behaviour, in backticks. JUnit 5 and Kotest for JVM tests, Turbine for Flows.
-- Merge only through the PR, after T9's sign-off and your approval.
+- Merge only through the PR, after T9's sign-off and your approval. **T9 runs last, after Amendment A's T10–T12.**
 
 The domain comes first, because it carries the rules and most of the tests. Then the adapters, the screen, and the device checks.
 
@@ -130,6 +130,48 @@ The domain comes first, because it carries the rules and most of the tests. Then
   3. **Palette change, from the check:** Blue (`#1E5AA8`) and Indigo (`#3949AB`) looked too alike. The darker one stays, named **Blue**, and **Orange** (`#B34700`) takes the free place (`14ce0c5`). Bright yellow was left out for now: white text on it is unreadable. That led to **Amendment A** (tile text colour), below.
   4. Screenshot: [`screenshots/library-after-reimport-lite.png`](screenshots/library-after-reimport-lite.png).
 
+### Amendment A: tile text colour (AC-20 to AC-26)
+
+- [ ] **T10: Text colour in the domain and the database (schema version 2).**
+  These go together, because the repository's new parameter needs the new column to compile.
+  - Domain: `TileColour` gains `YELLOW, SKY, SILVER` after `SLATE`; `TileText { WHITE, BLACK }`; `Track.textColour: TileText? = null`; `TileColour.defaultText`; `Track.tileText()`.
+  - `TrackRepository.updateDetails` and `UpdateTrackDetails` take `textColour`. The fakes follow.
+  - Room: `TrackEntity.textColour` (`text_colour`, nullable); the DAO's `UPDATE` sets all four fields; `TrackDatabase` version 2 with `AutoMigration(1, 2)`; `2.json` exported and committed, `1.json` untouched.
+  - The palette's three new colours in `TilePalette.kt`, with names, so the app still compiles.
+  - **ADR-0006:** the migration line.
+
+  *Tests:*
+  - domain: the default text of every colour (black on the three bright ones, white on the rest); `tileText()` with and without a choice; with Automatic, changing the colour changes the text; a save writes the text colour in the same single write (AC-20, AC-21);
+  - `TrackEntity`: the text colour round-trips; `null` stays Automatic; an unknown name reads as Automatic;
+  - device tests, run in T12: **migration 1 → 2** with `MigrationTestHelper` (a version 1 track survives with every field, and Automatic text); version 2 matches `2.json`; the DAO update writes the text colour (AC-25).
+
+  *Done when:* green, `git diff core/data/schemas/…/1.json` is empty, and `2.json` is committed. *(AC-20, AC-21, AC-23, AC-25)*
+
+- [ ] **T11: Text colour on the edit screen.**
+  - `TrackDraft.text`, saved by `DraftStore`, and part of `hasChanges`.
+  - The text chooser: *Automatic (black or white)*, *White*, *Black*, as a radio group, 48 dp, named for TalkBack.
+  - The preview tile draws its title in the resolved text colour.
+  - `contrast(background, text)` moves into `TilePalette.kt`. The warning "Hard to read on stage", with the icon, shows below 4.5:1 and doesn't block Save.
+  - Previews: a bright colour with black text, and a warning case.
+
+  *Tests:*
+  - palette: each colour's **default** text is at least 4.5:1; still no green or red; 11 colours, all named;
+  - `contrast()`: white on black is 21:1, and white on white is 1:1;
+  - the warning shows for Black on Blue and White on Yellow, and never for a default pairing;
+  - ViewModel: choosing a text colour is a change; it's saved; it survives in `SavedStateHandle`.
+
+  *Done when:* green. *(AC-21, AC-22, AC-24, AC-26)*
+
+- [ ] **T12: On the tablet, again.** ⏸
+  1. Install the update over the current apps, so the **real migration** runs on the library of about 200 tracks: every track is still there with its title, colour and note.
+  2. Device tests: all pass, including the new migration test.
+  3. Manual, both editions: Yellow, Sky and Silver with black text; switching White and Black; the warning; TalkBack's text, read from the accessibility tree.
+  4. Screenshots in `screenshots/`.
+
+  *Done when:* every check passes, and the results are recorded here. *(AC-20 to AC-26 on the device)*
+
+---
+
 - [ ] **T9: PR, sign-off and merge.** ⏸
   - Open the PR with `spec:003`, `type:feature` and `edition:shared`.
   - All five checks green.
@@ -161,4 +203,11 @@ The domain comes first, because it carries the rules and most of the tests. Then
 | AC-16 Crash-safe delete | T2 | |
 | AC-17 Flagged tracks | T2, T5, T8 | |
 | AC-18 Re-import after delete | T2, T8 | |
-| AC-19 No schema change | T3 | |
+| AC-19 ~~No schema change~~ Schema v2 (Amendment A) | T3, T10 | |
+| AC-20 Default text per colour | T10, T11 | |
+| AC-21 Automatic, White or Black | T10, T11, T12 | |
+| AC-22 Hard-to-read warning | T11, T12 | |
+| AC-23 Yellow, Sky, Silver | T10, T11, T12 | |
+| AC-24 Text shows on tiles | T11, T12 | |
+| AC-25 Migration 1 → 2 | T10, T12 | |
+| AC-26 TalkBack names | T11, T12 | |
