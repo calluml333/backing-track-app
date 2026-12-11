@@ -96,12 +96,13 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(AC-1, AC-5, AC-7, AC-9, AC-11, AC-13)*
   *Result:* done. The screen is split into `EditTrackScreen.kt` (route and layout), `EditTrackFields.kt` (tile preview, fields, swatches, details, Delete) and `EditTrackDialogs.kt`, to stay within detekt's limits. Swatches are 48 dp radio buttons, announced as "Blue, selected". Strings are read with `LocalResources`, as lint requires. **A bug found while wiring it, and fixed:** a ViewModel keyed per track stays alive with the activity, so reopening a track after saving showed stale state. Now one ViewModel serves the edit screen, `open()` always reloads the track, the draft is cleared when the screen closes (save, discard or delete), and the state carries its track id, so another track's state is never drawn, even for a frame. 2 new ViewModel tests cover it (19 in all). Previews in `:app`: the library with colours and notes, plus edit screens for Lite, Pro (flagged, blank title) and the delete confirmation.
 
-- [ ] **T7: Docs.**
+- [x] **T7: Docs.**
   - README *Using the app*: editing, colours, notes and deleting.
   - `specs/README.md`: the status.
   - `CLAUDE.md`, only if this spec turns up a new gotcha.
 
   *Done when:* green. *(supports all)*
+  *Result:* done. README *Using the app* covers editing, the colours, notes and deleting, and drops the old "clear the app's storage" workaround. `specs/README.md` shows the status. No new gotcha for `CLAUDE.md`: the two lint and detekt findings (`LocalResources`, file names matching their single class) are reported clearly by the tools themselves.
 
 - [ ] **T8: On the tablet.** ⏸
   1. **Device tests** from the dev container over Wi-Fi: all of `:core:data` and `:core:playback` pass, including T3's new DAO tests.
