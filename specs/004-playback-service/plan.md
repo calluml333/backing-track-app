@@ -1,6 +1,6 @@
 # 004 – Playback service: plan
 
-Status: Draft
+Status: Approved (2026-12-11)
 Spec: [spec.md](spec.md), approved 2026-12-11.
 
 ## Approach
