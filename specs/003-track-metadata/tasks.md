@@ -14,7 +14,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
 
 ## Tasks
 
-- [ ] **T1: Domain text rules and the palette.**
+- [x] **T1: Domain text rules and the palette.**
   In `com.jetoh.trackdeck.core.domain.library`:
   - `TileColour` gains `BLUE, CYAN, INDIGO, PURPLE, PINK, BROWN, SLATE`, after `DEFAULT`;
   - `TrackText.kt`: `cleanTitle`, `cleanNote`, `MAX_TITLE_LENGTH = 100` and `MAX_NOTE_LENGTH = 200`;
@@ -27,6 +27,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - `DEFAULT` is still the first colour.
 
   *Done when:* green. *(AC-3, AC-5, AC-9, and AC-1's details)*
+  *Result:* done, 37 new tests (21 for text, 16 for sizes). Cutting never splits an emoji, and a cut that ends in a space drops the space. `formatFileSize` uses decimal units (1 KB = 1000 B), as Android does, and moves up a unit when rounding reaches 1000 (999,500 B is "1.0 MB"). **Moved forward from T4:** the colour values in `TilePalette.kt`, because adding the enum entries makes the library's colour `when` incomplete, which doesn't compile. `DEFAULT` still comes from the theme. T4 keeps the palette's tests and the colour names.
 
 - [ ] **T2: Ports and use cases for saving and deleting.**
   - `TrackRepository` gains `find`, `updateDetails` and `delete`. `TrackFileStore` gains `delete`. New port: `TrackUsage`.

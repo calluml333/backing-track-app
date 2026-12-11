@@ -9,10 +9,11 @@ value class TrackId(
 )
 
 /**
- * A tile colour. Stored by name, never as a hex value, so each edition draws [DEFAULT] in its own shade
- * (deep amber in Lite, deep violet in Pro; spec 002, AC-12a). Spec 003 adds the rest of the palette.
+ * A tile colour, in the order the palette shows them (spec 003, AC-5). Stored by name, never as a hex value:
+ * [DEFAULT] is drawn in the app's own deep shade (deep amber in Lite, deep violet in Pro; spec 002, AC-12a),
+ * and the named colours look the same in both editions. New entries need no migration (AC-8, AC-19).
  */
-enum class TileColour { DEFAULT, }
+enum class TileColour { DEFAULT, BLUE, CYAN, INDIGO, PURPLE, PINK, BROWN, SLATE }
 
 /**
  * A backing track in the library (scope §5, plus [sizeBytes] and [contentHash] from spec 002).

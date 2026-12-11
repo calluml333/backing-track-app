@@ -112,13 +112,3 @@ private fun TrackHealth.flagText(): String? =
         TrackHealth.DAMAGED -> stringResource(R.string.library_flag_damaged)
         TrackHealth.OK, TrackHealth.CHECKING -> null
     }
-
-/**
- * A tile colour as drawn. [TileColour.DEFAULT] is the edition's deep shade, which the theme provides as
- * `primaryContainer` (deep amber in Lite, deep violet in Pro; AC-12a).
- */
-@Composable
-private fun tileColour(colour: TileColour): Color =
-    when (colour) {
-        TileColour.DEFAULT -> MaterialTheme.colorScheme.primaryContainer
-    }
