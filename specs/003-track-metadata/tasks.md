@@ -164,13 +164,19 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(AC-21, AC-22, AC-24, AC-26)*
   *Result:* green. The chooser and warning live in a new `EditTrackText.kt`; the warning reuses the file-problem triangle, never red. `editDraft` moved out of the ViewModel to stay within detekt's function limit. The palette test now uses the app's own `contrast()`.
 
-- [ ] **T12: On the tablet, again.** ⏸
+- [x] **T12: On the tablet, again.** ⏸
   1. Install the update over the current apps, so the **real migration** runs on the library of about 200 tracks: every track is still there with its title, colour and note.
   2. Device tests: all pass, including the new migration test.
   3. Manual, both editions: Yellow, Sky and Silver with black text; switching White and Black; the warning; TalkBack's text, read from the accessibility tree.
   4. Screenshots in `screenshots/`.
 
   *Done when:* every check passes, and the results are recorded here. *(AC-20 to AC-26 on the device)*
+  *Result:* done on the Galaxy Tab, 2026-12-11.
+  1. **Real migration:** both databases were backed up over `adb`, then the update was installed in place. Lite went from version 1 to 2 with all 200 tracks and Pro with its 1, every field identical to the backup, all with Automatic text.
+  2. **Device tests:** 20 of 20 pass: 9 for Room, including `migratingFromOneToTwoKeepsEveryTrackWithAutomaticText`, and 11 for the probe.
+  3. **Manual checks**, all passed in both editions: Yellow, Sky and Silver with black text and a black tick; "Automatic (black/white)"; the warning for White on Yellow and Black on Blue, with Save still working; Automatic following a colour change; saving, Cancel asking, and rotation; the bright colours distinct from each other and from Lite's amber.
+  4. **TalkBack's text**, from the accessibility tree: "Silver, selected", the White option selected under "Text colour", and "Hard to read on stage".
+  5. Screenshot: [`screenshots/edit-hard-to-read-warning.png`](screenshots/edit-hard-to-read-warning.png).
 
 ---
 
