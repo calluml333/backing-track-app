@@ -71,7 +71,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(AC-6, AC-7, AC-10)*
   *Result:* done, 18 new tests: 17 for the palette (contrast and hue for each of the 7 colours, distinct shades, distinct names) and 1 for notes in rows. The colour values had already moved to T1. Rows are clickable, and TalkBack announces the action as "Edit". `LibraryScreen` takes an `onOpenTrack` callback, which does nothing until T6 wires the edit screen. TalkBack's row text is now built by joining title, duration, note and flag with commas, replacing the two fixed-format strings.
 
-- [ ] **T5: Edit screen ViewModel.**
+- [x] **T5: Edit screen ViewModel.**
   `EditTrackViewModel`, as the plan describes: loads the track and its health, holds the draft in `SavedStateHandle`, and exposes `EditTrackUiState` and one-off events.
 
   *Tests* (fakes, Turbine):
@@ -83,6 +83,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - Delete asks first, carrying the sets; confirming sends `Deleted(title)` (AC-13, AC-14).
 
   *Done when:* green. *(AC-1, AC-3, AC-11 to AC-14, AC-17)*
+  *Result:* done, 17 tests. `hasChanges` compares the *cleaned* title and note, so spaces alone don't count as a change, and don't trigger "Discard changes?". Typing stops at 100 and 200 characters. Each dialog is answered with one call (`answerDiscard(discard)`, `answerDelete(delete)`), the same way `resolveDuplicates(importAnyway)` works, and the draft is kept by a small `DraftStore`, keyed by the track, so a draft for one track is never restored on another. These changes keep the ViewModel within detekt's function limit. A save or delete that throws is shown as one message, "Couldn't save the changes" or "Couldn't delete the track", with the edits kept.
 
 - [ ] **T6: Edit screen UI.**
   - `EditTrackScreen` as a full-screen dialog: top bar with Cancel and Save; the preview tile; title, colour swatches (48 dp, tick, TalkBack name and "selected"), note with a counter; read-only details; **Delete track**, outlined, not red.
