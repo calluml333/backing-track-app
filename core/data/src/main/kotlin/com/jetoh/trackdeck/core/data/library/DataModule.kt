@@ -116,15 +116,6 @@ object LibraryUseCases {
     /** No track is in a set until sets exist (spec 005 replaces this; spec 003, AC-14). */
     @Provides
     fun trackUsage(): TrackUsage = TrackUsage { emptyList() }
-
-    /** Nothing plays until the player is bound in `:core:playback` (spec 004, T2 replaces this). */
-    @Provides
-    fun trackInPlayback(): TrackInPlayback =
-        object : TrackInPlayback {
-            override fun isBusy(id: TrackId) = false
-
-            override fun release(id: TrackId) = Unit
-        }
 }
 
 /** Binds this module's adapters and sessions to the domain's ports (ADR-0006). */

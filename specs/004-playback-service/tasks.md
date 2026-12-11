@@ -1,7 +1,7 @@
 # 004 – Playback service: tasks
 
 Status: Approved (2026-12-11)
-Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: 0008 (written in T2)
+Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: [0008](../../docs/adr/0008-playback-engine.md)
 
 **Rules for every task:**
 - Work on `feature/004-playback-service`, and check the branch before committing, because Android Studio shares this folder.
@@ -33,13 +33,13 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - delete: refused while playing or paused; a loaded idle track is released, then deleted.
 
   *Done when:* green. *(AC-1 to AC-3, AC-5 to AC-7, AC-22 to AC-24: the rules)*
-  *Result:* green: `PlayerTest` 24 tests, `DeleteTrackTest` +2.
+  *Result:* green: `PlayerTest` 23 tests, `DeleteTrackTest` +2.
   - The engine reports the end and failures as events through a listener, rather than in its state, so the player reacts once to each.
   - `Player.state` is a `Flow`, which the ViewModels hold as state.
   - `TapResult.Refused` carries the title for the message, and a flagged track isn't cued either.
   - Until T2 binds the player, `:core:data` provides a stand-in `TrackInPlayback` that's never busy. Until T4, the edit screen shows *InUse* as the delete-failed message.
 
-- [ ] **T2: The Media3 engine and the playback service.**
+- [x] **T2: The Media3 engine and the playback service.**
   - The `media3-session` dependency, at the pinned 1.11.1.
   - `Media3PlaybackEngine` (`@Singleton`): audio focus off, noisy handling off, the local wake mode, prepare on load, the position every 100 ms while playing.
   - `PlaybackService` (`MediaSessionService`): outside controllers limited to play/pause by a pure filter function; `onTaskRemoved` as in the plan; started on the first load.
@@ -55,6 +55,14 @@ The rules come first, in the domain, because they carry most of the tests. Then 
     - a deleted file reports an error, with no crash (AC-23).
 
   *Done when:* green, `verify-guardrails.sh` passes, and the merged manifests of both editions are listed in the Result, with no `INTERNET`. *(AC-8, AC-12 to AC-14, AC-16 to AC-18, AC-23)*
+  *Result:* green; `verify-guardrails.sh` all passed. The 7 device tests compile, and run in T5.
+  - **Merged permissions, both editions:** `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`, and Android's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No `INTERNET`.
+  - **Change from the plan:** Media3's player has added `ACCESS_NETWORK_STATE` since spec 002. It's used only to estimate streaming speed, so it's now removed with `tools:node="remove"` (ADR-0008, item 7). T5's device tests confirm playback doesn't need it.
+  - Outside controls are limited twice: by the session's available commands, and by a `ForwardingPlayer` that ignores stop, skip and seek.
+  - The exported service has lint's `ExportedService` warning suppressed, with a comment: Android's own controllers must reach it.
+  - Media3's `@UnstableApi` parts (`Player.Commands.Builder`, `ForwardingPlayer`, `AnalyticsListener`, `setWakeMode`) are opted in with comments.
+  - `kotlinx-coroutines-android` was added, at the pinned coroutines version, for `Dispatchers.Main`.
+  - The stand-in `TrackInPlayback` in `:core:data` is gone: the `Player` is bound instead.
 
 - [ ] **T3: The player bar.**
   In `:feature:player`, replacing `ModulePlaceholder.kt`:

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Playback runs in a foreground service, so the OS doesn't stop it mid-song (spec 004, LIVE-1; ADR-0008). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Keeps the CPU awake while playing with the screen off (C.WAKE_MODE_LOCAL). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Media3 asks for this to estimate network speed when streaming. TrackDeck only plays its own files, and is
+         offline (NFR-8), so it's removed. Media3 treats it as unknown network, which local playback never reads. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <application>
+        <!-- Exported, because the system's notification, lock screen and Bluetooth connect to it as media
+             controllers. Every outside controller is limited to play and pause (OUTSIDE_COMMANDS, AC-18). -->
+        <service
+            android:name="com.jetoh.trackdeck.core.playback.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
