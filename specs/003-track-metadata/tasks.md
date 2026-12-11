@@ -104,7 +104,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green. *(supports all)*
   *Result:* done. README *Using the app* covers editing, the colours, notes and deleting, and drops the old "clear the app's storage" workaround. `specs/README.md` shows the status. No new gotcha for `CLAUDE.md`: the two lint and detekt findings (`LocalResources`, file names matching their single class) are reported clearly by the tools themselves.
 
-- [ ] **T8: On the tablet.** ⏸
+- [x] **T8: On the tablet.** ⏸
   1. **Device tests** from the dev container over Wi-Fi: all of `:core:data` and `:core:playback` pass, including T3's new DAO tests.
   2. **Manual checks**, on both editions:
      - tap a track: the edit screen shows its details (AC-1);
@@ -119,6 +119,16 @@ The domain comes first, because it carries the rules and most of the tests. Then
   3. Screenshots in `specs/003-track-metadata/screenshots/`.
 
   *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-18 on the device)*
+  *Result:* done on the Galaxy Tab, 2026-12-11, both editions updated in place (ADR-0007), keeping the library.
+  1. **Device tests:** 19 of 19 pass: 8 for Room (including T3's find, update, delete and colour-by-name tests) and 11 for the probe.
+  2. **Manual checks**, all passed:
+     - the edit screen shows a track's details; renaming re-sorts the list; a blank title disables Save with "Enter a title";
+     - notes show under the title, cut short with "…";
+     - Cancel with and without changes, and rotation with unsaved edits;
+     - TalkBack's text, read from the accessibility tree: "Track 003, 0:01, File missing";
+     - deleting Track 002 removed its private copy (199 left, none with its contents); deleting Track 003, flagged "File missing" after its copy was removed over `adb`, worked; both re-imported with no duplicate question (AC-18).
+  3. **Palette change, from the check:** Blue (`#1E5AA8`) and Indigo (`#3949AB`) looked too alike. The darker one stays, named **Blue**, and **Orange** (`#B34700`) takes the free place (`14ce0c5`). Bright yellow was left out for now: white text on it is unreadable. That led to **Amendment A** (tile text colour), below.
+  4. Screenshot: [`screenshots/library-after-reimport-lite.png`](screenshots/library-after-reimport-lite.png).
 
 - [ ] **T9: PR, sign-off and merge.** ⏸
   - Open the PR with `spec:003`, `type:feature` and `edition:shared`.
