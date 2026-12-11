@@ -1,6 +1,6 @@
 # 004 – Playback service: tasks
 
-Status: Draft
+Status: Approved (2026-12-11)
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · ADR: 0008 (written in T2)
 
 **Rules for every task:**
