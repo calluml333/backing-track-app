@@ -77,13 +77,13 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - every control has a TalkBack name.
 
   *Done when:* green. *(AC-9 to AC-11)*
-  *Result:* green: `PlayerBarStateTest` (14) and `SeekDragTest` (6).
+  *Result:* green: `PlayerBarStateTest` (13) and `SeekDragTest` (6).
   - The drag rule is plain data (`SeekDrag`), tested on the JVM. The bar starts a drag only on Compose's `DragInteraction.Start`, and keeps the thumb where the rule says, so a tap neither moves it nor seeks. Whether the tablet's touches match is checked in T5.
   - The ViewModel is a thin pass-through. Its mapping (`toBar`), the status words and the button names are tested as plain functions, because the module has no Compose UI tests (none until a spec needs them).
   - Material 3's `Slider(value, …)` is deprecated here, so it uses the `SliderState` version, whose range parameter is called `trackRange`.
   - **Colours:** green `#4CAF50` and red `#FF6E6E`, 5.2:1 and 5.3:1 on the bar's background. `#EF5350` was tried first, but was only 4.1:1.
 
-- [ ] **T4: The library and the app.**
+- [x] **T4: The library and the app.**
   - **Library:** tapping a row loads the track; a 56 dp **Edit** button on each row opens the edit screen; a refused tap shows "Can't play “…”: file missing" or "…: file damaged"; delete while busy shows "Stop the track before deleting it"; the `bottomBar` slot; the row's TalkBack action is "Load".
   - **App:** the player bar under the library; keep the screen on while resumed; the volume buttons control TrackDeck.
   - **README:** playing tracks, and the Do Not Disturb advice for shows.
@@ -93,6 +93,10 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - Edit ViewModel: *InUse* gives the message and keeps the screen open.
 
   *Done when:* green. *(AC-1 to AC-4, AC-15, AC-19, AC-22, AC-24)*
+  *Result:* green. `LibraryViewModelTest` +3, `EditTrackViewModelTest` +1.
+  - **Change from the plan:** the library reaches the player through a one-method port, `TrackLoader` (`tap`), which `Player` implements, rather than the whole `Player`. This keeps the library's tests free of an engine and file store.
+  - The row is now two targets: the row itself loads, with the TalkBack action "Load", and a 56 dp pencil button reads "Edit “…”".
+  - The screen stays on through `FLAG_KEEP_SCREEN_ON` on the activity's window, which only applies while the activity is visible.
 
 - [ ] **T5: On the tablet.** ⏸
   1. Update both editions in place, so the library is kept.

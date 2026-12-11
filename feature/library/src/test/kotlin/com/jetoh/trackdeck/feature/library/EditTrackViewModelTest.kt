@@ -474,4 +474,21 @@ class EditTrackViewModelTest {
             viewModel.state.value.deleting
                 .shouldBeFalse()
         }
+
+    @Test
+    fun `a playing track isn't deleted, and the screen says to stop it first`() =
+        runTest {
+            val viewModel = opened()
+            playback.busy = setOf(TrackId("m"))
+            viewModel.events.test {
+                viewModel.answerDelete(delete = true)
+
+                awaitItem() shouldBe EditTrackEvent.DeleteInUse
+            }
+            library.tracks.value.size shouldBe 1
+            viewModel.state.value.deleting
+                .shouldBeFalse()
+            viewModel.state.value.gone
+                .shouldBeFalse()
+        }
 }

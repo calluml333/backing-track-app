@@ -74,6 +74,9 @@ sealed interface EditTrackEvent {
     /** The delete failed: the track is still there, with "Couldn't delete the track". */
     data object DeleteFailed : EditTrackEvent
 
+    /** The track is playing or paused, so it stays: "Stop the track before deleting it" (spec 004, AC-24). */
+    data object DeleteInUse : EditTrackEvent
+
     /** Close without saving: nothing had changed, or you chose Discard. */
     data object Closed : EditTrackEvent
 }

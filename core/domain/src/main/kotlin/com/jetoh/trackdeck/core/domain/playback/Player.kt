@@ -55,6 +55,11 @@ sealed interface TapResult {
     ) : TapResult
 }
 
+/** Loads a tapped track: the library's view of the [Player] (spec 004, AC-1 to AC-3, AC-22). */
+fun interface TrackLoader {
+    suspend fun tap(id: TrackId): TapResult
+}
+
 /**
  * The player's rules (spec 004, PLAY-2 to PLAY-5): a tap loads, or cues while playing; nothing plays without
  * Play; Stop and the end go back to 0:00 and load Up next; a failure stops cleanly. One for the whole app,
@@ -68,7 +73,8 @@ class Player(
     private val health: LibraryHealthMonitor,
     private val files: TrackFileStore,
     private val scope: CoroutineScope,
-) : TrackInPlayback {
+) : TrackInPlayback,
+    TrackLoader {
     /** What the player itself remembers; the rest comes from the engine and the library. */
     private data class Session(
         val loaded: TrackId? = null,
@@ -110,7 +116,7 @@ class Player(
         }
 
     /** A tap on a track in the library (AC-1 to AC-3, AC-22). */
-    suspend fun tap(id: TrackId): TapResult {
+    override suspend fun tap(id: TrackId): TapResult {
         val current = session.value
         val track = tracks.find(id)
         val flag = health.health.value[id]?.takeIf { it == TrackHealth.MISSING || it == TrackHealth.DAMAGED }

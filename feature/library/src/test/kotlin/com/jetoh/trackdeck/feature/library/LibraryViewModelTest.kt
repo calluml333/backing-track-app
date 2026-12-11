@@ -1,5 +1,6 @@
 package com.jetoh.trackdeck.feature.library
 
+import app.cash.turbine.test
 import com.jetoh.trackdeck.core.domain.library.ImportController
 import com.jetoh.trackdeck.core.domain.library.ImportFailure
 import com.jetoh.trackdeck.core.domain.library.ImportFailureReason
@@ -12,6 +13,7 @@ import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
+import com.jetoh.trackdeck.core.domain.playback.TapResult
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -36,6 +38,8 @@ class LibraryViewModelTest {
     private val library = MutableStateFlow(emptyList<Track>())
     private val health = MutableStateFlow(emptyMap<TrackId, TrackHealth>())
     private val importer = FakeImporter()
+    private val taps = mutableListOf<TrackId>()
+    private var tapResult: TapResult = TapResult.Loaded
 
     private class FakeImporter : ImportController {
         override val state = MutableStateFlow<ImportState>(ImportState.Idle)
@@ -88,6 +92,7 @@ class LibraryViewModelTest {
                     override val health: StateFlow<Map<TrackId, TrackHealth>> = this@LibraryViewModelTest.health
                 },
             importer = importer,
+            loader = { id -> tapResult.also { taps += id } },
         )
     }
 
@@ -228,5 +233,37 @@ class LibraryViewModelTest {
             viewModel.dismissImportSummary()
 
             importer.calls shouldContainExactly listOf("cancel", "resolve:true", "acknowledge")
+        }
+
+    @Test
+    fun `tapping a row loads the track`() =
+        runTest {
+            viewModel.load(TrackId("a"))
+
+            taps shouldBe listOf(TrackId("a"))
+        }
+
+    @Test
+    fun `a refused track says why, once`() =
+        runTest {
+            tapResult = TapResult.Refused("Intro", TrackHealth.DAMAGED)
+            viewModel.messages.test {
+                viewModel.load(TrackId("a"))
+
+                awaitItem() shouldBe LibraryMessage.CantPlay("Intro", TrackHealth.DAMAGED)
+            }
+        }
+
+    @Test
+    fun `a loaded or cued track says nothing`() =
+        runTest {
+            viewModel.messages.test {
+                tapResult = TapResult.Loaded
+                viewModel.load(TrackId("a"))
+                tapResult = TapResult.Cued
+                viewModel.load(TrackId("b"))
+
+                expectNoEvents()
+            }
         }
 }

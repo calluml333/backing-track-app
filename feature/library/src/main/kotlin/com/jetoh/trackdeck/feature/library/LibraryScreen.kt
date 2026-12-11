@@ -1,5 +1,6 @@
 package com.jetoh.trackdeck.feature.library
 
+import android.content.res.Resources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetoh.trackdeck.core.domain.library.ImportState
+import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import kotlinx.coroutines.launch
 
@@ -50,6 +53,7 @@ fun LibraryRoute(
     appName: String,
     versionName: String,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -71,10 +75,20 @@ fun LibraryRoute(
         onResolveDuplicates = viewModel::resolveDuplicates,
         onDismissSummary = viewModel::dismissImportSummary,
         modifier = modifier,
-        // Tapping a track opens its edit screen (spec 003, AC-1).
+        // A row's Edit button opens its edit screen (spec 003, AC-1; spec 004, AC-4).
         onOpenTrack = { editing = it.value },
         snackbar = snackbar,
+        // Tapping a row loads the track (spec 004, AC-1).
+        onLoadTrack = viewModel::load,
+        bottomBar = bottomBar,
     )
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { message ->
+            when (message) {
+                is LibraryMessage.CantPlay -> snackbar.showSnackbar(message.text(resources))
+            }
+        }
+    }
     editing?.let { id ->
         EditTrackRoute(TrackId(id)) { deletedTitle ->
             editing = null
@@ -100,6 +114,8 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     onOpenTrack: (TrackId) -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    onLoadTrack: (TrackId) -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     Scaffold(
@@ -124,13 +140,15 @@ fun LibraryScreen(
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        // The player bar, from :feature:player, put here by :app (spec 004).
+        bottomBar = bottomBar,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             (state.import as? ImportState.Running)?.let { ImportProgress(it, onCancelImport) }
             when {
                 state.loading -> Unit
                 state.tracks.isEmpty() -> EmptyLibrary()
-                else -> TrackList(state.tracks, onOpenTrack)
+                else -> TrackList(state.tracks, onLoadTrack, onOpenTrack)
             }
         }
     }
@@ -190,3 +208,10 @@ private fun EmptyLibrary() {
         )
     }
 }
+
+/** "Can't play “…”: file missing" or "…: file damaged" (spec 004, AC-22). */
+private fun LibraryMessage.CantPlay.text(resources: Resources): String =
+    resources.getString(
+        if (health == TrackHealth.DAMAGED) R.string.library_cant_play_damaged else R.string.library_cant_play_missing,
+        title,
+    )

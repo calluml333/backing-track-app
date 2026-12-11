@@ -7,6 +7,7 @@ import com.jetoh.trackdeck.core.domain.library.TrackInPlayback
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
 import com.jetoh.trackdeck.core.domain.playback.PlaybackEngine
 import com.jetoh.trackdeck.core.domain.playback.Player
+import com.jetoh.trackdeck.core.domain.playback.TrackLoader
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -29,6 +30,9 @@ internal interface PlaybackModule {
 
     @Binds
     fun trackInPlayback(player: Player): TrackInPlayback
+
+    @Binds
+    fun trackLoader(player: Player): TrackLoader
 
     companion object {
         /** One player for the whole app, reacting to the engine on the main thread (spec 004). */

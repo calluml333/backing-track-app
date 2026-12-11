@@ -143,8 +143,9 @@ class EditTrackViewModel
                         // Already gone: as far as you're concerned, it's deleted.
                         DeleteResult.NotFound -> EditTrackEvent.Deleted(state.value.saved.title)
 
-                        // Its own message, "Stop the track before deleting it", comes with spec 004's T4.
-                        DeleteResult.InUse, null -> EditTrackEvent.DeleteFailed
+                        DeleteResult.InUse -> EditTrackEvent.DeleteInUse
+
+                        null -> EditTrackEvent.DeleteFailed
                     }
                 mutableState.update { it.copy(deleting = false) }
                 if (event is EditTrackEvent.Deleted) close(event) else eventChannel.send(event)
