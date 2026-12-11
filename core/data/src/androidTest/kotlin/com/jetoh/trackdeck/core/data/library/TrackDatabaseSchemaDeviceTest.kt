@@ -7,10 +7,12 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -19,7 +21,7 @@ import org.junit.runner.RunWith
 
 /**
  * The database matches the committed schema of every version, and every migration keeps the library (NFR-6;
- * spec 002, AC-16; spec 003, AC-25). Each later version adds a test here for its migration.
+ * spec 002, AC-16; spec 003, AC-25; spec 005, AC-24). Each later version adds a test here for its migration.
  */
 @RunWith(AndroidJUnit4::class)
 class TrackDatabaseSchemaDeviceTest {
@@ -71,6 +73,45 @@ class TrackDatabaseSchemaDeviceTest {
                 track.note shouldBe "capo 2"
                 track.importedAt.toEpochMilliseconds() shouldBe 1_797_000_000_123
                 track.textColour.shouldBeNull()
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
+    fun migratingFromTwoToThreeKeepsEveryTrackAndStartsWithNoSets() =
+        runBlocking<Unit> {
+            helper.createDatabase(TEST_DB, 2).use { v2 ->
+                v2.insert(
+                    "tracks",
+                    SQLiteDatabase.CONFLICT_ABORT,
+                    versionOneRow().apply { put("text_colour", "BLACK") },
+                )
+            }
+
+            // Runs Room's generated 2 → 3 migration and validates the result against schemas/…/3.json.
+            helper.runMigrationsAndValidate(TEST_DB, 3, true).close()
+
+            val database =
+                Room
+                    .databaseBuilder(
+                        instrumentation.targetContext,
+                        TrackDatabase::class.java,
+                        TEST_DB,
+                    ).build()
+            try {
+                val track = RoomTrackRepository(database.tracks()).find(TrackId("v1")).shouldNotBeNull()
+                track.title shouldBe "Mr Brightside"
+                track.colour shouldBe TileColour.PURPLE
+                track.textColour shouldBe TileText.BLACK
+                track.note shouldBe "capo 2"
+                track.importedAt.toEpochMilliseconds() shouldBe 1_797_000_000_123
+                database.sets().all().size shouldBe 0
+                database
+                    .sets()
+                    .observeActiveSet()
+                    .first()
+                    .shouldBeNull()
             } finally {
                 database.close()
             }

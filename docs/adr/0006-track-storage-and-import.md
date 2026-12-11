@@ -33,6 +33,8 @@ Tracks must keep working however the original files are moved or deleted (LIB-2)
 - **Sets.** A `TrackUsage` port tells the delete confirmation which sets use a track (AC-14). It answers "none" until spec 005, which supplies the real answer and removes the track's set entries in the same transaction as its row.
 - **No schema change.** The title, colour (stored by name) and note were already in schema version 1. New colours are new names in the same column, and a name an older version doesn't know reads as the default.
 
+**Added by spec 005:** the database's foreign keys now remove a deleted track from every set, in the same statement as its row ([ADR-0009](0009-sets-and-design-system.md)), and `TrackUsage` names those sets.
+
 **Added by spec 004:** delete asks the player first, through the `TrackInPlayback` port. A track that's playing or paused isn't deleted, and a loaded one that's silent is unloaded before its row goes ([ADR-0008](0008-playback-engine.md)).
 
 ## Schema changes (added by spec 003, Amendment A)

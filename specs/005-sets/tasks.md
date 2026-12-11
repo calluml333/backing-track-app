@@ -55,7 +55,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - **Outside the set,** a loaded track or none, both buttons go to the first playable track, as the spec says.
   - To stay inside detekt's limits, `Player`'s session state moved out of the class, unchanged.
 
-- [ ] **T3: Storing sets.**
+- [x] **T3: Storing sets.**
   - `SetEntity`, `SetEntryEntity` and `ActiveSetEntity` with the keys, indexes and foreign keys from the plan; `SetDao`; and `RoomSetRepository`.
   - Schema version 3, with `AutoMigration(2, 3)`; `3.json` is exported and committed.
   - Hilt: `SetRepository` and `TrackUsage` are bound to `RoomSetRepository`, replacing the empty `TrackUsage`. The domain's set use cases are provided.
@@ -74,6 +74,10 @@ The shared look moves first, while nothing new depends on it. Then come the rule
     - `MigrationTestHelper` 2 → 3 keeps the tracks.
 
   *Done when:* green, and the device tests compile. *(AC-4, AC-6 to AC-8, AC-10, AC-13, AC-16, AC-24)*
+  *Result:* green; the device tests compile. `SetEntityTest` 1 on the JVM; `SetDaoDeviceTest` 8 and the 2 → 3 test in `TrackDatabaseSchemaDeviceTest` wait for T6.
+  - **Change from the plan:** the DAO is split in two, `SetDao` (the sets and the active set) and `SetEntryDao` (the tracks in them), to stay within detekt's function limit. `RoomSetRepository` keeps one method for each of the port's, with a commented suppression.
+  - The list of sets is sorted by name, ignoring case; its counts, totals and active flag come from one query.
+  - `PlaybackModule` binds `PlaybackCursor` to `Player`, for `ChooseSet` and `StepThroughSet`.
 
 - [ ] **T4: The set screens.**
   In `:feature:sets`, replacing `ModulePlaceholder.kt`:
