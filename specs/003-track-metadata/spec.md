@@ -73,7 +73,7 @@ Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still 
 ## Out of scope
 - Playback, and what happens when a playing track is edited or deleted (spec 004).
 - Sets themselves. AC-14 only prepares the delete confirmation for them (spec 005).
-- **Deleting several tracks at once** (Q4).
+- **Deleting several tracks at once** (Q4). Planned for later, with spec 006.
 - **Undo** after deleting. The confirmation is the safeguard.
 - **Replacing a track's audio file** while keeping its title, colour, note and, later, its place in sets. That would be the best fix for a flagged track once sets exist (Q5).
 - Reading titles from embedded tags (spec 002, Q2: filename only).
@@ -82,8 +82,8 @@ Nothing plays yet: playback is spec 004. Sets come in spec 005. This spec still 
 - Trim (Pro).
 
 ## Open questions
-1. **Palette.** **Recommended:** 8 colours, Default plus 7 deep shades: Blue, Cyan, Indigo, Purple, Pink, Brown and Slate. All take white text, none is green or red, and Brown and Purple stay distinct from Lite's amber and Pro's violet Default. Fewer than 8 limits grouping; many more get hard to tell apart in a dim room.
-2. **Note length.** **Recommended:** one line, up to 200 characters. That's enough for a reminder, and it fits under the title. Lyrics and charts are a Pro feature.
-3. **Save button or saving as you type?** **Recommended:** a Save button with Cancel. Saving as you type would put a half-typed title in the library. Sets will save every change straight away (SET-7), but those changes are single actions, such as moving a track.
-4. **Deleting several tracks at once.** **Recommended:** not in this spec. One at a time is simplest and safest, and multi-select works better once the grid and sets exist. If clearing out a wrong import of many files is a real need now, it could be added here instead.
-5. **Replacing a flagged track's file.** **Recommended:** later, with sets (spec 005 or after). Until then, delete and re-import gives the same result, because there are no sets to keep.
+1. ~~**Palette.**~~ **Resolved 2026-12-11: as recommended** (AC-5). **Recommended:** 8 colours, Default plus 7 deep shades: Blue, Cyan, Indigo, Purple, Pink, Brown and Slate. All take white text, none is green or red, and Brown and Purple stay distinct from Lite's amber and Pro's violet Default. Fewer than 8 limits grouping; many more get hard to tell apart in a dim room.
+2. ~~**Note length.**~~ **Resolved 2026-12-11: as recommended** (AC-9). **Recommended:** one line, up to 200 characters. That's enough for a reminder, and it fits under the title. Lyrics and charts are a Pro feature.
+3. ~~**Save button or saving as you type?**~~ **Resolved 2026-12-11: Save and Cancel** (AC-11). **Recommended:** a Save button with Cancel. Saving as you type would put a half-typed title in the library. Sets will save every change straight away (SET-7), but those changes are single actions, such as moving a track.
+4. ~~**Deleting several tracks at once.**~~ **Resolved 2026-12-11: later**, recorded against spec 006 in the spec index so it isn't lost. **Recommended:** not in this spec. One at a time is simplest and safest, and multi-select works better once the grid and sets exist. If clearing out a wrong import of many files is a real need now, it could be added here instead.
+5. ~~**Replacing a flagged track's file.**~~ **Resolved 2026-12-11: later**, recorded against spec 005 in the spec index. **Recommended:** later, with sets (spec 005 or after). Until then, delete and re-import gives the same result, because there are no sets to keep.
