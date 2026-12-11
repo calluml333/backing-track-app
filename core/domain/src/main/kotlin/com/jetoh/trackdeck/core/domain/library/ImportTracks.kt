@@ -207,11 +207,12 @@ class ImportTracks(
 }
 
 /**
- * Runs [block]; `false` if it threw anything but cancellation. Used only for best-effort cleanup, and for
- * "Import anyway", where a failure is reported per file, so swallowing the exception is intended.
+ * Runs [block]; `false` if it threw anything but cancellation. Used only for best-effort cleanup (including a
+ * deleted track's file, spec 003), and for "Import anyway", where a failure is reported per file, so swallowing
+ * the exception is intended.
  */
 @Suppress("TooGenericExceptionCaught", "SwallowedException")
-private suspend fun runCatchingNonCancellation(block: suspend () -> Unit): Boolean =
+internal suspend fun runCatchingNonCancellation(block: suspend () -> Unit): Boolean =
     try {
         block()
         true

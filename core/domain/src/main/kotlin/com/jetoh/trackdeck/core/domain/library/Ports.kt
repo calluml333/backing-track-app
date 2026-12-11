@@ -70,6 +70,9 @@ interface TrackFileStore {
 
     /** Deletes every staged copy, and every file not named in [keep] (AC-6). */
     suspend fun cleanUp(keep: Set<String>)
+
+    /** Deletes a track's file. A file that doesn't exist is not an error (spec 003, AC-17). */
+    suspend fun delete(fileName: String)
 }
 
 /** Free space. */
@@ -106,4 +109,30 @@ interface TrackRepository {
 
     /** A track whose file has this SHA-256, if any. */
     suspend fun findByHash(sha256: String): Track?
+
+    /** The track with this id, if it's in the library. */
+    suspend fun find(id: TrackId): Track?
+
+    /**
+     * Saves a track's title, colour and note together, in one write (spec 003, AC-11). Returns `false` if
+     * there's no such track.
+     */
+    suspend fun updateDetails(
+        id: TrackId,
+        title: String,
+        colour: TileColour,
+        note: String?,
+    ): Boolean
+
+    /** Removes a track from the library and returns it, or `null` if there was no such track (spec 003, AC-15). */
+    suspend fun delete(id: TrackId): Track?
+}
+
+/**
+ * Which sets use a track, for the delete confirmation (spec 003, AC-14). Sets arrive in spec 005; until then
+ * the adapter always answers "none".
+ */
+fun interface TrackUsage {
+    /** The names of the sets this track is in, in display order. */
+    suspend fun setsContaining(id: TrackId): List<String>
 }

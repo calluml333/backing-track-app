@@ -69,6 +69,17 @@ class LibraryViewModelTest {
                     override suspend fun insert(track: Track) = Unit
 
                     override suspend fun findByHash(sha256: String): Track? = null
+
+                    override suspend fun find(id: TrackId): Track? = null
+
+                    override suspend fun updateDetails(
+                        id: TrackId,
+                        title: String,
+                        colour: TileColour,
+                        note: String?,
+                    ) = false
+
+                    override suspend fun delete(id: TrackId): Track? = null
                 },
             health =
                 object : LibraryHealthMonitor {

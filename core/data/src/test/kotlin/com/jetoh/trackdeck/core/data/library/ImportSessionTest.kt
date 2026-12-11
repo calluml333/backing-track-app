@@ -11,6 +11,7 @@ import com.jetoh.trackdeck.core.domain.library.SourceInfo
 import com.jetoh.trackdeck.core.domain.library.SourceRef
 import com.jetoh.trackdeck.core.domain.library.StageResult
 import com.jetoh.trackdeck.core.domain.library.StagedFile
+import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -57,6 +58,8 @@ class ImportSessionTest {
         override suspend fun stat(fileName: String): FileStat? = FileStat(1)
 
         override suspend fun cleanUp(keep: Set<String>) = cleanUpGate.await()
+
+        override suspend fun delete(fileName: String) = Unit
     }
 
     private class MemoryRepository : TrackRepository {
@@ -69,6 +72,17 @@ class ImportSessionTest {
         override suspend fun insert(track: Track) = tracks.update { it + track }
 
         override suspend fun findByHash(sha256: String) = tracks.value.firstOrNull { it.contentHash == sha256 }
+
+        override suspend fun find(id: TrackId) = tracks.value.firstOrNull { it.id == id }
+
+        override suspend fun updateDetails(
+            id: TrackId,
+            title: String,
+            colour: TileColour,
+            note: String?,
+        ) = false
+
+        override suspend fun delete(id: TrackId): Track? = null
     }
 
     private val store = GatedStore()

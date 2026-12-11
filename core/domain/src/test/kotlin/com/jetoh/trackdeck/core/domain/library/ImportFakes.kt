@@ -13,6 +13,9 @@ import kotlin.time.Instant
 internal class FakeWorld {
     enum class Step { DESCRIBE, CAN_FIT, STAGE, PROBE, FIND_BY_HASH, COMMIT, INSERT }
 
+    /** Steps of editing and deleting (spec 003), kept apart so the import tests' "every step" stays import-only. */
+    enum class EditStep { FIND, UPDATE, DELETE_ROW, DELETE_FILE }
+
     class Source(
         val name: String,
         val content: String,
@@ -25,6 +28,7 @@ internal class FakeWorld {
 
     /** Each step listed here throws once, the next time it runs. */
     val failNext = mutableSetOf<Step>()
+    val failEditNext = mutableSetOf<EditStep>()
     var spaceAnswer: Boolean? = true
     var diskFullDuringCopy = false
     var onStage: (SourceRef) -> Unit = {}
@@ -46,8 +50,12 @@ internal class FakeWorld {
         if (failNext.remove(step)) throw SimulatedCrash(step)
     }
 
+    fun maybeFail(step: EditStep) {
+        if (failEditNext.remove(step)) throw SimulatedCrash(step)
+    }
+
     class SimulatedCrash(
-        step: Step,
+        step: Any,
     ) : RuntimeException("simulated failure at $step")
 }
 
@@ -129,6 +137,14 @@ internal class FakeStore(
         committed.keys.retainAll(keep)
     }
 
+    val deleted = mutableListOf<String>()
+
+    override suspend fun delete(fileName: String) {
+        world.maybeFail(FakeWorld.EditStep.DELETE_FILE)
+        deleted += fileName
+        committed.remove(fileName)
+    }
+
     fun contentAt(path: String): String {
         val name = path.removePrefix("tracks/")
         return staged[name] ?: committed[name] ?: error("no file at $path")
@@ -172,6 +188,44 @@ internal class FakeRepository(
     override suspend fun findByHash(sha256: String): Track? {
         world.maybeFail(FakeWorld.Step.FIND_BY_HASH)
         return tracks.value.firstOrNull { it.contentHash == sha256 }
+    }
+
+    /** How many writes changed the details, to prove a save is one write (spec 003, AC-11). */
+    var detailWrites = 0
+
+    override suspend fun find(id: TrackId): Track? {
+        world.maybeFail(FakeWorld.EditStep.FIND)
+        return tracks.value.firstOrNull { it.id == id }
+    }
+
+    override suspend fun updateDetails(
+        id: TrackId,
+        title: String,
+        colour: TileColour,
+        note: String?,
+    ): Boolean {
+        world.maybeFail(FakeWorld.EditStep.UPDATE)
+        if (tracks.value.none { it.id == id }) return false
+        detailWrites++
+        tracks.update { list ->
+            list.map {
+                if (it.id ==
+                    id
+                ) {
+                    it.copy(title = title, colour = colour, note = note)
+                } else {
+                    it
+                }
+            }
+        }
+        return true
+    }
+
+    override suspend fun delete(id: TrackId): Track? {
+        world.maybeFail(FakeWorld.EditStep.DELETE_ROW)
+        val track = tracks.value.firstOrNull { it.id == id } ?: return null
+        tracks.update { list -> list - track }
+        return track
     }
 }
 
