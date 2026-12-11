@@ -31,6 +31,12 @@
     <string name="edit_title_required">Enter a title</string>
     <string name="edit_field_colour">Tile colour</string>
     <string name="edit_colour_selected">%1$s, selected</string>
+    <string name="edit_field_text">Text colour</string>
+    <string name="edit_text_automatic_white">Automatic (white)</string>
+    <string name="edit_text_automatic_black">Automatic (black)</string>
+    <string name="edit_text_white">White</string>
+    <string name="edit_text_black">Black</string>
+    <string name="edit_text_hard_to_read">Hard to read on stage</string>
     <string name="edit_field_note">Note</string>
     <string name="edit_note_hint">A short reminder, like “capo 2”</string>
     <string name="edit_note_count">%1$s / %2$s</string>

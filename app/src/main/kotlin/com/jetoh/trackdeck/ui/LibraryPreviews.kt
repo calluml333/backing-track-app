@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.jetoh.trackdeck.core.domain.Edition
 import com.jetoh.trackdeck.core.domain.library.ImportState
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.feature.library.EditTrackActions
@@ -66,7 +67,8 @@ private fun LibraryLitePreview() = LibraryPreview(Edition.LITE, "TrackDeck Lite"
 @Composable
 private fun LibraryProPreview() = LibraryPreview(Edition.PRO, "TrackDeck Pro")
 
-// The edit screen (spec 003): a plain track, a flagged one with unsaved changes, and the delete confirmation.
+// The edit screen (spec 003): a plain track, a flagged one with unsaved changes, the delete confirmation, a bright
+// colour with black text, and a hard-to-read text choice with its warning.
 
 private val editState =
     EditTrackUiState(
@@ -111,3 +113,16 @@ private fun EditProFlaggedPreview() =
 @Composable
 private fun EditDeletePreview() =
     EditPreview(Edition.LITE, editState.copy(deleteConfirmation = listOf("Friday gig", "Wedding")))
+
+@Preview(widthDp = 800, heightDp = 1280)
+@Composable
+private fun EditBrightPreview() =
+    EditPreview(Edition.LITE, editState.copy(draft = editState.draft.copy(colour = TileColour.YELLOW)))
+
+@Preview(widthDp = 800, heightDp = 1280)
+@Composable
+private fun EditHardToReadPreview() =
+    EditPreview(
+        Edition.PRO,
+        editState.copy(draft = editState.draft.copy(colour = TileColour.SKY, text = TileText.WHITE)),
+    )

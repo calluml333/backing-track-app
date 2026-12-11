@@ -72,6 +72,7 @@ fun EditTrackRoute(
                 EditTrackActions(
                     onTitle = viewModel::editTitle,
                     onColour = viewModel::pickColour,
+                    onText = viewModel::pickText,
                     onNote = viewModel::editNote,
                     onSave = viewModel::save,
                     onClose = viewModel::requestClose,
@@ -136,6 +137,7 @@ fun EditTrackScreen(
                     PreviewTile(state.draft)
                     TitleField(state.draft.title, state.titleError, actions.onTitle)
                     ColourPicker(state.draft.colour, actions.onColour)
+                    TextColourPicker(state.draft.colour, state.draft.text, actions.onText)
                     NoteField(state.draft.note, actions.onNote)
                     state.facts?.let { TrackDetails(it) }
                     DeleteButton(enabled = !state.deleting, onClick = actions.onDelete)

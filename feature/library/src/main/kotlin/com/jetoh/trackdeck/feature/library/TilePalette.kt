@@ -6,6 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * The named tile colours (spec 003, AC-5, AC-6). Deep shades that take white text at WCAG AA or better, and
@@ -55,3 +59,48 @@ internal fun TileColour.nameRes(): Int =
 @ReadOnlyComposable
 internal fun tileColour(colour: TileColour): Color =
     NamedTileColours[colour] ?: MaterialTheme.colorScheme.primaryContainer
+
+/** WCAG AA's minimum contrast for text (spec 003, AC-6, AC-20, AC-22). */
+internal const val MIN_CONTRAST = 4.5
+
+/** The colour a tile's title is drawn in. */
+internal fun TileText.toColor(): Color =
+    when (this) {
+        TileText.WHITE -> Color.White
+        TileText.BLACK -> Color.Black
+    }
+
+/** The WCAG 2 contrast ratio between two colours, from 1:1 to 21:1. */
+internal fun contrast(
+    background: Color,
+    text: Color,
+): Double {
+    val lighter = max(background.relativeLuminance(), text.relativeLuminance())
+    val darker = min(background.relativeLuminance(), text.relativeLuminance())
+    return (lighter + LUMINANCE_OFFSET) / (darker + LUMINANCE_OFFSET)
+}
+
+/** Whether [text] on [background] is below AA, so the edit screen warns (spec 003, AC-22). */
+internal fun isHardToRead(
+    background: Color,
+    text: TileText,
+): Boolean = contrast(background, text.toColor()) < MIN_CONTRAST
+
+// WCAG 2's relative luminance, from sRGB.
+private fun Color.relativeLuminance(): Double {
+    fun channel(value: Float): Double {
+        val c = value.toDouble()
+        return if (c <= SRGB_LINEAR_LIMIT) c / SRGB_LINEAR_SCALE else ((c + SRGB_OFFSET) / SRGB_SCALE).pow(SRGB_GAMMA)
+    }
+    return RED_WEIGHT * channel(red) + GREEN_WEIGHT * channel(green) + BLUE_WEIGHT * channel(blue)
+}
+
+private const val LUMINANCE_OFFSET = 0.05
+private const val SRGB_LINEAR_LIMIT = 0.039_28
+private const val SRGB_LINEAR_SCALE = 12.92
+private const val SRGB_OFFSET = 0.055
+private const val SRGB_SCALE = 1.055
+private const val SRGB_GAMMA = 2.4
+private const val RED_WEIGHT = 0.2126
+private const val GREEN_WEIGHT = 0.7152
+private const val BLUE_WEIGHT = 0.0722

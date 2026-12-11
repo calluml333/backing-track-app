@@ -6,6 +6,7 @@ import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.defaultText
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -14,28 +15,10 @@ import org.junit.jupiter.params.provider.EnumSource
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 
 /** The tile palette (spec 003, AC-5 to AC-7; NFR-7). Plain WCAG 2 and HSL arithmetic, so no Android is needed. */
 class TilePaletteTest {
     private val named = TileColour.entries - TileColour.DEFAULT
-
-    private fun Color.relativeLuminance(): Double {
-        fun channel(value: Float): Double {
-            val c = value.toDouble()
-            return if (c <= 0.039_28) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-        }
-        return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
-    }
-
-    private fun contrastWith(
-        text: TileText,
-        colour: Color,
-    ): Double =
-        when (text) {
-            TileText.WHITE -> 1.05 / (colour.relativeLuminance() + 0.05)
-            TileText.BLACK -> (colour.relativeLuminance() + 0.05) / 0.05
-        }
 
     /** Hue in degrees and HSL saturation, 0 to 1. */
     private fun Color.hueAndSaturation(): Pair<Double, Double> {
@@ -62,7 +45,8 @@ class TilePaletteTest {
     @ParameterizedTest
     @EnumSource(TileColour::class, names = ["DEFAULT"], mode = EnumSource.Mode.EXCLUDE)
     fun `each colour's default text meets WCAG AA contrast`(colour: TileColour) {
-        contrastWith(colour.defaultText, NamedTileColours.getValue(colour)) shouldBeGreaterThanOrEqual 4.5
+        contrast(NamedTileColours.getValue(colour), colour.defaultText.toColor()) shouldBeGreaterThanOrEqual
+            MIN_CONTRAST
     }
 
     @ParameterizedTest
@@ -72,6 +56,35 @@ class TilePaletteTest {
         val green = hue in 90.0..165.0
         val red = (hue <= 20.0 || hue >= 340.0) && saturation > 0.4
         (green || red) shouldBe false
+    }
+
+    @ParameterizedTest
+    @EnumSource(TileColour::class, names = ["DEFAULT"], mode = EnumSource.Mode.EXCLUDE)
+    fun `no colour's own text gets the hard-to-read warning`(colour: TileColour) {
+        isHardToRead(NamedTileColours.getValue(colour), colour.defaultText) shouldBe false
+    }
+
+    @Test
+    fun `contrast matches the WCAG extremes, either way round`() {
+        contrast(Color.Black, Color.White) shouldBe (21.0 plusOrMinus 0.01)
+        contrast(Color.White, Color.Black) shouldBe (21.0 plusOrMinus 0.01)
+        contrast(Color.White, Color.White) shouldBe (1.0 plusOrMinus 0.001)
+    }
+
+    @Test
+    fun `a chosen text that is hard to read is warned about`() {
+        isHardToRead(NamedTileColours.getValue(TileColour.BLUE), TileText.BLACK) shouldBe true
+        isHardToRead(NamedTileColours.getValue(TileColour.YELLOW), TileText.WHITE) shouldBe true
+        isHardToRead(NamedTileColours.getValue(TileColour.YELLOW), TileText.BLACK) shouldBe false
+    }
+
+    @Test
+    fun `the palette has 11 colours, the last three bright with black text`() {
+        TileColour.entries shouldHaveSize 11
+        TileColour.entries
+            .takeLast(3)
+            .map { it.defaultText }
+            .toSet() shouldBe setOf(TileText.BLACK)
     }
 
     @Test

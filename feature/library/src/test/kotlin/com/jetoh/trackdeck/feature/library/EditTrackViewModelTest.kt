@@ -284,6 +284,36 @@ class EditTrackViewModelTest {
         }
 
     @Test
+    fun `choosing a text colour is a change, and it is saved`() =
+        runTest {
+            val viewModel = opened()
+            viewModel.pickColour(TileColour.YELLOW)
+            viewModel.pickText(TileText.WHITE)
+            viewModel.state.value.canSave
+                .shouldBeTrue()
+            viewModel.events.test {
+                viewModel.save()
+
+                awaitItem() shouldBe EditTrackEvent.Saved
+            }
+            with(library.tracks.value.single()) {
+                colour shouldBe TileColour.YELLOW
+                textColour shouldBe TileText.WHITE
+            }
+        }
+
+    @Test
+    fun `going back to Automatic, as saved, is no change`() =
+        runTest {
+            val viewModel = opened()
+            viewModel.pickText(TileText.BLACK)
+            viewModel.pickText(null)
+
+            viewModel.state.value.hasChanges
+                .shouldBeFalse()
+        }
+
+    @Test
     fun `a failed save says so and keeps the edits on screen`() =
         runTest {
             val viewModel = opened()
@@ -308,12 +338,13 @@ class EditTrackViewModelTest {
                 editTitle("Mr Brightside")
                 pickColour(TileColour.CYAN)
                 editNote("drummer counts in")
+                pickText(TileText.BLACK)
             }
 
             // A new ViewModel with the same saved state, as after Android stops the app in the background.
             val restored = opened().state.value
 
-            restored.draft shouldBe TrackDraft("Mr Brightside", TileColour.CYAN, "drummer counts in")
+            restored.draft shouldBe TrackDraft("Mr Brightside", TileColour.CYAN, "drummer counts in", TileText.BLACK)
             restored.hasChanges.shouldBeTrue()
         }
 

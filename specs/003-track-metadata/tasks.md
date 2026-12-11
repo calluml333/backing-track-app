@@ -148,7 +148,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   *Done when:* green, `git diff core/data/schemas/…/1.json` is empty, and `2.json` is committed. *(AC-20, AC-21, AC-23, AC-25)*
   *Result:* green. `1.json` unchanged, `2.json` exported with `text_colour`. Room's auto-migration compiled first time; the migration device test runs in T12. Two plan details: the palette test switched to each colour's default text here, not in T11, because the bright colours would fail the white-text rule; and `TrackTextTest`'s palette size moved from 8 to 11. Until T11, saving writes Automatic text.
 
-- [ ] **T11: Text colour on the edit screen.**
+- [x] **T11: Text colour on the edit screen.**
   - `TrackDraft.text`, saved by `DraftStore`, and part of `hasChanges`.
   - The text chooser: *Automatic (black or white)*, *White*, *Black*, as a radio group, 48 dp, named for TalkBack.
   - The preview tile draws its title in the resolved text colour.
@@ -162,6 +162,7 @@ The domain comes first, because it carries the rules and most of the tests. Then
   - ViewModel: choosing a text colour is a change; it's saved; it survives in `SavedStateHandle`.
 
   *Done when:* green. *(AC-21, AC-22, AC-24, AC-26)*
+  *Result:* green. The chooser and warning live in a new `EditTrackText.kt`; the warning reuses the file-problem triangle, never red. `editDraft` moved out of the ViewModel to stay within detekt's function limit. The palette test now uses the app's own `contrast()`.
 
 - [ ] **T12: On the tablet, again.** ⏸
   1. Install the update over the current apps, so the **real migration** runs on the library of about 200 tracks: every track is still there with its title, colour and note.

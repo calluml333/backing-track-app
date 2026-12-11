@@ -11,6 +11,7 @@ import com.jetoh.trackdeck.core.domain.library.LibraryHealthMonitor
 import com.jetoh.trackdeck.core.domain.library.MAX_NOTE_LENGTH
 import com.jetoh.trackdeck.core.domain.library.MAX_TITLE_LENGTH
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.Track
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -66,7 +68,7 @@ class EditTrackViewModel
                     mutableState.update { it.copy(loading = false, gone = true) }
                     return@launch
                 }
-                val saved = TrackDraft(track.title, track.colour, track.note.orEmpty())
+                val saved = TrackDraft(track.title, track.colour, track.note.orEmpty(), track.textColour)
                 val draft = drafts.restore(id) ?: saved
                 mutableState.update {
                     it.copy(loading = false, draft = draft, saved = saved, facts = track.facts(health.health.value[id]))
@@ -74,11 +76,14 @@ class EditTrackViewModel
             }
         }
 
-        fun editTitle(title: String) = editDraft { it.copy(title = title.take(MAX_TITLE_LENGTH)) }
+        fun editTitle(title: String) = mutableState.editDraft(drafts) { it.copy(title = title.take(MAX_TITLE_LENGTH)) }
 
-        fun pickColour(colour: TileColour) = editDraft { it.copy(colour = colour) }
+        fun pickColour(colour: TileColour) = mutableState.editDraft(drafts) { it.copy(colour = colour) }
 
-        fun editNote(note: String) = editDraft { it.copy(note = note.take(MAX_NOTE_LENGTH)) }
+        /** White, Black, or `null` for Automatic (Amendment A, AC-21). */
+        fun pickText(text: TileText?) = mutableState.editDraft(drafts) { it.copy(text = text) }
+
+        fun editNote(note: String) = mutableState.editDraft(drafts) { it.copy(note = note.take(MAX_NOTE_LENGTH)) }
 
         /** Cancel, back, or tapping outside: closes straight away without changes, otherwise asks (AC-11). */
         fun requestClose() {
@@ -102,7 +107,9 @@ class EditTrackViewModel
             mutableState.update { it.copy(saving = true) }
             viewModelScope.launch {
                 val result =
-                    attempt { updateDetails(id, current.draft.title, current.draft.colour, null, current.draft.note) }
+                    attempt {
+                        with(current.draft) { updateDetails(id, title, colour, text, note) }
+                    }
                 mutableState.update { it.copy(saving = false) }
                 if (result ==
                     UpdateResult.Saved
@@ -148,11 +155,6 @@ class EditTrackViewModel
             drafts.clear()
             eventChannel.trySend(event)
         }
-
-        private fun editDraft(change: (TrackDraft) -> TrackDraft) {
-            mutableState.update { it.copy(draft = change(it.draft)) }
-            trackId?.let { drafts.save(it, state.value.draft) }
-        }
     }
 
 private fun Track.facts(health: TrackHealth?) =
@@ -164,6 +166,15 @@ private fun Track.facts(health: TrackHealth?) =
         // Not in this start's check means imported since, and import just probed it (as in the list).
         health = health ?: TrackHealth.OK,
     )
+
+/** Changes the draft on screen, and keeps it in case Android stops the app. */
+private fun MutableStateFlow<EditTrackUiState>.editDraft(
+    drafts: DraftStore,
+    change: (TrackDraft) -> TrackDraft,
+) {
+    val next = updateAndGet { it.copy(draft = change(it.draft)) }
+    next.trackId?.let { drafts.save(it, next.draft) }
+}
 
 /** Keeps an unsaved draft in [SavedStateHandle], so it survives rotation and Android stopping the app. */
 private class DraftStore(
@@ -177,17 +188,19 @@ private class DraftStore(
         handle[KEY_TITLE] = draft.title
         handle[KEY_COLOUR] = draft.colour.name
         handle[KEY_NOTE] = draft.note
+        handle[KEY_TEXT] = draft.text?.name
     }
 
     fun clear() {
-        listOf(KEY_TRACK, KEY_TITLE, KEY_COLOUR, KEY_NOTE).forEach { handle.remove<String>(it) }
+        listOf(KEY_TRACK, KEY_TITLE, KEY_COLOUR, KEY_NOTE, KEY_TEXT).forEach { handle.remove<String>(it) }
     }
 
     /** The draft for [id], or `null` if there's none, or it belongs to another track. */
     fun restore(id: TrackId): TrackDraft? {
         val title = handle.get<String>(KEY_TITLE)?.takeIf { handle.get<String>(KEY_TRACK) == id.value }
         val colour = TileColour.entries.firstOrNull { it.name == handle.get<String>(KEY_COLOUR) } ?: TileColour.DEFAULT
-        return title?.let { TrackDraft(it, colour, handle.get<String>(KEY_NOTE).orEmpty()) }
+        val text = TileText.entries.firstOrNull { it.name == handle.get<String>(KEY_TEXT) }
+        return title?.let { TrackDraft(it, colour, handle.get<String>(KEY_NOTE).orEmpty(), text) }
     }
 
     private companion object {
@@ -195,6 +208,7 @@ private class DraftStore(
         const val KEY_TITLE = "draftTitle"
         const val KEY_COLOUR = "draftColour"
         const val KEY_NOTE = "draftNote"
+        const val KEY_TEXT = "draftText"
     }
 }
 

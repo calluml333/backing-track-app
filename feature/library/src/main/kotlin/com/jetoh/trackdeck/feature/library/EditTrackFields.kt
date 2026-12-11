@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.jetoh.trackdeck.core.domain.library.MAX_NOTE_LENGTH
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
+import com.jetoh.trackdeck.core.domain.library.defaultText
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -63,7 +64,7 @@ internal fun PreviewTile(draft: TrackDraft) {
         Text(
             draft.title,
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = (draft.text ?: draft.colour.defaultText).toColor(),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -87,7 +88,7 @@ internal fun TitleField(
     )
 }
 
-/** The 8 tile colours, each named for TalkBack, with a tick on the selected one (spec 003, AC-5, AC-7). */
+/** The tile colours, each named for TalkBack, with a tick on the selected one (spec 003, AC-5, AC-7). */
 @Composable
 internal fun ColourPicker(
     selected: TileColour,
@@ -127,7 +128,7 @@ private fun Swatch(
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Color.White)
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colour.defaultText.toColor())
         }
     }
 }

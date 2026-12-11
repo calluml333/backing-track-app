@@ -1,6 +1,7 @@
 package com.jetoh.trackdeck.feature.library
 
 import com.jetoh.trackdeck.core.domain.library.TileColour
+import com.jetoh.trackdeck.core.domain.library.TileText
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.cleanNote
@@ -12,6 +13,8 @@ data class TrackDraft(
     val title: String,
     val colour: TileColour,
     val note: String,
+    /** The title's colour, or `null` for Automatic: the colour's own (Amendment A, AC-21). */
+    val text: TileText? = null,
 )
 
 /** What the edit screen shows but doesn't change (spec 003, AC-1, AC-4). */
@@ -52,7 +55,7 @@ data class EditTrackUiState(
 
     val canSave: Boolean get() = !loading && !gone && !saving && !deleting && !titleError && hasChanges
 
-    private fun TrackDraft.cleaned() = Triple(cleanTitle(title), colour, cleanNote(note))
+    private fun TrackDraft.cleaned() = listOf(cleanTitle(title), colour, cleanNote(note), text)
 }
 
 /** Things that happen once, for the screen to act on. */
@@ -79,6 +82,7 @@ sealed interface EditTrackEvent {
 class EditTrackActions(
     val onTitle: (String) -> Unit = {},
     val onColour: (TileColour) -> Unit = {},
+    val onText: (TileText?) -> Unit = {},
     val onNote: (String) -> Unit = {},
     val onSave: () -> Unit = {},
     val onClose: () -> Unit = {},
