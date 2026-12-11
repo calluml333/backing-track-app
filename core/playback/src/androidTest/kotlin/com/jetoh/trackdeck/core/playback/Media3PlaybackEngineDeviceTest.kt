@@ -15,6 +15,7 @@ import com.jetoh.trackdeck.core.domain.playback.EngineEvent
 import com.jetoh.trackdeck.core.domain.playback.EnginePhase
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.longs.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
@@ -40,11 +41,14 @@ import kotlin.math.sin
 @RunWith(AndroidJUnit4::class)
 class Media3PlaybackEngineDeviceTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val engine = Media3PlaybackEngine(context)
+
+    // The engine alone: the service needs the real app's Hilt setup, and is checked on the tablet by hand.
+    private val engine = Media3PlaybackEngine(context).apply { startService = {} }
     private val events = mutableListOf<EngineEvent>()
     private val made = mutableListOf<File>()
 
-    private fun <T> onMain(block: suspend () -> T): T = runBlocking { withContext(Dispatchers.Main) { block() } }
+    /** Runs a test body on the main thread, as the app does. Returns nothing, as JUnit 4 requires. */
+    private fun onMain(block: suspend () -> Unit) = runBlocking<Unit> { withContext(Dispatchers.Main) { block() } }
 
     @After
     fun tearDown() {
@@ -69,7 +73,7 @@ class Media3PlaybackEngineDeviceTest {
     @Test
     fun loadingGetsReadyWithoutSound() =
         onMain {
-            engine.load(wav(3.0).path)
+            engine.load(wav(3.0).path, "Test")
             awaitReady()
 
             engine.state.value.phase shouldBe EnginePhase.READY
@@ -81,7 +85,7 @@ class Media3PlaybackEngineDeviceTest {
     fun playsToTheEndAndSaysSo() =
         onMain {
             engine.setEventListener { events += it }
-            engine.load(wav(1.0).path)
+            engine.load(wav(1.0).path, "Test")
             awaitReady()
 
             engine.play()
@@ -89,12 +93,14 @@ class Media3PlaybackEngineDeviceTest {
             awaitEvent(EngineEvent.ENDED)
 
             engine.state.value.phase shouldBe EnginePhase.READY
+            // A normal end is never mistaken for a file that ends early (AC-23).
+            events shouldNotContain EngineEvent.FAILED
         }
 
     @Test
     fun stopReturnsToTheStartAndStaysLoaded() =
         onMain {
-            engine.load(wav(3.0).path)
+            engine.load(wav(3.0).path, "Test")
             awaitReady()
             engine.play()
             delay(500)
@@ -110,7 +116,7 @@ class Media3PlaybackEngineDeviceTest {
     @Test
     fun seekingLandsWhereAsked() =
         onMain {
-            engine.load(wav(3.0).path)
+            engine.load(wav(3.0).path, "Test")
             awaitReady()
 
             engine.seekTo(2_000)
@@ -124,7 +130,7 @@ class Media3PlaybackEngineDeviceTest {
     @Test
     fun playStartsSoundInUnder150Milliseconds() =
         onMain {
-            engine.load(wav(3.0).path)
+            engine.load(wav(3.0).path, "Test")
             awaitReady()
             val latencies = mutableListOf<Long>()
             repeat(LATENCY_RUNS) {
@@ -152,14 +158,15 @@ class Media3PlaybackEngineDeviceTest {
                 LOG_TAG,
                 "Play to sound over $LATENCY_RUNS runs: median ${sorted[sorted.size / 2]} ms, worst ${sorted.last()} ms, all $latencies",
             )
-            sorted.last() shouldBeLessThan MAX_LATENCY_MS
+            // AC-8 (amended in T5): the median is the target; the worst is reported, not failed on.
+            sorted[sorted.size / 2] shouldBeLessThan MAX_LATENCY_MS
         }
 
     /** LIVE-3: another app taking audio focus doesn't pause or lower TrackDeck. */
     @Test
     fun anotherAppTakingAudioFocusDoesNotPause() =
         onMain {
-            engine.load(wav(3.0).path)
+            engine.load(wav(3.0).path, "Test")
             awaitReady()
             engine.play()
             val audio = context.getSystemService(AudioManager::class.java)
@@ -185,13 +192,39 @@ class Media3PlaybackEngineDeviceTest {
         onMain {
             engine.setEventListener { events += it }
 
-            engine.load(File(context.cacheDir, "not-there.wav").path)
+            engine.load(File(context.cacheDir, "not-there.wav").path, "Test")
             awaitEvent(EngineEvent.FAILED)
 
             engine.player.isPlaying.shouldBeFalse()
         }
 
+    /**
+     * AC-23: a file that gets shorter while loaded (damaged under the player) fails when its sound runs out,
+     * rather than playing silence to the old length. Seeking past the cut makes the player read the file again.
+     */
+    @Test
+    fun aFileCutShortWhileLoadedReportsAFailure() =
+        onMain {
+            engine.setEventListener { events += it }
+            val file = writeTone(File(context.cacheDir, "engine-cut.wav"), seconds = 60.0)
+            made += file
+            engine.load(file.path, "Test")
+            awaitReady()
+
+            RandomAccessFile(file, "rw").use { it.setLength(WAV_HEADER_BYTES + CUT_TO_SECONDS * BYTES_PER_SECOND) }
+            engine.seekTo(SEEK_PAST_CUT_MS)
+            engine.play()
+            awaitEvent(EngineEvent.FAILED)
+
+            engine.player.isPlaying.shouldBeFalse()
+            events shouldNotContain EngineEvent.ENDED
+        }
+
     private companion object {
+        const val WAV_HEADER_BYTES = 44L
+        const val BYTES_PER_SECOND = 44_100L * 2
+        const val CUT_TO_SECONDS = 10L
+        const val SEEK_PAST_CUT_MS = 40_000L
         const val TIMEOUT_MS = 5_000L
         const val SEEK_TOLERANCE_MS = 50L
         const val LATENCY_RUNS = 20

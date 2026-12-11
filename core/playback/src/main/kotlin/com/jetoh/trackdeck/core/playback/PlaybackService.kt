@@ -28,7 +28,9 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         val builder = MediaSession.Builder(this, OutsidePlayer(engine.player)).setCallback(OnlyPlayPause)
         openApp()?.let { builder.setSessionActivity(it) }
-        session = builder.build()
+        // Hand the session to the service now. Media3 only puts a service it manages in the foreground, with a
+        // notification, and otherwise waits for another app to connect (found on the tablet in T5; AC-12).
+        session = builder.build().also { addSession(it) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session

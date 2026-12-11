@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -36,7 +37,9 @@ import javax.inject.Singleton
  * - **audio focus is ignored**, so other apps, notifications and calls never pause or lower it (AC-16);
  * - **unplugging doesn't pause** it (AC-17);
  * - it holds a **wake lock** while playing, so the screen can turn off (AC-12);
- * - loading **prepares** the file, so Play only has to start the sound (AC-8).
+ * - loading **prepares** the file, so Play only has to start the sound (AC-8);
+ * - a file whose **sound ends early**, before the length in its header, counts as a failure, never silence that
+ *   looks like playing (AC-23).
  *
  * Every call is on the main thread, as `ExoPlayer` requires; it decodes and plays on its own thread, so work on
  * the screen never touches the audio (LIVE-5). The [PlaybackService] shows the same player to Android.
@@ -52,6 +55,7 @@ class Media3PlaybackEngine
         private var listener: (EngineEvent) -> Unit = {}
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private var ticker: Job? = null
+        private val renderers = EndWatchingRenderersFactory(context)
 
         /** Built on first use, on the main thread. The service and the device tests reach it here. */
         internal val player: ExoPlayer by lazy { buildPlayer().also { it.addListener(events) } }
@@ -60,9 +64,27 @@ class Media3PlaybackEngine
             this.listener = listener
         }
 
-        override fun load(path: String) {
+        private val appName: CharSequence by lazy { context.applicationInfo.loadLabel(context.packageManager) }
+
+        override fun load(
+            path: String,
+            title: String,
+        ) {
             startService()
-            player.setMediaItem(MediaItem.fromUri(File(path).toURI().toString()))
+            player.setMediaItem(
+                MediaItem
+                    .Builder()
+                    .setUri(File(path).toURI().toString())
+                    // The notification and lock screen show the title (AC-12; found missing on the tablet in T5).
+                    // The line under it names the edition, so it never reads "null" (Samsung prints an empty artist).
+                    .setMediaMetadata(
+                        MediaMetadata
+                            .Builder()
+                            .setTitle(title)
+                            .setArtist(appName)
+                            .build(),
+                    ).build(),
+            )
             player.playWhenReady = false
             player.prepare()
             publish(EnginePhase.READY)
@@ -104,7 +126,7 @@ class Media3PlaybackEngine
         @OptIn(UnstableApi::class) // setWakeMode and the unplug switch are Media3 @UnstableApi (CLAUDE.md).
         private fun buildPlayer(): ExoPlayer =
             ExoPlayer
-                .Builder(context)
+                .Builder(context, renderers)
                 .setAudioAttributes(
                     AudioAttributes
                         .Builder()
@@ -127,11 +149,7 @@ class Media3PlaybackEngine
                     }
                 }
 
-                override fun onPlayerError(error: PlaybackException) {
-                    player.pause()
-                    publish(EnginePhase.READY)
-                    listener(EngineEvent.FAILED)
-                }
+                override fun onPlayerError(error: PlaybackException) = fail()
 
                 // The notification, lock screen or headphones can play and pause too (AC-18).
                 override fun onPlayWhenReadyChanged(
@@ -152,6 +170,22 @@ class Media3PlaybackEngine
                 }
             }
 
+        private fun fail() {
+            player.pause()
+            publish(EnginePhase.READY)
+            listener(EngineEvent.FAILED)
+        }
+
+        /**
+         * The sound has run out well before the track's length: the file holds less than its header says
+         * (AC-23). A normal end hands over its last sound within the output's buffer of the length.
+         */
+        private val endedEarly: Boolean
+            get() =
+                renderers.sink.inputEnded &&
+                    player.duration != C.TIME_UNSET &&
+                    player.duration - player.currentPosition > EARLY_END_MS
+
         private fun publish(phase: EnginePhase) {
             mutableState.update {
                 EngineState(
@@ -168,18 +202,26 @@ class Media3PlaybackEngine
             ticker =
                 scope.launch {
                     while (isActive && mutableState.value.phase == EnginePhase.PLAYING) {
-                        publish(EnginePhase.PLAYING)
-                        delay(TICK_MS)
+                        if (endedEarly) {
+                            fail()
+                        } else {
+                            publish(EnginePhase.PLAYING)
+                            delay(TICK_MS)
+                        }
                     }
                 }
         }
 
-        /** Starts the service while the app is in front, so Android lets it go to the foreground when playing. */
-        private fun startService() {
-            context.startService(Intent(context, PlaybackService::class.java))
-        }
+        /**
+         * Starts the service while the app is in front, so Android lets it go to the foreground when playing. The
+         * device tests replace it, because the service needs the app's Hilt setup, which a test app doesn't have.
+         */
+        internal var startService: () -> Unit = { context.startService(Intent(context, PlaybackService::class.java)) }
 
         private companion object {
             const val TICK_MS = 100L
+
+            /** More than the output ever holds; less than any gap a listener would wait out. */
+            const val EARLY_END_MS = 2_000L
         }
     }

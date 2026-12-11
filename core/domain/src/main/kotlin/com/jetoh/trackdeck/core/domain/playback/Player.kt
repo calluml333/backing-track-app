@@ -166,7 +166,7 @@ class Player(
     private fun isPlaying() = engine.state.value.phase == EnginePhase.PLAYING
 
     private fun load(track: Track) {
-        engine.load(files.pathOf(track.fileName))
+        engine.load(files.pathOf(track.fileName), track.title)
         session.value = Session(loaded = track.id)
     }
 

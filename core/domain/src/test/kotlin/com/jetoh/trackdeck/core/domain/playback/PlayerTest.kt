@@ -29,13 +29,18 @@ class PlayerTest {
         private val mutableState = MutableStateFlow(EngineState())
         override val state: StateFlow<EngineState> = mutableState
         private var listener: (EngineEvent) -> Unit = {}
+        val titles = mutableListOf<String>()
 
         override fun setEventListener(listener: (EngineEvent) -> Unit) {
             this.listener = listener
         }
 
-        override fun load(path: String) {
+        override fun load(
+            path: String,
+            title: String,
+        ) {
             calls += "load $path"
+            titles += title
             mutableState.value = EngineState(EnginePhase.READY, 0, DURATION)
         }
 
@@ -104,6 +109,8 @@ class PlayerTest {
             player.tap(TrackId("a")) shouldBe TapResult.Loaded
 
             engine.calls shouldContainExactly listOf("load tracks/a.mp3")
+            // The notification shows the title (AC-12).
+            engine.titles shouldContainExactly listOf("Alpha")
             with(player.now()) {
                 loaded?.title shouldBe "Alpha"
                 status shouldBe PlayerStatus.READY

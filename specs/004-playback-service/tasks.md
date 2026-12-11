@@ -50,7 +50,7 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - JVM: the command filter allows only play/pause and reading state (AC-18);
   - device tests, run in T5:
     - load is ready and silent; plays a generated 3 s WAV to the end; Stop returns to 0; `seekTo` lands within 50 ms;
-    - **latency:** 20 plays of a 0.2 s tone, measured to `playoutStartSystemTimeMs`; the worst is under 150 ms, and the median and worst are printed (AC-8);
+    - **latency:** 20 plays of a 0.2 s tone, measured to `playoutStartSystemTimeMs`; the median is under 150 ms, and the median and worst are printed (AC-8; amended in T5);
     - it keeps playing while the test takes audio focus (AC-16);
     - a deleted file reports an error, with no crash (AC-23).
 
@@ -98,7 +98,7 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   - The row is now two targets: the row itself loads, with the TalkBack action "Load", and a 56 dp pencil button reads "Edit “…”".
   - The screen stays on through `FLAG_KEEP_SCREEN_ON` on the activity's window, which only applies while the activity is visible.
 
-- [ ] **T5: On the tablet.** ⏸
+- [x] **T5: On the tablet.**
   1. Update both editions in place, so the library is kept.
   2. **Device tests:** all pass. Record the latency median and worst.
   3. **Test audio:** generate a 5-minute WAV and a short click track, and push them to Downloads for you to import.
@@ -115,6 +115,23 @@ The rules come first, in the domain, because they carry most of the tests. Then 
   5. Screenshots in `screenshots/`, and TalkBack's text from the accessibility tree.
 
   *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-24 on the device)*
+  *Result:* all checks pass on the Galaxy Tab A11 (SM-X130, Android 16), in both editions, after the fixes below. Both editions were updated in place and the library was kept.
+  - **Device tests:** 19 playback and 9 data tests pass. **Latency:** median 114 ms, worst 152 ms (a rerun: median 114 ms, worst 154 ms). The worst run misses 150 ms, so AC-8 was amended, with the user's approval, to judge the median and report the worst. A smaller audio buffer could gain a few ms but would risk dropouts.
+  - **The user's checks, both editions:** tap loads silently, Play, Pause, Stop, the end, Up next, seeking by dragging, and a tap on the bar not seeking; screen off, another app, swiping away and 3 minutes in the background; another app's sound, unplugging, the volume buttons, the screen staying on; renaming while playing; delete refused while playing. **200 imports during the 5-minute track: no gaps.**
+  - **Over `adb`:** a posted notification didn't pause playback. MEDIA_PAUSE, MEDIA_PLAY and MEDIA_PLAY_PAUSE work; MEDIA_STOP, MEDIA_NEXT and MEDIA_PREVIOUS change nothing, and the position runs on. A track whose file was moved away is flagged **File missing** at start, and tapping it says "Can't play “TrackDeck click”: file missing".
+  - **Starts by ear:** a click at 0:00 is lost, and one at 20 ms is heard. Samsung's own player also softens the 0:00 click, so this is Android's fade-in when output starts. It's recorded as a limit, and the README suggests a short gap before a track's first sound.
+  - **Fixed in T5:**
+    - The player bar sat under Android's navigation bar. It now pads for it (`navigationBarsPadding`).
+    - **The service never went to the foreground**, so there was no notification, and Android could stop playback after a minute in the background. Media3 only manages a session it has been given, so the service now calls `addSession` in `onCreate`. Confirmed with `dumpsys`: `isForeground=true`, with the media card in the Quick panel.
+    - The media card had no title, and "null" under it. `load` now takes the title (a port change, with a unit test), and the card names the edition.
+    - **A file cut short mid-song played silence, showing Playing, until its old length.** Media3 treats a short read as the end of the file. The engine now watches the audio output (`EndWatchingAudioSink`), and when the last sound comes more than 2 s before the length, it reports a failure (AC-23). Device test `aFileCutShortWhileLoadedReportsAFailure` fails without the fix and passes with it; on the tablet, the bar shows Stopped and "Couldn't play “…”". A file that's already short when loaded is fine without it: Media3 then reports the true length and ends normally.
+    - The device tests: JUnit 4 needs test methods to return nothing (`onMain` now returns `Unit`), and the engine test replaces `startService`, because a test app has no Hilt application.
+  - **Notification permission isn't needed:** Android shows the media card without it.
+  - **Screenshots** are in `screenshots/`: the bar Ready, Playing and with Up next; the media card; a flagged track refused; a cut-short file failed. **TalkBack**, from the accessibility tree:
+    - the controls are "Play"/"Pause", "Stop" and "Position", and the status reads "Ready" or "Playing";
+    - each row reads "Title, length, note, flag" (for example "TrackDeck click, 0:10, File missing");
+    - each pencil reads "Edit “Title”".
+  - **A note for the next device task:** wireless debugging on this tablet switches itself off often, and the port changes each time.
 
 - [ ] **T6: PR, sign-off and merge.** ⏸
   The PR is labelled `spec:004`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.

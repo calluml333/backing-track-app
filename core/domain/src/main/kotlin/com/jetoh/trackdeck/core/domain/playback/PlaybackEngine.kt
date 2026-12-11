@@ -40,8 +40,14 @@ interface PlaybackEngine {
     /** Receives [EngineEvent]s, on the main thread. Set once, by the [Player]. */
     fun setEventListener(listener: (EngineEvent) -> Unit)
 
-    /** Opens the file at [path] and gets it ready to play, at 0:00, without sound (AC-1). */
-    fun load(path: String)
+    /**
+     * Opens the file at [path] and gets it ready to play, at 0:00, without sound (AC-1). [title] is what the
+     * notification and the lock screen show (AC-12).
+     */
+    fun load(
+        path: String,
+        title: String,
+    )
 
     fun play()
 

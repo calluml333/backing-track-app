@@ -10,7 +10,7 @@ This spec makes TrackDeck **play tracks**, reliably enough for a stage (mileston
 - **Load, then play.** Tapping a track **loads** it into a player bar at the bottom of the screen. Nothing sounds until you press **Play**, so a stray tap never starts audio (PLAY-2).
 - **Transport:** Play/Pause and Stop, elapsed and remaining time, and a progress bar you can drag to move through the track (PLAY-3 to PLAY-5).
 - **Nothing interrupts it.** Playback runs in a foreground service, so it carries on with the screen off, in another app, or when Android is short of memory. Notifications, other apps, calls and unplugging a cable don't pause it. The screen stays on while TrackDeck is in front (LIVE-1 to LIVE-4).
-- **Fast:** under 150 ms from pressing Play to sound, measured on your tablet (NFR-1).
+- **Fast:** typically under 150 ms from pressing Play to sound, measured on your tablet (NFR-1).
 
 Settings for keeping the screen on, stop protection and the unplug behaviour come in spec 007 (SETT-1, PLAY-6). Until then, they're fixed at the safe defaults described here.
 
@@ -33,7 +33,7 @@ Settings for keeping the screen on, stop protection and the unplug behaviour com
 - **AC-5** (PLAY-3) **Play** starts the loaded track from its current position, and the button becomes **Pause**. **Pause** stops the sound and keeps the position; Play carries on from there.
 - **AC-6** (PLAY-3) **Stop** stops the sound, returns to 0:00, and keeps the track loaded. Stop is a plain tap in this spec: stop protection (PLAY-6) comes with spec 007.
 - **AC-7** (PLAY-3) **When** a track plays to its end, **then** it stops at the end and returns to 0:00, still loaded, and an Up next track loads (AC-3). It never repeats or starts another track (end actions are spec 006).
-- **AC-8** (NFR-1) **Given** a loaded track, **then** the time from pressing Play to sound is **under 150 ms**. It's measured on the tablet (the plan says how), and the result is recorded in the tasks.
+- **AC-8** (NFR-1) **Given** a loaded track, **then** the time from pressing Play to sound is **under 150 ms**, as the median of 20 plays. The worst play is reported too. It's measured on the tablet (the plan says how), and the result is recorded in the tasks. *(Amended in T5, with the user's approval: the tablet's worst play was 152 ms, and a smaller audio buffer would risk dropouts.)*
 - **AC-9** (NFR-7, CLAUDE.md) The player bar shows the status with an icon and a word, not colour alone: **Playing** in green, **Paused**, **Stopped** in red, and **Ready** for a loaded track that hasn't played. Green and red are used for nothing else. Every control is at least 56 dp and named for TalkBack.
 
 **Time and seeking (PLAY-4, PLAY-5)**
