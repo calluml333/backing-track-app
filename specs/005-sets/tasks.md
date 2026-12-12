@@ -152,6 +152,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
 
 - [ ] **T7: PR, sign-off and merge.** ⏸ (PR open; waiting for sign-off)
   The PR is labelled `spec:005`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.
+  *Extra, asked for at sign-off (2026-12-12):* set names and track titles start each word with a capital by default. The New set and Rename dialogs and the track's Title field ask the keyboard for word capitals (`KeyboardCapitalization.Words`); the performer can still type lower case, and imported titles are left as they are. On the tablet, the field's input type is `0xa001` (text, word capitals, autocorrect). The note stays as typed.
 
 ## Acceptance checklist
 

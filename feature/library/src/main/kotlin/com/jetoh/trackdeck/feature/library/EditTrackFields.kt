@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jetoh.trackdeck.core.designsystem.flagText
@@ -86,6 +88,8 @@ internal fun TitleField(
         onValueChange = onTitle,
         label = { Text(stringResource(R.string.edit_field_title)) },
         singleLine = true,
+        // Names start each word with a capital by default; the performer can still type lower case (005-T7).
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         isError = error,
         supportingText = { if (error) Text(stringResource(R.string.edit_title_required)) },
         modifier = Modifier.fillMaxWidth(),

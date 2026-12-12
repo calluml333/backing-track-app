@@ -1,5 +1,6 @@
 package com.jetoh.trackdeck.feature.sets
 
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -10,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 
 /** The name dialog and the delete confirmation (spec 005, AC-1, AC-2, AC-4). */
 @Composable
@@ -57,6 +59,8 @@ private fun NameDialogContent(
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.sets_name_label)) },
                 singleLine = true,
+                // Names start each word with a capital by default; the performer can still type lower case (005-T7).
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 isError = error != null,
                 supportingText = { error?.let { Text(it) } },
             )
