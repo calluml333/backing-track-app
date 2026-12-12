@@ -13,4 +13,10 @@
     <string name="player_position_state">%1$s of %2$s</string>
     <string name="player_up_next">Up next: %1$s</string>
     <string name="player_failed">Couldn’t play “%1$s”</string>
+
+    <!-- Previous and Next through the active set (spec 005, AC-19 to AC-22). -->
+    <string name="player_previous">Previous track</string>
+    <string name="player_next">Next track</string>
+    <string name="player_skipped_missing">Skipped “%1$s”: file missing</string>
+    <string name="player_skipped_damaged">Skipped “%1$s”: file damaged</string>
 </resources>

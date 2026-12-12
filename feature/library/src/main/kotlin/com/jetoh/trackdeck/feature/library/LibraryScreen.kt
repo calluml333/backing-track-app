@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +46,7 @@ import com.jetoh.trackdeck.core.domain.library.ImportState
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import kotlinx.coroutines.launch
+import com.jetoh.trackdeck.core.designsystem.R as DesignR
 
 /** What the picker offers (AC-1). Some file managers label `.ogg` as `application/ogg` rather than audio. */
 private val PICKABLE_TYPES = arrayOf("audio/*", "application/ogg")
@@ -53,6 +57,7 @@ fun LibraryRoute(
     appName: String,
     versionName: String,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
@@ -80,6 +85,7 @@ fun LibraryRoute(
         snackbar = snackbar,
         // Tapping a row loads the track (spec 004, AC-1).
         onLoadTrack = viewModel::load,
+        onBack = onBack,
         bottomBar = bottomBar,
     )
     LaunchedEffect(viewModel) {
@@ -115,6 +121,7 @@ fun LibraryScreen(
     onOpenTrack: (TrackId) -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     onLoadTrack: (TrackId) -> Unit = {},
+    onBack: (() -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
@@ -130,6 +137,17 @@ fun LibraryScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                },
+                // Back to the set, when the library is opened from it (spec 005, AC-15).
+                navigationIcon = {
+                    onBack?.let {
+                        IconButton(onClick = it, modifier = Modifier.size(56.dp)) {
+                            Icon(
+                                painterResource(DesignR.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.library_back),
+                            )
+                        }
                     }
                 },
                 actions = {

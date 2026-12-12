@@ -1,5 +1,7 @@
 package com.jetoh.trackdeck.feature.player
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +53,8 @@ class PlayerBarActions(
     val onPlayPause: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onSeek: (Long) -> Unit = {},
+    val onPrevious: () -> Unit = {},
+    val onNext: () -> Unit = {},
 )
 
 /** The player bar, wired to the app's player. */
@@ -60,12 +64,22 @@ fun PlayerBarRoute(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PlayerBar(
         state = state,
-        actions = PlayerBarActions(viewModel::playPause, viewModel::stop, viewModel::seekTo),
+        actions =
+            PlayerBarActions(
+                viewModel::playPause,
+                viewModel::stop,
+                viewModel::seekTo,
+                viewModel::previous,
+                viewModel::next,
+            ),
         modifier = modifier,
     )
 }
 
-/** The loaded track, its status, Play/Pause and Stop, and its position (spec 004, PLAY-2 to PLAY-5). */
+/**
+ * The loaded track, its status, Play/Pause and Stop, and its position (spec 004, PLAY-2 to PLAY-5); Previous and
+ * Next through the active set (spec 005, PLAY-3).
+ */
 @Composable
 fun PlayerBar(
     state: PlayerBarState,
@@ -89,6 +103,7 @@ fun PlayerBar(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                StepButton(R.drawable.ic_previous, R.string.player_previous, state.steps.canGoBack, actions.onPrevious)
                 PlayPauseButton(state, actions.onPlayPause)
                 OutlinedIconButton(
                     onClick = actions.onStop,
@@ -97,11 +112,26 @@ fun PlayerBar(
                 ) {
                     Icon(painterResource(R.drawable.ic_stop), contentDescription = stringResource(R.string.player_stop))
                 }
+                StepButton(R.drawable.ic_next, R.string.player_next, state.steps.canGoForward, actions.onNext)
             }
             PositionRow(state, actions.onSeek)
             state.upNext?.let { NoteLine(stringResource(R.string.player_up_next, it)) }
             state.failed?.let { NoteLine(stringResource(R.string.player_failed, it)) }
+            state.skipped.forEach { NoteLine(stringResource(it.messageRes(), it.title)) }
         }
+    }
+}
+
+/** Previous or Next: disabled at either end of the set (spec 005, AC-19, AC-22). */
+@Composable
+private fun StepButton(
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    OutlinedIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(CONTROL_SIZE)) {
+        Icon(painterResource(icon), contentDescription = stringResource(label))
     }
 }
 

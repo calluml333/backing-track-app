@@ -28,6 +28,7 @@ import com.jetoh.trackdeck.core.domain.sets.ManageSets
 import com.jetoh.trackdeck.core.domain.sets.SetId
 import com.jetoh.trackdeck.core.domain.sets.SetIdGenerator
 import com.jetoh.trackdeck.core.domain.sets.SetRepository
+import com.jetoh.trackdeck.core.domain.sets.SetStepper
 import com.jetoh.trackdeck.core.domain.sets.StepThroughSet
 import dagger.Binds
 import dagger.Module
@@ -156,11 +157,11 @@ object SetUseCases {
     ): ChooseSet = ChooseSet(sets, player)
 
     @Provides
-    fun stepThroughSet(
+    fun setStepper(
         sets: SetRepository,
         health: LibraryHealthMonitor,
         player: PlaybackCursor,
-    ): StepThroughSet = StepThroughSet(sets, health, player)
+    ): SetStepper = StepThroughSet(sets, health, player)
 }
 
 /** Binds this module's adapters and sessions to the domain's ports (ADR-0006). */

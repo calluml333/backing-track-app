@@ -75,7 +75,8 @@ class Player(
     private val files: TrackFileStore,
     private val scope: CoroutineScope,
 ) : TrackInPlayback,
-    PlaybackCursor {
+    PlaybackCursor,
+    PlayerControls {
     private val session = MutableStateFlow(Session())
 
     init {
@@ -93,7 +94,7 @@ class Player(
         }
     }
 
-    val state: Flow<PlayerState> =
+    override val state: Flow<PlayerState> =
         combine(session, engine.state, tracks.observeAll()) { session, engine, library ->
             val loaded = library.firstOrNull { it.id == session.loaded }
             PlayerState(
@@ -127,22 +128,22 @@ class Player(
         }
     }
 
-    fun play() {
+    override fun play() {
         if (session.value.loaded == null) return
         session.update { it.copy(stopped = false, failed = false) }
         engine.play()
     }
 
-    fun pause() = engine.pause()
+    override fun pause() = engine.pause()
 
     /** Back to 0:00, still loaded; Up next, if any, takes its place (AC-3, AC-6). */
-    suspend fun stop() {
+    override suspend fun stop() {
         if (session.value.loaded == null) return
         engine.stop()
         finish()
     }
 
-    fun seekTo(positionMs: Long) {
+    override fun seekTo(positionMs: Long) {
         val duration = engine.state.value.durationMs
         engine.seekTo(if (duration > 0) positionMs.coerceIn(0, duration) else positionMs.coerceAtLeast(0))
     }

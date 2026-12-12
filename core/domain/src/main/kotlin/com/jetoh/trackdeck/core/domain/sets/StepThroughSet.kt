@@ -19,9 +19,8 @@ class StepThroughSet(
     private val sets: SetRepository,
     private val health: LibraryHealthMonitor,
     private val player: PlaybackCursor,
-) {
-    /** Whether each button has somewhere to go, for enabling them (AC-22). */
-    val steps: Flow<Steps> =
+) : SetStepper {
+    override val steps: Flow<Steps> =
         combine(sets.observeActive(), player.cursorChanges, health.health) { set, cursor, health ->
             Steps(
                 canGoBack = target(set, cursor, health, forward = false) != null,
@@ -29,9 +28,9 @@ class StepThroughSet(
             )
         }.distinctUntilChanged()
 
-    suspend fun next(): Step = step(forward = true)
+    override suspend fun next(): Step = step(forward = true)
 
-    suspend fun previous(): Step = step(forward = false)
+    override suspend fun previous(): Step = step(forward = false)
 
     private suspend fun step(forward: Boolean): Step {
         val set = sets.observeActive().first()
@@ -61,13 +60,12 @@ class StepThroughSet(
                 forward -> entries.drop(from + 1)
                 else -> entries.take(from).asReversed()
             }
-        val skipped = mutableListOf<String>()
+        val skipped = mutableListOf<SkippedTrack>()
         val hit =
             order.firstOrNull { entry ->
-                val flag = health[entry.track.id]
-                val flagged = flag == TrackHealth.MISSING || flag == TrackHealth.DAMAGED
-                if (flagged) skipped += entry.track.title
-                !flagged
+                val flag = health[entry.track.id]?.takeIf { it == TrackHealth.MISSING || it == TrackHealth.DAMAGED }
+                if (flag != null) skipped += SkippedTrack(entry.track.title, flag)
+                flag == null
             }
         return hit?.let { Target(it.track.id, it.track.title, skipped) }
     }
@@ -75,9 +73,25 @@ class StepThroughSet(
     private data class Target(
         val id: TrackId,
         val title: String,
-        val skipped: List<String>,
+        val skipped: List<SkippedTrack>,
     )
 }
+
+/** Next and Previous through the active set, as the player bar sees them (a port). */
+interface SetStepper {
+    /** Whether each button has somewhere to go, for enabling them (AC-22). */
+    val steps: Flow<Steps>
+
+    suspend fun next(): Step
+
+    suspend fun previous(): Step
+}
+
+/** A flagged track that Next or Previous stepped over: "Skipped “…”: file missing" (AC-22). */
+data class SkippedTrack(
+    val title: String,
+    val health: TrackHealth,
+)
 
 /** Whether Previous and Next have somewhere to go. */
 data class Steps(
@@ -87,10 +101,10 @@ data class Steps(
 
 /** What a press of Next or Previous did. */
 sealed interface Step {
-    /** Loaded or cued [title]; [skipped] names flagged tracks stepped over: "Skipped “…”: file missing". */
+    /** Loaded or cued [title]; [skipped] are the flagged tracks stepped over on the way. */
     data class Moved(
         val title: String,
-        val skipped: List<String>,
+        val skipped: List<SkippedTrack>,
     ) : Step
 
     /** At the end of the set, or no set: nothing happens. */

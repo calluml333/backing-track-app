@@ -99,13 +99,19 @@ The shared look moves first, while nothing new depends on it. Then come the rule
     - **Add tracks works on the active set,** so `AddTracks` needs no set id. It's only reachable from the active set's screen, and the set can't change while the picker is open.
     - The back arrow (`ic_arrow_back`) is in `:core:designsystem`, because the library uses it too in T5.
 
-- [ ] **T5: Next, Previous and the app.**
+- [x] **T5: Next, Previous and the app.**
   - The player bar gains Previous and Next (56 dp, named for TalkBack), driven by `StepThroughSet`. The skip message goes on the bar's own line.
   - `MainActivity`: the four screens (`Set`, `Sets`, `Library` and `AddTracks`), with back to the set screen, and the player bar at the bottom of every one. `LibraryRoute` gets a back arrow.
   - The README: using sets, and Next and Previous.
 
   *Tests:* Player VM: the buttons are enabled from `StepThroughSet`'s state, and the skip message is shown.
   *Done when:* green. *(AC-15, AC-19 to AC-23)*
+  *Result:* green; every module's device tests compile. `PlayerViewModelTest` 4: the buttons follow `Steps`, both presses reach the set, a skipped track is named on the bar for 6 s, and the next clean move clears it.
+  - **Changes from the plan:**
+    - **Two more small ports, for testing the bar without a real player.** `PlayerViewModel` depends on `PlayerControls` (which `Player` implements) and `SetStepper` (which `StepThroughSet` implements), rather than on the classes.
+    - **The skip message says why.** `Step.Moved` lists each `SkippedTrack` with its health, so the bar can say "file missing" or "file damaged".
+    - **The navigation is in `TrackDeckScreens`** in `:app`'s `ui` package rather than in `MainActivity` itself. A fifth state, `NEW_SET`, opens the sets screen with the name dialog, for **New set** on the empty main screen.
+  - Previous sits left of Play/Pause and Next right of Stop, both 56 dp, named "Previous track" and "Next track". The media buttons are unchanged (AC-23).
 
 - [ ] **T6: On the tablet.** ⏸
   1. Back up both editions' databases. Update both editions in place, so the library migrates, and compare the tracks with the backup.

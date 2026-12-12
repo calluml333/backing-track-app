@@ -90,8 +90,9 @@ class StepThroughSetTest {
             player.state.value = Cursor(loaded = TrackId("a"))
             health.health.value = mapOf(TrackId("b") to TrackHealth.MISSING)
 
-            steps.next() shouldBe Step.Moved("Charlie", listOf("Bravo"))
-            steps.previous() shouldBe Step.Moved("Alpha", listOf("Bravo"))
+            val bravo = SkippedTrack("Bravo", TrackHealth.MISSING)
+            steps.next() shouldBe Step.Moved("Charlie", listOf(bravo))
+            steps.previous() shouldBe Step.Moved("Alpha", listOf(bravo))
         }
 
     @Test
