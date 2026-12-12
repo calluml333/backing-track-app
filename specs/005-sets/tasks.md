@@ -150,8 +150,9 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - **Opening the active set mid-song** was refused with "Stop the track to change sets". Choosing the set that's already active now always succeeds and writes nothing (`ChooseSetTest`).
   - **The player bar's title** was cut to "TrackDeck…" in portrait, with four buttons. Narrower than 840 dp, the title now has its own line above the buttons (screenshots 25 and 27, portrait and landscape). The empty set's message is centred (26), and TalkBack reads "1, …" rather than "1., …".
 
-- [ ] **T7: PR, sign-off and merge.** ⏸ (PR open; waiting for sign-off)
+- [x] **T7: PR, sign-off and merge.**
   The PR is labelled `spec:005`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.
+  *Result (2026-12-12):* PR calluml333/trackdeck#8, with all checks green. Signed off and merge approved on 2026-12-12. AC-1 now records that a new set made mid-song isn't made active.
   *Extra, asked for at sign-off (2026-12-12):* set names and track titles start each word with a capital by default. The New set and Rename dialogs and the track's Title field ask the keyboard for word capitals (`KeyboardCapitalization.Words`); the performer can still type lower case, and imported titles are left as they are. On the tablet, the field's input type is `0xa001` (text, word capitals, autocorrect). The note stays as typed.
 
 ## Acceptance checklist

@@ -1,6 +1,6 @@
 # 005 – Sets
 
-Status: Approved (2026-12-11)
+Status: **Implemented** (signed off 2026-12-12). Approved 2026-12-11; AC-1 amended at sign-off.
 Requirements: SET-1, SET-2, SET-4 to SET-8, and PLAY-3's Next and Previous (held over from spec 004, Q7). Also NFR-6 (the database's next schema version, with a migration) and NFR-7 (accessibility).
 Edition: shared (Lite and Pro)
 
@@ -25,7 +25,7 @@ This spec adds **sets**: named, ordered lists of tracks from the library, one pe
 ## Acceptance criteria
 
 **Sets (SET-1)**
-- **AC-1** (SET-1) **Given** the sets screen, **when** I tap **New set** and give it a name, **then** the set is created, empty, and becomes the active set. A name can't be blank, and can't match another set's name, ignoring case and spaces at either end: "A set called “…” already exists."
+- **AC-1** (SET-1) **Given** the sets screen, **when** I tap **New set** and give it a name, **then** the set is created, empty, and becomes the active set. A name can't be blank, and can't match another set's name, ignoring case and spaces at either end: "A set called “…” already exists." *(Amended at sign-off, 2026-12-12; found in T3.)* While a track is playing or paused, the new set is created but doesn't become active, and it says so, because AC-17 keeps the active set unchanged mid-song.
 - **AC-2** (SET-1) **When** I rename a set, **then** the new name shows everywhere straight away. The same naming rules apply.
 - **AC-3** (SET-1) **When** I duplicate a set, **then** a new set called "[name] (copy)", or "(copy 2)" and so on if that's taken, holds the same tracks in the same order. Changing either set afterwards doesn't touch the other.
 - **AC-4** (SET-1) **When** I delete a set, **then** it asks first: "Delete “[name]”? Its tracks stay in the library." Confirming removes the set. **No track or audio file is deleted.** If it was the active set, no set is active (AC-12).
