@@ -3,6 +3,7 @@ package com.jetoh.trackdeck.core.domain.sets
 import com.jetoh.trackdeck.core.domain.library.FixedClock
 import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.library.track
+import com.jetoh.trackdeck.core.domain.playback.Cursor
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
@@ -13,7 +14,8 @@ import org.junit.jupiter.api.Test
 class ManageSetsTest {
     private val library = listOf(track("a"), track("b")).associateBy { it.id }
     private val sets = InMemorySets(library)
-    private val manage = ManageSets(sets, SequentialSetIds(), FixedClock)
+    private val player = FakeCursor()
+    private val manage = ManageSets(sets, SequentialSetIds(), FixedClock, player)
 
     @Test
     fun `a new set is empty and becomes the active one`() =
@@ -29,6 +31,18 @@ class ManageSetsTest {
                 .first()!!
                 .entries
                 .shouldBeEmpty()
+        }
+
+    @Test
+    fun `while a song plays or is paused, a new set is made but the active set stays`() =
+        runTest {
+            manage.create("Friday")
+            player.state.value = Cursor(loaded = TrackId("a"), paused = true)
+
+            manage.create("Saturday") shouldBe SetChange.NotActive(SetId("set-2"))
+
+            sets.sets.value.map { it.name } shouldBe listOf("Friday", "Saturday")
+            sets.active.value shouldBe SetId("set-1")
         }
 
     @Test

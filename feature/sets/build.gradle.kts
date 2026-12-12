@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.jetoh.trackdeck.feature.sets"
 }
+
+dependencies {
+    implementation(projects.core.designsystem)
+}

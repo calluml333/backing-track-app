@@ -79,7 +79,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - The list of sets is sorted by name, ignoring case; its counts, totals and active flag come from one query.
   - `PlaybackModule` binds `PlaybackCursor` to `Player`, for `ChooseSet` and `StepThroughSet`.
 
-- [ ] **T4: The set screens.**
+- [x] **T4: The set screens.**
   In `:feature:sets`, replacing `ModulePlaceholder.kt`:
   - `SetScreen` with its empty state, `SetsScreen` with the name dialog and each set's menu, and `AddTracksScreen`;
   - `SetViewModel`, `SetsViewModel` and `AddTracksViewModel`;
@@ -92,6 +92,12 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - Add tracks: members ticked and disabled; adds in the ticked order; flagged tracks keep their flag.
 
   *Done when:* green. *(AC-1 to AC-6, AC-8, AC-9, AC-11, AC-12, AC-14, AC-17, AC-18)*
+  *Result:* green. `SetViewModelTest` 5, `SetsViewModelTest` 8 and `AddTracksViewModelTest` 4; `EditSetTracksTest` 3 and a new `ManageSetsTest` case in the domain. Previews of all three screens are in `:app` (`SetsPreviews.kt`).
+  - **Changes from the plan:**
+    - **New set while a song plays or is paused.** AC-1 makes a new set active, but AC-17 says the active set can't change mid-song. `ManageSets.create` now asks the player: mid-song it makes the set but leaves it inactive (`SetChange.NotActive`), and the screen says "Stop the track to change sets". `ManageSets` takes the `PlaybackCursor` port for this.
+    - **`EditSetTracks`** is a new domain use case for adding, removing and Undo, with the same "Couldn't save the change" handling as `ManageSets`, so the ViewModels hold no error handling.
+    - **Add tracks works on the active set,** so `AddTracks` needs no set id. It's only reachable from the active set's screen, and the set can't change while the picker is open.
+    - The back arrow (`ic_arrow_back`) is in `:core:designsystem`, because the library uses it too in T5.
 
 - [ ] **T5: Next, Previous and the app.**
   - The player bar gains Previous and Next (56 dp, named for TalkBack), driven by `StepThroughSet`. The skip message goes on the bar's own line.

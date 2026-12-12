@@ -23,6 +23,7 @@ import com.jetoh.trackdeck.core.domain.library.TrackUsage
 import com.jetoh.trackdeck.core.domain.library.UpdateTrackDetails
 import com.jetoh.trackdeck.core.domain.playback.PlaybackCursor
 import com.jetoh.trackdeck.core.domain.sets.ChooseSet
+import com.jetoh.trackdeck.core.domain.sets.EditSetTracks
 import com.jetoh.trackdeck.core.domain.sets.ManageSets
 import com.jetoh.trackdeck.core.domain.sets.SetId
 import com.jetoh.trackdeck.core.domain.sets.SetIdGenerator
@@ -142,7 +143,11 @@ object SetUseCases {
         sets: SetRepository,
         ids: SetIdGenerator,
         clock: Clock,
-    ): ManageSets = ManageSets(sets, ids, clock)
+        player: PlaybackCursor,
+    ): ManageSets = ManageSets(sets, ids, clock, player)
+
+    @Provides
+    fun editSetTracks(sets: SetRepository): EditSetTracks = EditSetTracks(sets)
 
     @Provides
     fun chooseSet(
