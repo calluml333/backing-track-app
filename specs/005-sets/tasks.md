@@ -113,7 +113,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
     - **The navigation is in `TrackDeckScreens`** in `:app`'s `ui` package rather than in `MainActivity` itself. A fifth state, `NEW_SET`, opens the sets screen with the name dialog, for **New set** on the empty main screen.
   - Previous sits left of Play/Pause and Next right of Stop, both 56 dp, named "Previous track" and "Next track". The media buttons are unchanged (AC-23).
 
-- [ ] **T6: On the tablet.** ⏸
+- [x] **T6: On the tablet.**
   1. Back up both editions' databases. Update both editions in place, so the library migrates, and compare the tracks with the backup.
   2. **Device tests:** all pass.
   3. **Manual checks, both editions:**
@@ -128,6 +128,27 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   4. Screenshots in `screenshots/`, and TalkBack's text from the accessibility tree.
 
   *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-24 on the device)*
+  *Result (2026-12-12, Galaxy Tab A9, SM-X130, Android 16):* every check passes, after three fixes found here. 28 screenshots, the accessibility tree of the set screen, and the files listed below are in `screenshots/`.
+  1. **Update in place:** both editions were backed up, updated over the old build and opened. The database went from version 2 to 3 with the three new tables. Every field of Lite's 202 tracks and Pro's 3 is unchanged.
+  2. **Device tests:** 37 of 37 pass: `Media3AudioProbeDeviceTest` 11, `Media3PlaybackEngineDeviceTest` 8, `TrackDaoDeviceTest` 7, `TrackDatabaseSchemaDeviceTest` 3 (with 2 → 3) and `SetDaoDeviceTest` 8. `SetDaoDeviceTest` first failed to start because some tests returned a value; JUnit 4 needs `runBlocking<Unit>`, as found in spec 004.
+  3. **Manual checks, Lite** (screenshots 01–23):
+     - new set, blank and taken names (" friday ", "FRIDAY" on rename), rename, duplicate and delete;
+     - adding tracks in ticked order, with a missing and a damaged track (made by removing and changing two test files, restored afterwards); members ticked and disabled;
+     - remove and Undo; restart keeps the active set, with nothing loaded;
+     - switching refused while playing and paused, allowed when stopped or only loaded, with the track kept loaded;
+     - renaming, adding and removing (the playing track too) mid-song never touched the music;
+     - Next and Previous loading between songs, cueing Up next during a song, back onto the playing song clearing Up next, both ends disabled, starting from the top for a track outside the set, and skipping both flagged tracks with their messages;
+     - `adb` MEDIA_NEXT and MEDIA_PREVIOUS change nothing, and the media session offers only play, pause and seek (actions 642);
+     - deleting a track in two sets names both and removes it from both;
+     - the library and player bar look as before T1, with the new back arrow.
+  4. **Pro:** opens on "No set chosen" in violet; new set, add tracks, Next mid-song cues, switching refused mid-song and allowed after Stop (screenshot 24).
+  5. **A 201-track set** (made by adding a set to the database directly): 1 janky frame in 1758 with 12 machine flings each way, 90th percentile 24 ms, against the library's 36 ms. A slight stutter on the very first pass is the debug build compiling Compose on first use; it was smooth afterwards.
+  6. **TalkBack:** each set row reads as one line, such as "4, Track 005, 0:01, File missing", and its ⊖ as "Remove “Track 005” from the set" (`talkback-set-screen.xml`).
+
+  **Fixed here:**
+  - **Stale Undo.** Removing tracks quickly queued "Removed …" messages that showed later on another set, and Undo on an old one could restore the wrong track. Undo is now one offer in the set screen's state: only the latest removal, never on another set, dropped when the screen is left or the message ends. The other messages show newest-first. Tests in `SetViewModelTest`.
+  - **Opening the active set mid-song** was refused with "Stop the track to change sets". Choosing the set that's already active now always succeeds and writes nothing (`ChooseSetTest`).
+  - **The player bar's title** was cut to "TrackDeck…" in portrait, with four buttons. Narrower than 840 dp, the title now has its own line above the buttons (screenshots 25 and 27, portrait and landscape). The empty set's message is centred (26), and TalkBack reads "1, …" rather than "1., …".
 
 - [ ] **T7: PR, sign-off and merge.** ⏸
   The PR is labelled `spec:005`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.

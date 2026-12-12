@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import com.jetoh.trackdeck.core.designsystem.R as DesignR
 
 /**
@@ -83,7 +84,7 @@ fun SetsRoute(
     )
     LaunchedEffect(viewModel) {
         if (startWithNewSet) viewModel.newSet()
-        viewModel.messages.collect { snackbar.show(it, resources, onShowSet = onShowSet) }
+        viewModel.messages.collectLatest { snackbar.show(it, resources, onShowSet = onShowSet) }
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetoh.trackdeck.core.designsystem.TrackRowContent
 import com.jetoh.trackdeck.core.designsystem.flagText
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import kotlinx.coroutines.flow.collectLatest
 
 /** Stage-friendly touch targets (NFR-7). */
 internal val ROW_MIN_HEIGHT = 56.dp
@@ -73,7 +77,16 @@ fun SetRoute(
         bottomBar = bottomBar,
     )
     LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbar.show(it, resources, onUndo = viewModel::undoRemove) }
+        // The newest message replaces one still showing, so nothing old waits in a queue.
+        viewModel.messages.collectLatest { snackbar.show(it, resources) }
+    }
+    // A new removal replaces the offer, and this restarts, closing the old snackbar (AC-8).
+    state.undo?.let { offer ->
+        LaunchedEffect(offer) {
+            if (snackbar.offerUndo(offer, resources)) viewModel.undoRemove(offer) else viewModel.dismissUndo(offer)
+        }
+        // Leaving the set screen ends the offer, so it never comes back later.
+        DisposableEffect(offer) { onDispose { viewModel.dismissUndo(offer) } }
     }
 }
 
@@ -239,9 +252,22 @@ internal fun Message(
     title: String,
     body: String,
 ) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
         Spacer(Modifier.size(8.dp))
-        Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }

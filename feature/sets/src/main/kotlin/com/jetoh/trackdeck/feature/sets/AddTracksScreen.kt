@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetoh.trackdeck.core.designsystem.TrackRowContent
 import com.jetoh.trackdeck.core.designsystem.flagText
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import kotlinx.coroutines.flow.collectLatest
 
 /** Add tracks, wired to its ViewModel (spec 005, AC-6, AC-9). [onShowSet] goes back to the set. */
 @Composable
@@ -54,7 +55,7 @@ fun AddTracksRoute(
     val resources = LocalResources.current
     AddTracksScreen(state, onBack, viewModel::toggle, viewModel::add, modifier, snackbar, bottomBar)
     LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbar.show(it, resources, onShowSet = onShowSet) }
+        viewModel.messages.collectLatest { snackbar.show(it, resources, onShowSet = onShowSet) }
     }
 }
 

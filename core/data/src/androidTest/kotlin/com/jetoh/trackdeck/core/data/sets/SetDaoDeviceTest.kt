@@ -45,7 +45,7 @@ class SetDaoDeviceTest {
 
     @Before
     fun library() =
-        runBlocking {
+        runBlocking<Unit> {
             listOf("a" to 200_000L, "b" to 100_000L, "c" to 60_000L).forEach { (id, ms) ->
                 tracks.insert(track(id, ms))
             }
@@ -92,7 +92,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun tracksAreAddedToTheEndOnceEach() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.setActive(SetId("s1"))
 
@@ -106,7 +106,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun aRemovedTrackComesBackToItsPlace() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.setActive(SetId("s1"))
             sets.addTracks(SetId("s1"), listOf(TrackId("a"), TrackId("b"), TrackId("c")))
@@ -128,7 +128,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun aDuplicateHasTheSameTracksAndChangesApart() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.addTracks(SetId("s1"), listOf(TrackId("c"), TrackId("a")))
 
@@ -145,7 +145,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun deletingTheActiveSetKeepsItsTracksAndLeavesNoSetActive() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.setActive(SetId("s1"))
             sets.addTracks(SetId("s1"), listOf(TrackId("a")))
@@ -159,7 +159,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun deletingATrackRemovesItFromEverySet() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.create(set("s2", "Wedding"))
             sets.addTracks(SetId("s1"), listOf(TrackId("a"), TrackId("b")))
@@ -175,7 +175,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun theSetsListShowsCountsTotalsAndTheActiveSet() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "wedding"))
             sets.create(set("s2", "Friday"))
             sets.addTracks(SetId("s2"), listOf(TrackId("a"), TrackId("c")))
@@ -191,7 +191,7 @@ class SetDaoDeviceTest {
 
     @Test
     fun theActiveSetAndEveryChangeSurviveARestart() =
-        runBlocking {
+        runBlocking<Unit> {
             sets.create(set("s1", "Friday"))
             sets.addTracks(SetId("s1"), listOf(TrackId("b")))
             sets.setActive(SetId("s1"))

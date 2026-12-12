@@ -6,15 +6,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 
-/**
- * Shows a message in the snackbar. [onUndo] runs if Undo is tapped on "Removed …" (AC-8); [onShowSet] runs for
- * [SetMessage.ShowSet], which isn't shown.
- */
+/** Shows a message in the snackbar. [onShowSet] runs for [SetMessage.ShowSet], which isn't shown. */
 internal suspend fun SnackbarHostState.show(
     message: SetMessage,
     resources: Resources,
     onShowSet: () -> Unit = {},
-    onUndo: () -> Unit = {},
 ) {
     val text =
         when (message) {
@@ -27,17 +23,6 @@ internal suspend fun SnackbarHostState.show(
                     },
                     message.title,
                 )
-            }
-
-            is SetMessage.Removed -> {
-                val result =
-                    showSnackbar(
-                        resources.getString(R.string.set_removed, message.title),
-                        actionLabel = resources.getString(R.string.set_undo),
-                        duration = SnackbarDuration.Long,
-                    )
-                if (result == SnackbarResult.ActionPerformed) onUndo()
-                return
             }
 
             SetMessage.MidSong -> {
@@ -54,3 +39,14 @@ internal suspend fun SnackbarHostState.show(
         }
     showSnackbar(text)
 }
+
+/** "Removed “…” from the set", with Undo (AC-8). Returns whether Undo was tapped. */
+internal suspend fun SnackbarHostState.offerUndo(
+    offer: UndoOffer,
+    resources: Resources,
+): Boolean =
+    showSnackbar(
+        resources.getString(R.string.set_removed, offer.title),
+        actionLabel = resources.getString(R.string.set_undo),
+        duration = SnackbarDuration.Long,
+    ) == SnackbarResult.ActionPerformed

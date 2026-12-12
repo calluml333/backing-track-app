@@ -101,12 +101,52 @@ class SetViewModelTest {
                 .map { it.title } shouldBe listOf("Alpha", "Charlie")
             viewModel.state.value.set!!
                 .total shouldBe "4:20"
-            messages shouldBe listOf(SetMessage.Removed("Bravo"))
+            val offer = viewModel.state.value.undo!!
+            offer.title shouldBe "Bravo"
 
-            viewModel.undoRemove()
+            viewModel.undoRemove(offer)
             viewModel.state.value.set!!
                 .tracks
                 .map { it.title } shouldBe listOf("Alpha", "Bravo", "Charlie")
+            viewModel.state.value.undo
+                .shouldBeNull()
+        }
+
+    @Test
+    fun `only the latest removal can be undone, and a dismissed one is gone`() =
+        runTest {
+            activeSet("a", "b", "c")
+            collect()
+
+            viewModel.remove(TrackId("a"))
+            val first = viewModel.state.value.undo!!
+            viewModel.remove(TrackId("c"))
+            val latest = viewModel.state.value.undo!!
+            latest.title shouldBe "Charlie"
+
+            viewModel.undoRemove(first)
+            viewModel.state.value.set!!
+                .tracks
+                .map { it.title } shouldBe listOf("Bravo")
+
+            viewModel.dismissUndo(latest)
+            viewModel.state.value.undo
+                .shouldBeNull()
+            messages shouldBe emptyList()
+        }
+
+    @Test
+    fun `an Undo offer never shows on another set`() =
+        runTest {
+            activeSet("a", "b")
+            sets.create(TrackSet(SetId("t"), "Saturday", Instant.fromEpochSeconds(0), Instant.fromEpochSeconds(0)))
+            collect()
+
+            viewModel.remove(TrackId("a"))
+            sets.setActive(SetId("t"))
+
+            viewModel.state.value.undo
+                .shouldBeNull()
         }
 
     @Test

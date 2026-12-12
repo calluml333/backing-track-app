@@ -3,6 +3,7 @@ package com.jetoh.trackdeck.feature.sets
 import com.jetoh.trackdeck.core.domain.library.TileColour
 import com.jetoh.trackdeck.core.domain.library.TrackHealth
 import com.jetoh.trackdeck.core.domain.library.TrackId
+import com.jetoh.trackdeck.core.domain.sets.Removal
 import com.jetoh.trackdeck.core.domain.sets.SetId
 
 /** A track as a set or the track picker shows it. */
@@ -21,6 +22,14 @@ data class SetUiState(
     /** `true` until the set has been read once, so "no set" never flashes on start. */
     val loading: Boolean = true,
     val set: ActiveSet? = null,
+    /** "Removed “…”", with Undo: only ever the latest removal, and gone once dismissed (AC-8). */
+    val undo: UndoOffer? = null,
+)
+
+/** The latest removal that Undo can put back. [removal] tells two removals of the same title apart. */
+data class UndoOffer(
+    val title: String,
+    val removal: Removal,
 )
 
 /** The active set: its name, its total time and its tracks in order (AC-11, AC-14). */
@@ -87,11 +96,6 @@ sealed interface SetMessage {
     data class CantPlay(
         val title: String,
         val health: TrackHealth,
-    ) : SetMessage
-
-    /** "Removed “…”", with Undo (AC-8). */
-    data class Removed(
-        val title: String,
     ) : SetMessage
 
     /** "Stop the track to change sets" (AC-17). */

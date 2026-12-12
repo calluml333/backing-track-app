@@ -17,7 +17,7 @@
 
     <!-- TalkBack (NFR-7) -->
     <string name="set_row_load">Load</string>
-    <string name="set_row_number">%1$s.</string>
+    <string name="set_row_number">%1$s</string>
     <string name="set_row_remove_named">Remove “%1$s” from the set</string>
 
     <!-- Messages -->

@@ -10,12 +10,12 @@ import com.jetoh.trackdeck.core.domain.library.TrackId
 import com.jetoh.trackdeck.core.domain.playback.TapResult
 import com.jetoh.trackdeck.core.domain.playback.TrackLoader
 import com.jetoh.trackdeck.core.domain.sets.EditSetTracks
-import com.jetoh.trackdeck.core.domain.sets.Removal
 import com.jetoh.trackdeck.core.domain.sets.SetRepository
 import com.jetoh.trackdeck.core.domain.sets.TrackEdit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -37,14 +37,16 @@ class SetViewModel
         private val edit: EditSetTracks,
     ) : ViewModel() {
         private val messageChannel = Channel<SetMessage>(Channel.BUFFERED)
-        private var lastRemoval: Removal? = null
+        private val undo = MutableStateFlow<UndoOffer?>(null)
 
         val messages: Flow<SetMessage> = messageChannel.receiveAsFlow()
 
         val state: StateFlow<SetUiState> =
-            combine(sets.observeActive(), health.health) { detail, checked ->
+            combine(sets.observeActive(), health.health, undo) { detail, checked, undo ->
                 SetUiState(
                     loading = false,
+                    // An offer belongs to its set: it never shows on another one.
+                    undo = undo?.takeIf { it.removal.set == detail?.set?.id },
                     set =
                         detail?.let {
                             ActiveSet(
@@ -72,8 +74,7 @@ class SetViewModel
             viewModelScope.launch {
                 when (val result = edit.remove(set.id, id)) {
                     is TrackEdit.Removed -> {
-                        lastRemoval = result.undo
-                        messageChannel.send(SetMessage.Removed(title))
+                        undo.value = UndoOffer(title, result.undo)
                     }
 
                     TrackEdit.Failed -> {
@@ -87,13 +88,18 @@ class SetViewModel
             }
         }
 
-        /** Undo in the snackbar: the last removed track goes back where it was (AC-8). */
-        fun undoRemove() {
-            val removal = lastRemoval ?: return
-            lastRemoval = null
+        /** Undo in the snackbar: the offered track goes back where it was (AC-8). */
+        fun undoRemove(offer: UndoOffer) {
+            if (undo.value != offer) return
+            undo.value = null
             viewModelScope.launch {
-                if (edit.undo(removal) == TrackEdit.Failed) messageChannel.send(SetMessage.SaveFailed)
+                if (edit.undo(offer.removal) == TrackEdit.Failed) messageChannel.send(SetMessage.SaveFailed)
             }
+        }
+
+        /** The snackbar timed out or was swiped away, or the screen was left: Undo is no longer offered. */
+        fun dismissUndo(offer: UndoOffer) {
+            undo.compareAndSet(offer, null)
         }
     }
 
