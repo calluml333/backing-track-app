@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.jetoh.trackdeck.feature.player"
 }
+
+dependencies {
+    implementation(projects.core.designsystem)
+}

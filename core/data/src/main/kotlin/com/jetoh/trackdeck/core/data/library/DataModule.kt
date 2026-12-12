@@ -2,6 +2,9 @@ package com.jetoh.trackdeck.core.data.library
 
 import android.content.Context
 import androidx.room.Room
+import com.jetoh.trackdeck.core.data.sets.RoomSetRepository
+import com.jetoh.trackdeck.core.data.sets.SetDao
+import com.jetoh.trackdeck.core.data.sets.SetEntryDao
 import com.jetoh.trackdeck.core.domain.library.AudioProbe
 import com.jetoh.trackdeck.core.domain.library.CheckLibraryHealth
 import com.jetoh.trackdeck.core.domain.library.CleanUpTrackFiles
@@ -18,6 +21,15 @@ import com.jetoh.trackdeck.core.domain.library.TrackInPlayback
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
 import com.jetoh.trackdeck.core.domain.library.TrackUsage
 import com.jetoh.trackdeck.core.domain.library.UpdateTrackDetails
+import com.jetoh.trackdeck.core.domain.playback.PlaybackCursor
+import com.jetoh.trackdeck.core.domain.sets.ChooseSet
+import com.jetoh.trackdeck.core.domain.sets.EditSetTracks
+import com.jetoh.trackdeck.core.domain.sets.ManageSets
+import com.jetoh.trackdeck.core.domain.sets.SetId
+import com.jetoh.trackdeck.core.domain.sets.SetIdGenerator
+import com.jetoh.trackdeck.core.domain.sets.SetRepository
+import com.jetoh.trackdeck.core.domain.sets.SetStepper
+import com.jetoh.trackdeck.core.domain.sets.StepThroughSet
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -59,6 +71,12 @@ object DataModule {
     fun trackDao(database: TrackDatabase): TrackDao = database.tracks()
 
     @Provides
+    fun setDao(database: TrackDatabase): SetDao = database.sets()
+
+    @Provides
+    fun setEntryDao(database: TrackDatabase): SetEntryDao = database.setEntries()
+
+    @Provides
     @Singleton
     fun trackFileStore(
         @ApplicationContext context: Context,
@@ -67,6 +85,9 @@ object DataModule {
 
     @Provides
     fun idGenerator(): IdGenerator = IdGenerator { TrackId(UUID.randomUUID().toString()) }
+
+    @Provides
+    fun setIdGenerator(): SetIdGenerator = SetIdGenerator { SetId(UUID.randomUUID().toString()) }
 
     @Provides
     fun clock(): Clock = Clock.System
@@ -112,10 +133,35 @@ object LibraryUseCases {
         playback: TrackInPlayback,
         usage: TrackUsage,
     ): DeleteTrack = DeleteTrack(tracks, files, playback, usage)
+}
 
-    /** No track is in a set until sets exist (spec 005 replaces this; spec 003, AC-14). */
+/** Provides the sets' use cases, built from the ports (spec 005; ADR-0006). */
+@Module
+@InstallIn(SingletonComponent::class)
+object SetUseCases {
     @Provides
-    fun trackUsage(): TrackUsage = TrackUsage { emptyList() }
+    fun manageSets(
+        sets: SetRepository,
+        ids: SetIdGenerator,
+        clock: Clock,
+        player: PlaybackCursor,
+    ): ManageSets = ManageSets(sets, ids, clock, player)
+
+    @Provides
+    fun editSetTracks(sets: SetRepository): EditSetTracks = EditSetTracks(sets)
+
+    @Provides
+    fun chooseSet(
+        sets: SetRepository,
+        player: PlaybackCursor,
+    ): ChooseSet = ChooseSet(sets, player)
+
+    @Provides
+    fun setStepper(
+        sets: SetRepository,
+        health: LibraryHealthMonitor,
+        player: PlaybackCursor,
+    ): SetStepper = StepThroughSet(sets, health, player)
 }
 
 /** Binds this module's adapters and sessions to the domain's ports (ADR-0006). */
@@ -136,4 +182,11 @@ interface DataBindings {
 
     @Binds
     fun libraryHealthMonitor(startup: LibraryStartup): LibraryHealthMonitor
+
+    @Binds
+    fun setRepository(repository: RoomSetRepository): SetRepository
+
+    /** Which sets a track is in, for deleting it (spec 003, AC-14; spec 005, AC-10). */
+    @Binds
+    fun trackUsage(repository: RoomSetRepository): TrackUsage
 }

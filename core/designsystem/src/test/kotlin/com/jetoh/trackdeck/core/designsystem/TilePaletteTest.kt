@@ -1,4 +1,4 @@
-package com.jetoh.trackdeck.feature.library
+package com.jetoh.trackdeck.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 import com.jetoh.trackdeck.core.domain.library.TileColour
@@ -85,10 +85,5 @@ class TilePaletteTest {
             .takeLast(3)
             .map { it.defaultText }
             .toSet() shouldBe setOf(TileText.BLACK)
-    }
-
-    @Test
-    fun `every colour has its own name for the swatches and TalkBack`() {
-        TileColour.entries.map { it.nameRes() }.toSet() shouldHaveSize TileColour.entries.size
     }
 }

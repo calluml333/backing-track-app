@@ -58,13 +58,14 @@ Docker is the source of truth (ADR-0002). It runs `linux/amd64` under Rosetta on
 | `:core:domain` | nothing | Pure Kotlin/JVM. **No Android or AndroidX**, enforced by `verifyPureKotlin`. No DI framework. Domain models, rules and use cases live here. |
 | `:core:data` | `:core:domain` | Room, file storage, repositories. Hilt. |
 | `:core:playback` | `:core:domain` | Media3 `MediaSessionService`, audio focus and output handling. Hilt. |
+| `:core:designsystem` | `:core:domain` | What several features draw: the tile colours, the track row, the file flag and the playback colours (spec 005). Compose only; no screens or ViewModels. |
 | `:feature:*` | `:core:*` | Compose UI and ViewModels. **Features never depend on each other.** |
 | `:app` | everything | Wires the app together: navigation, the Hilt application, the theme. |
 
 - **Rules in the domain, behind ports; adapters stay thin** (ADR-0006). Use cases and their interfaces ("ports", such as `TrackRepository` or `AudioProbe`) live in `:core:domain`. Android code in `:core:data` and `:core:playback` implements a port and binds it with Hilt in its own module. Logic that can be tested on the JVM belongs in the domain.
 - Shared build config lives in the `build-logic/` convention plugins (`jetoh.android.application`, `jetoh.android.library`, `jetoh.android.feature`, `jetoh.jvm.library`, `jetoh.hilt`, `jetoh.quality`). A module's `build.gradle.kts` holds only plugins, `namespace` and dependencies.
 - Packages and namespaces are `com.jetoh.trackdeck.<module>`, and `:app` is `com.jetoh.trackdeck`.
-- The theme lives in `:app` for now. Add `:core:designsystem` with a spec change when a second module needs it.
+- The theme lives in `:app`. Look shared by several modules lives in `:core:designsystem` (spec 005); add to it only what a second module needs.
 
 ## Versions
 - Every version lives in exactly one place:

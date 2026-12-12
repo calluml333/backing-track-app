@@ -24,6 +24,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.data)
     implementation(projects.core.playback)
+    implementation(projects.core.designsystem)
     implementation(projects.feature.library)
     implementation(projects.feature.sets)
     implementation(projects.feature.player)

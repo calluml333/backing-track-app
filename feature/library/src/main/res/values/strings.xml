@@ -2,11 +2,10 @@
     <!-- Library screen (spec 002). Counts are passed as text, so digits look the same on every device. -->
     <string name="library_subtitle">by Jetoh · v%1$s</string>
     <string name="library_import">Import</string>
+    <string name="library_back">Back to the set</string>
     <string name="library_empty_title">No tracks yet</string>
     <string name="library_empty_body">Tap Import to add tracks from this device. TrackDeck keeps its own copy of each one.</string>
 
-    <string name="library_flag_missing">File missing</string>
-    <string name="library_flag_damaged">File damaged</string>
     <!-- TalkBack's name for tapping a row (spec 003, AC-1) -->
     <string name="library_row_load">Load</string>
     <string name="library_row_edit_named">Edit “%1$s”</string>

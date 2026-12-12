@@ -51,6 +51,10 @@
   color: BFDADC
   description: Media3 playback service, audio focus and output (:core:playback)
 
+- name: area:designsystem
+  color: BFDADC
+  description: Shared tile colours, track row and playback colours (:core:designsystem)
+
 - name: area:library
   color: BFDADC
   description: Library UI (:feature:library)

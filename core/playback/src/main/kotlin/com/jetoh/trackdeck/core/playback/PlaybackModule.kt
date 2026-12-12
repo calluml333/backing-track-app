@@ -5,8 +5,10 @@ import com.jetoh.trackdeck.core.domain.library.LibraryHealthMonitor
 import com.jetoh.trackdeck.core.domain.library.TrackFileStore
 import com.jetoh.trackdeck.core.domain.library.TrackInPlayback
 import com.jetoh.trackdeck.core.domain.library.TrackRepository
+import com.jetoh.trackdeck.core.domain.playback.PlaybackCursor
 import com.jetoh.trackdeck.core.domain.playback.PlaybackEngine
 import com.jetoh.trackdeck.core.domain.playback.Player
+import com.jetoh.trackdeck.core.domain.playback.PlayerControls
 import com.jetoh.trackdeck.core.domain.playback.TrackLoader
 import dagger.Binds
 import dagger.Module
@@ -33,6 +35,12 @@ internal interface PlaybackModule {
 
     @Binds
     fun trackLoader(player: Player): TrackLoader
+
+    @Binds
+    fun playbackCursor(player: Player): PlaybackCursor
+
+    @Binds
+    fun playerControls(player: Player): PlayerControls
 
     companion object {
         /** One player for the whole app, reacting to the engine on the main thread (spec 004). */
