@@ -128,7 +128,7 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   4. Screenshots in `screenshots/`, and TalkBack's text from the accessibility tree.
 
   *Done when:* every check passes, and the results are recorded here. *(AC-1 to AC-24 on the device)*
-  *Result (2026-12-12, Galaxy Tab A9, SM-X130, Android 16):* every check passes, after three fixes found here. 28 screenshots, the accessibility tree of the set screen, and the files listed below are in `screenshots/`.
+  *Result (2026-12-12, Galaxy Tab A11, SM-X130, Android 16):* every check passes, after three fixes found here. 28 screenshots, the accessibility tree of the set screen, and the files listed below are in `screenshots/`.
   1. **Update in place:** both editions were backed up, updated over the old build and opened. The database went from version 2 to 3 with the three new tables. Every field of Lite's 202 tracks and Pro's 3 is unchanged.
   2. **Device tests:** 37 of 37 pass: `Media3AudioProbeDeviceTest` 11, `Media3PlaybackEngineDeviceTest` 8, `TrackDaoDeviceTest` 7, `TrackDatabaseSchemaDeviceTest` 3 (with 2 → 3) and `SetDaoDeviceTest` 8. `SetDaoDeviceTest` first failed to start because some tests returned a value; JUnit 4 needs `runBlocking<Unit>`, as found in spec 004.
   3. **Manual checks, Lite** (screenshots 01–23):
@@ -150,34 +150,34 @@ The shared look moves first, while nothing new depends on it. Then come the rule
   - **Opening the active set mid-song** was refused with "Stop the track to change sets". Choosing the set that's already active now always succeeds and writes nothing (`ChooseSetTest`).
   - **The player bar's title** was cut to "TrackDeck…" in portrait, with four buttons. Narrower than 840 dp, the title now has its own line above the buttons (screenshots 25 and 27, portrait and landscape). The empty set's message is centred (26), and TalkBack reads "1, …" rather than "1., …".
 
-- [ ] **T7: PR, sign-off and merge.** ⏸
+- [ ] **T7: PR, sign-off and merge.** ⏸ (PR open; waiting for sign-off)
   The PR is labelled `spec:005`, `type:feature` and `edition:shared`, with all checks green. Fill in the checklist below, set the spec to Implemented, and merge after your approval.
 
 ## Acceptance checklist
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 New set | T2, T4, T6 | |
-| AC-2 Rename | T2, T4, T6 | |
-| AC-3 Duplicate | T2, T3, T6 | |
-| AC-4 Delete a set | T2, T3, T4, T6 | |
-| AC-5 Sets list | T4, T6 | |
-| AC-6 Add tracks | T3, T4, T6 | |
-| AC-7 Once per set | T2, T3 | |
-| AC-8 Remove with Undo | T3, T4, T6 | |
-| AC-9 Flagged tracks in sets | T4, T6 | |
-| AC-10 Deleting a track in sets | T3, T6 | |
-| AC-11 Main screen shows the set | T4, T6 | |
-| AC-12 No active set | T4, T6 | |
-| AC-13 Remembered across restarts | T3, T6 | |
-| AC-14 Total time | T2, T4, T6 | |
-| AC-15 Library reachable | T5, T6 | |
-| AC-16 Saved straight away | T3, T6 | |
-| AC-17 No switching mid-song | T2, T4, T6 | |
-| AC-18 Edits don't touch playback | T4, T6 | |
-| AC-19 Previous and Next buttons | T5, T6 | |
-| AC-20 Next loads when idle | T2, T6 | |
-| AC-21 Next cues while playing | T2, T6 | |
-| AC-22 Skipping and the ends | T2, T5, T6 | |
-| AC-23 Media buttons unchanged | T6 | |
-| AC-24 Schema 3 migration | T3, T6 | |
+| AC-1 New set | T2, T4, T6 | | Yes: shots 02–05 |
+| AC-2 Rename | T2, T4, T6 | | Yes: shots 07, 08 |
+| AC-3 Duplicate | T2, T3, T6 | | Yes: shot 09; `SetDaoDeviceTest` |
+| AC-4 Delete a set | T2, T3, T4, T6 | | Yes: shot 10 |
+| AC-5 Sets list | T4, T6 | | Yes: shot 06 |
+| AC-6 Add tracks | T3, T4, T6 | | Yes: shots 12, 13 |
+| AC-7 Once per set | T2, T3 | | Yes: shot 13; `SetDaoDeviceTest` |
+| AC-8 Remove with Undo | T3, T4, T6 | | Yes: shot 14; fixed in T6 |
+| AC-9 Flagged tracks in sets | T4, T6 | | Yes: shots 12, 20 |
+| AC-10 Deleting a track in sets | T3, T6 | | Yes: shot 22 |
+| AC-11 Main screen shows the set | T4, T6 | | Yes: shot 12 |
+| AC-12 No active set | T4, T6 | | Yes: shots 01, 24 |
+| AC-13 Remembered across restarts | T3, T6 | | Yes: shot 15 |
+| AC-14 Total time | T2, T4, T6 | | Yes: shots 12, 14 |
+| AC-15 Library reachable | T5, T6 | | Yes: shot 23 |
+| AC-16 Saved straight away | T3, T6 | | Yes: shot 15; `SetDaoDeviceTest` |
+| AC-17 No switching mid-song | T2, T4, T6 | | Yes: shot 16; fixed in T6 |
+| AC-18 Edits don't touch playback | T4, T6 | | Yes: T6 step 7 |
+| AC-19 Previous and Next buttons | T5, T6 | | Yes: shots 17–19, 25, 27 |
+| AC-20 Next loads when idle | T2, T6 | | Yes: shot 18 |
+| AC-21 Next cues while playing | T2, T6 | | Yes: shot 19 |
+| AC-22 Skipping and the ends | T2, T5, T6 | | Yes: shots 17, 18, 20 |
+| AC-23 Media buttons unchanged | T6 | | Yes: shot 21 |
+| AC-24 Schema 3 migration | T3, T6 | | Yes: T6 step 1; `TrackDatabaseSchemaDeviceTest` |
