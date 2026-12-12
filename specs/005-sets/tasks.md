@@ -157,27 +157,27 @@ The shared look moves first, while nothing new depends on it. Then come the rule
 
 | AC | Covered by | Met |
 |---|---|---|
-| AC-1 New set | T2, T4, T6 | | Yes: shots 02–05 |
-| AC-2 Rename | T2, T4, T6 | | Yes: shots 07, 08 |
-| AC-3 Duplicate | T2, T3, T6 | | Yes: shot 09; `SetDaoDeviceTest` |
-| AC-4 Delete a set | T2, T3, T4, T6 | | Yes: shot 10 |
-| AC-5 Sets list | T4, T6 | | Yes: shot 06 |
-| AC-6 Add tracks | T3, T4, T6 | | Yes: shots 12, 13 |
-| AC-7 Once per set | T2, T3 | | Yes: shot 13; `SetDaoDeviceTest` |
-| AC-8 Remove with Undo | T3, T4, T6 | | Yes: shot 14; fixed in T6 |
-| AC-9 Flagged tracks in sets | T4, T6 | | Yes: shots 12, 20 |
-| AC-10 Deleting a track in sets | T3, T6 | | Yes: shot 22 |
-| AC-11 Main screen shows the set | T4, T6 | | Yes: shot 12 |
-| AC-12 No active set | T4, T6 | | Yes: shots 01, 24 |
-| AC-13 Remembered across restarts | T3, T6 | | Yes: shot 15 |
-| AC-14 Total time | T2, T4, T6 | | Yes: shots 12, 14 |
-| AC-15 Library reachable | T5, T6 | | Yes: shot 23 |
-| AC-16 Saved straight away | T3, T6 | | Yes: shot 15; `SetDaoDeviceTest` |
-| AC-17 No switching mid-song | T2, T4, T6 | | Yes: shot 16; fixed in T6 |
-| AC-18 Edits don't touch playback | T4, T6 | | Yes: T6 step 7 |
-| AC-19 Previous and Next buttons | T5, T6 | | Yes: shots 17–19, 25, 27 |
-| AC-20 Next loads when idle | T2, T6 | | Yes: shot 18 |
-| AC-21 Next cues while playing | T2, T6 | | Yes: shot 19 |
-| AC-22 Skipping and the ends | T2, T5, T6 | | Yes: shots 17, 18, 20 |
-| AC-23 Media buttons unchanged | T6 | | Yes: shot 21 |
-| AC-24 Schema 3 migration | T3, T6 | | Yes: T6 step 1; `TrackDatabaseSchemaDeviceTest` |
+| AC-1 New set | T2, T4, T6 | Yes: shots 02–05 |
+| AC-2 Rename | T2, T4, T6 | Yes: shots 07, 08 |
+| AC-3 Duplicate | T2, T3, T6 | Yes: shot 09; `SetDaoDeviceTest` |
+| AC-4 Delete a set | T2, T3, T4, T6 | Yes: shot 10 |
+| AC-5 Sets list | T4, T6 | Yes: shot 06 |
+| AC-6 Add tracks | T3, T4, T6 | Yes: shots 12, 13 |
+| AC-7 Once per set | T2, T3 | Yes: shot 13; `SetDaoDeviceTest` |
+| AC-8 Remove with Undo | T3, T4, T6 | Yes: shot 14; fixed in T6 |
+| AC-9 Flagged tracks in sets | T4, T6 | Yes: shots 12, 20 |
+| AC-10 Deleting a track in sets | T3, T6 | Yes: shot 22 |
+| AC-11 Main screen shows the set | T4, T6 | Yes: shot 12 |
+| AC-12 No active set | T4, T6 | Yes: shots 01, 24 |
+| AC-13 Remembered across restarts | T3, T6 | Yes: shot 15 |
+| AC-14 Total time | T2, T4, T6 | Yes: shots 12, 14 |
+| AC-15 Library reachable | T5, T6 | Yes: shot 23 |
+| AC-16 Saved straight away | T3, T6 | Yes: shot 15; `SetDaoDeviceTest` |
+| AC-17 No switching mid-song | T2, T4, T6 | Yes: shot 16; fixed in T6 |
+| AC-18 Edits don't touch playback | T4, T6 | Yes: T6 step 7 |
+| AC-19 Previous and Next buttons | T5, T6 | Yes: shots 17–19, 25, 27 |
+| AC-20 Next loads when idle | T2, T6 | Yes: shot 18 |
+| AC-21 Next cues while playing | T2, T6 | Yes: shot 19 |
+| AC-22 Skipping and the ends | T2, T5, T6 | Yes: shots 17, 18, 20 |
+| AC-23 Media buttons unchanged | T6 | Yes: shot 21 |
+| AC-24 Schema 3 migration | T3, T6 | Yes: T6 step 1; `TrackDatabaseSchemaDeviceTest` |
